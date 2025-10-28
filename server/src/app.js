@@ -19,12 +19,12 @@ app.use("/public", express.static(path.resolve("public")));
 app.use(compression());
 
 // ************* ROUTES ************* //
-// const authRouter = require("./routes/auth");
+const authRouter = require("./routes/auth");
 const userRouter = require("./routes/user");
 
 
 // Registered routes
-// app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/user", userRouter);
 
 // Error handling middleware
