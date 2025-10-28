@@ -1,18 +1,16 @@
 const { Schema, model } = require("mongoose");
-const bcrypt = require("bcrypt");
 
 // Schema
 const userSchema = new Schema({
     // Basic Account Info
-    name: { type: String, required: [true, "Name is required"], trim: true },
-    email: { type: String, required: true, unique: [true, "Tihs email is already taken"], lowercase: true },
-    password: { type: String, required: true, minlength: [6, "Password must be at least 8 characters long"] },
+    uid: { type: String, required: [true, "Firebase ID is required"], trim: true },
+    email: { type: String, unique: [true, "This email is already taken"], lowercase: true, trim: true },
+    contact: { type: String, minlength: [10, "Contact must be at least 10 digits"], maxlength: [15, "Contact cannot exceed 15 digits"] },
 
-    // Profile & Avatar
-    avatar: {
-      url: { type: String, default: "https://via.placeholder.com/150" },
-      fileId: { type: String }
-    },
+    // Multiple Profiles Associated With Main Account
+    profiles: [{ 
+        profileId: { type: Schema.Types.ObjectId, ref: "Profile" }
+    }],
 
     // Subscription / Plan
     subscription: {
@@ -22,26 +20,8 @@ const userSchema = new Schema({
         isActive: { type: Boolean, default: false }
     },
 
-    // Watchlist / Favorites
-    watchlist: [{
-        videoId: { type: Schema.Types.ObjectId, ref: "Video" },
-        addedAt: { type: Date, default: Date.now }
-    }],
-
-    // Watch History
-    watchHistory: [{
-        videoId: { type: Schema.Types.ObjectId, ref: "Video" },
-        lastWatchedAt: { type: Date, default: Date.now }
-    }],
-
-    // Preferences / Recommendations
-    preferences: {
-      genres: [{ type: String }],
-      languages: [{ type: String }],
-    },
-
     // Device & Login
-    lastLogin: { type: Date },
+    lastLogin: { type: Date, default: Date.now },
     devices: [{
         deviceId: { type: String },
         userAgent: { type: String },
@@ -52,39 +32,9 @@ const userSchema = new Schema({
     // Roles
     role: { type: String, enum: ["user", "admin"], default: "user" },
 
-    // System Fields
-    isVerified: { type: Boolean, default: false },
-    createdAt: { type: Date, default: Date.now },
+    // System Field
+    isVerified: { type: Boolean, default: false }
 }, { timestamps: true });
-
-// Hash password
-userSchema.pre("save", async function(next) {
-    if(!this.isModified("password")) return next();
-    try 
-    {
-        this.password = await bcrypt.hash(this.password, 10);
-        return next();
-    } 
-    catch(error) 
-    {
-        console.log("Failed to hash password before saving", error.message);
-        return next();
-    }
-});
-
-// Match password
-userSchema.methods.matchPassword = async function(password) {
-    if(!password) return false;
-    try 
-    {
-       return await bcrypt.compare(password, this.password); 
-    } 
-    catch (error) 
-    {
-        console.log("Failed to compare passwords", error.message);
-        return false;
-    }
-}
 
 // Get user by email
 userSchema.static("getUser", async function(email) {

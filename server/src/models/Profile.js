@@ -1,0 +1,68 @@
+const { Schema, model } = require("mongoose");
+const bcrypt = require("bcrypt");
+
+// Schema
+const profileSchema = new Schema({
+    // Basic Profile Info
+    avatar: {
+      url: { type: String, default: "https://via.placeholder.com/150" },
+      fileId: { type: String }
+    },
+    name: { type: String, required: [true, "Profile name is required"], trim: true },
+    passcode: { type: String, required: [true, "Passcode is required"], trim: true },
+
+    // Watchlist / Favorites
+    watchlist: [{
+        videoId: { type: Schema.Types.ObjectId, ref: "Video" },
+        addedAt: { type: Date, default: Date.now }
+    }],
+
+    // Watch History
+    watchHistory: [{
+        videoId: { type: Schema.Types.ObjectId, ref: "Video" },
+        lastWatchedAt: { type: Date, default: Date.now }
+    }],
+
+    // Preferences / Recommendations
+    preferences: {
+        genres: [{ type: String }],
+        languages: [{ type: String }],
+    },
+
+    // Profile Filter
+    isKid: { type:Boolean, default: false }
+}, { timestamps:true });
+
+// Hash passcode
+profileSchema.pre("save", async function(next) {
+    if(!this.isModified("passcode")) return next();
+    try 
+    {
+        this.passcode = await bcrypt.hash(this.passcode, 10);
+        return next();
+    } 
+    catch(error) 
+    {
+        console.log("Failed to hash passcode before saving", error.message);
+        return next();
+    }
+});
+
+// Match passcode
+profileSchema.methods.matchPasscode = async function(passcode) {
+    if(!passcode) return false;
+    try 
+    {
+       return await bcrypt.compare(passcode, this.passcode); 
+    } 
+    catch (error) 
+    {
+        console.log("Failed to compare passcode", error.message);
+        return false;
+    }
+}
+
+// Model
+const Profile = model("Profile", profileSchema);
+
+module.exports = Profile;
