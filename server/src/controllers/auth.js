@@ -46,4 +46,21 @@ const signupWithPhone = async (request, response) => {
     }
 };
 
-module.exports = { signupWithEmail, signupWithPhone };
+// User login
+const userLogin = async (request, response) => {
+    const { uid } = request.body;
+    if(!uid) throw new ApiError(400, "Firebase ID is missing");
+    try 
+    {
+        // Find user
+        const user = await User.findOne({ uid:uid }).select("subscription role profiles createdAt")
+        if(!user) throw new ApiError(404, "User not found");
+        return response.status(200).json(new ApiResponse(200, user, "User fetched"));
+    } 
+    catch (error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { signupWithEmail, signupWithPhone, userLogin };
