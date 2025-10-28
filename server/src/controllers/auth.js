@@ -1,0 +1,49 @@
+const User = require("../models/user");
+const ApiError = require("../utils/ApiError");
+const ApiResponse = require("../utils/ApiResponse");
+
+// Signup with email
+const signupWithEmail = async (request, response) => {
+    const { uid, email } = request.body;
+    if(!uid) throw new ApiError(400, "Firebase ID is missing");
+    if(!email) throw new ApiError(400, "Email is required"); 
+
+    try 
+    {
+        // Create user
+        const user = await User.create({ uid:uid, email:email });
+        if(!user) throw new ApiError(400, "Failed to create user");
+
+        // Prepare payload with
+        const payload = await User.findById(user._id).select("subscription role profiles createdAt");
+        return response.status(201).json(new ApiResponse(201, payload, "User created"));
+    } 
+    catch (error) 
+    {
+        throw error;
+    }
+};
+
+// Signup with phone no
+const signupWithPhone = async (request, response) => {
+    const { uid, contact } = request.body;
+    if(!uid) throw new ApiError(400, "Firebase ID is missing");
+    if(!contact) throw new ApiError(400, "Contact no is required"); 
+
+    try 
+    {
+        // Create user
+        const user = await User.create({ uid:uid, contact:contact });
+        if(!user) throw new ApiError(400, "Failed to create user");
+
+        // Prepare payload with
+        const payload = await User.findById(user._id).select("subscription role profiles createdAt");
+        return response.status(201).json(new ApiResponse(201, payload, "User created"));
+    } 
+    catch (error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { signupWithEmail, signupWithPhone };
