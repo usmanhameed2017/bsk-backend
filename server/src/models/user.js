@@ -3,7 +3,7 @@ const { Schema, model } = require("mongoose");
 // Schema
 const userSchema = new Schema({
     // Basic Account Info
-    uid: { type: String, required: [true, "Firebase ID is required"], trim: true },
+    uid: { type: String, required: [true, "Firebase ID is required"], unique: [true, "Account already existed with this Firebase ID"] },
     email: { type: String, unique: [true, "This email is already taken"], lowercase: true, trim: true },
     contact: { type: String, minlength: [10, "Contact must be at least 10 digits"], maxlength: [15, "Contact cannot exceed 15 digits"] },
 
@@ -33,7 +33,7 @@ const userSchema = new Schema({
     role: { type: String, enum: ["user", "admin"], default: "user" },
 
     // System Field
-    isVerified: { type: Boolean, default: false }
+    isVerified: { type: Boolean, default: true }
 }, { timestamps: true });
 
 // Get user by email
