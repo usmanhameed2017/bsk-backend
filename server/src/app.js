@@ -21,11 +21,13 @@ app.use(compression());
 // ************* ROUTES ************* //
 const authRouter = require("./routes/auth");
 const userRouter = require("./routes/user");
+const profileRouter = require("./routes/profile");
 
 
 // Registered routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/user", userRouter);
+app.use("/api/v1/profile", profileRouter);
 
 // Error handling middleware
 app.use(errorHandler);
