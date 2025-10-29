@@ -15,7 +15,7 @@ const signupWithEmail = async (request, response) => {
         if(!user) throw new ApiError(400, "Failed to create user");
 
         // Prepare payload with
-        const payload = await User.findById(user._id).select("subscription role profiles createdAt");
+        const payload = await User.findById(user._id).select("subscription role profiles isVerified createdAt");
         return response.status(201).json(new ApiResponse(201, payload, "User created"));
     } 
     catch (error) 
@@ -37,7 +37,7 @@ const signupWithPhone = async (request, response) => {
         if(!user) throw new ApiError(400, "Failed to create user");
 
         // Prepare payload with
-        const payload = await User.findById(user._id).select("subscription role profiles createdAt");
+        const payload = await User.findById(user._id).select("subscription role profiles isVerified createdAt");
         return response.status(201).json(new ApiResponse(201, payload, "User created"));
     } 
     catch (error) 
@@ -53,7 +53,7 @@ const userLogin = async (request, response) => {
     try 
     {
         // Find user
-        const user = await User.findOne({ uid:uid }).select("subscription role profiles createdAt")
+        const user = await User.findOne({ uid:uid }).select("subscription role profiles isVerified createdAt")
         if(!user) throw new ApiError(404, "User not found");
         return response.status(200).json(new ApiResponse(200, user, "User fetched"));
     } 
