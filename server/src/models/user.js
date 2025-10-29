@@ -32,8 +32,9 @@ const userSchema = new Schema({
     // Roles
     role: { type: String, enum: ["user", "admin"], default: "user" },
 
-    // System Field
-    isVerified: { type: Boolean, default: true }
+    // Verification Flags
+    isVerifiedEmail: { type: Boolean, default: false },
+    isVerifiedPhone: { type: Boolean, default: false }
 }, { timestamps: true });
 
 // Get user by email
