@@ -52,6 +52,24 @@ userSchema.static("getUser", async function(email) {
     }
 });
 
+// Delete middleware to remove all linked profiles
+userSchema.post("findOneAndDelete", async function (doc) {
+    try 
+    {
+        if(doc?.profiles?.length > 0)
+        {
+            // To avoid circular dependancy
+            const mongoose = require("mongoose");
+            const Profile = mongoose.model("Profile");
+            await Profile.deleteMany({ _id: { $in: doc.profiles } });
+        }
+    } 
+    catch (error) 
+    {
+        console.log("Failed to delete user profiles", error.message);
+    }
+});
+
 // Model
 const User = model("User", userSchema);
 
