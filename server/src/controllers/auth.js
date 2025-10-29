@@ -53,9 +53,25 @@ const userLogin = async (request, response) => {
     try 
     {
         // Find user
-        const user = await User.findOne({ uid:uid }).select("subscription role profiles isVerified createdAt")
-        if(!user) throw new ApiError(404, "User not found");
-        return response.status(200).json(new ApiResponse(200, user, "User fetched"));
+        const user = await User.aggregate([
+            { $match:{ uid:uid } },
+            {
+                $lookup:{
+                    from:"profiles",
+                    localField:"profiles",
+                    foreignField:"_id",
+                    as:"profiles",
+                    pipeline:[
+                        { $project:{ name:1, avatar:1 } }
+                    ]
+                }
+            },
+            { $project:{ _id:0, subscription:1, role:1, profiles:1, isVerified:1 } }
+        ]);
+
+
+        if(user.length <= 0) throw new ApiError(404, "User not found");
+        return response.status(200).json(new ApiResponse(200, user[0], "User fetched"));
     } 
     catch (error) 
     {
