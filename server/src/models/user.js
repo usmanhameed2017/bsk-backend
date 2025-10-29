@@ -8,9 +8,7 @@ const userSchema = new Schema({
     contact: { type: String, minlength: [10, "Contact must be at least 10 digits"], maxlength: [15, "Contact cannot exceed 15 digits"] },
 
     // Multiple Profiles Associated With Main Account
-    profiles: [{ 
-        profileId: { type: Schema.Types.ObjectId, ref: "Profile" }
-    }],
+    profiles: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
 
     // Subscription / Plan
     subscription: {
