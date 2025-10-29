@@ -1,3 +1,4 @@
+const { isValidObjectId } = require("mongoose");
 const User = require("../models/user");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
@@ -36,10 +37,9 @@ const createUser = async (request, response) => {
 };
 
 // Fetch all users
-const fetchAllUser = async (request, response) => {
+const fetchAllUser = async (request, response) => {   
     try 
     {
-
         const users = await User.aggregate([ { $match:{} } ]);
         return response.status(200).json(new ApiResponse(200, users, "User have been fetched"));
     } 
@@ -49,4 +49,40 @@ const fetchAllUser = async (request, response) => {
     }
 };
 
-module.exports = { createUser, fetchAllUser };
+// Fetch single user
+const fetchSingleUser = async (request, response) => {
+    const id = request.params.id || null;
+    if(!id) throw new ApiError(404, "User ID is missing");
+    if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
+    
+    try 
+    {
+        const user = await User.findById(id);
+        if(!user) throw new ApiError(404, "User not found");
+        return response.status(200).json(new ApiResponse(200, user, "User fetched"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }    
+};
+
+// Delete user
+const deleteUser = async (request, response) => {
+    const id = request.params.id || null;
+    if(!id) throw new ApiError(404, "User ID is missing");
+    if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
+
+    try 
+    {
+        const user = await User.findByIdAndDelete(id).select("email contact profiles");
+        if(!user) throw new ApiError(404, "User not found");
+        return response.status(200).json(new ApiResponse(200, user, "User deleted"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createUser, fetchAllUser, fetchSingleUser, deleteUser };
