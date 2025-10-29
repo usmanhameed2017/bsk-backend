@@ -1,6 +1,5 @@
 const { Schema, model } = require("mongoose");
 const bcrypt = require("bcrypt");
-const User = require("./user");
 
 // Schema
 const profileSchema = new Schema({
@@ -64,6 +63,8 @@ profileSchema.methods.matchPasscode = async function(passcode) {
 profileSchema.post("findOneAndDelete", async function (doc) {
     try 
     {
+        // To avoid circular dependancy
+        const User = require("mongoose").model("User");
         if(doc) await User.updateOne({ profiles: doc._id }, { $pull: { profiles: doc._id } });
     } 
     catch (error) 

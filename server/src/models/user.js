@@ -59,8 +59,7 @@ userSchema.post("findOneAndDelete", async function (doc) {
         if(doc?.profiles?.length > 0)
         {
             // To avoid circular dependancy
-            const mongoose = require("mongoose");
-            const Profile = mongoose.model("Profile");
+            const Profile = require("mongoose").model("Profile");
             await Profile.deleteMany({ _id: { $in: doc.profiles } });
         }
     } 
