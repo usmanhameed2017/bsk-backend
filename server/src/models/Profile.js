@@ -1,13 +1,11 @@
 const { Schema, model } = require("mongoose");
 const bcrypt = require("bcrypt");
+const User = require("./user");
 
 // Schema
 const profileSchema = new Schema({
     // Basic Profile Info
-    avatar: {
-      url: { type: String, default: "https://via.placeholder.com/150" },
-      fileId: { type: String }
-    },
+    avatar: { type: String, default: "https://via.placeholder.com/150" },
     name: { type: String, required: [true, "Profile name is required"], trim: true },
     passcode: { type: String, required: [true, "Passcode is required"], trim: true },
 
@@ -61,6 +59,18 @@ profileSchema.methods.matchPasscode = async function(passcode) {
         return false;
     }
 }
+
+// Delete profile middleware
+profileSchema.post("findOneAndDelete", async function (doc) {
+    try 
+    {
+        if(doc) await User.updateOne({ profiles: doc._id }, { $pull: { profiles: doc._id } });
+    } 
+    catch (error) 
+    {
+        console.log("Failed to update user profile", error.message);
+    }
+});
 
 // Model
 const Profile = model("Profile", profileSchema);
