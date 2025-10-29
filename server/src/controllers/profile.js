@@ -2,10 +2,11 @@ const Profile = require("../models/profile");
 const User = require("../models/user");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
+const { isValidObjectId } = require("mongoose");
 
 // Create profile
 const createProfile = async (request, response) => {
-    const { uid, name, passcode, avatar = {} } = request.body;
+    const { uid, name, passcode, avatar } = request.body;
     if(!uid) throw new ApiError(400, "Firebase account ID is required");
     if(!name) throw new ApiError(400, "Profile name is required");
     if(!passcode) throw new ApiError(400, "Passcode is required");
@@ -39,4 +40,55 @@ const createProfile = async (request, response) => {
     }
 };
 
-module.exports = { createProfile };
+// Update basic info
+const updateProfile = async (request, response) => {
+    const profileId = request.params.profileId || null;
+    if(!profileId) throw new ApiError(404, "Profile ID is missing");
+    if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
+
+    const { name } = request.body;
+    if(!name) throw new ApiError(400, "Profile name is required");
+    
+    try 
+    {
+        // Find profile
+        const profile = await Profile.findById(profileId);
+        if(!profile) throw new ApiError(404, "Profile not found");
+
+        // Save
+        Object.keys(request.body).forEach(key => {
+            profile[key] = request.body[key];
+        });
+        await profile.save();
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, profile, "Profile updated"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+// Delete profile
+const deleteProfile = async (request, response) => {
+    const profileId = request.params.profileId || null;
+    if(!profileId) throw new ApiError(404, "Profile ID is missing");
+    if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
+    
+    try 
+    {
+        // Delete
+        const profile = await Profile.findByIdAndDelete(profileId);
+        if(!profile) throw new ApiError(404, "Profile not found");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, profile, "Profile deleted"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createProfile, updateProfile, deleteProfile };

@@ -69,7 +69,7 @@ const userLogin = async (request, response) => {
             { $project:{ _id:0, subscription:1, role:1, profiles:1, isVerified:1 } }
         ]);
 
-
+        // Validate user existence
         if(user.length <= 0) throw new ApiError(404, "User not found");
         return response.status(200).json(new ApiResponse(200, user[0], "User fetched"));
     } 
