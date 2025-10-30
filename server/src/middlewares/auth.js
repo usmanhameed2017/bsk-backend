@@ -1,4 +1,4 @@
-const jwt = require("../service/auth-token");
+const jwt = require("../service/jwt");
 const ApiError = require("../utils/ApiError");
 
 // Verify authentication
