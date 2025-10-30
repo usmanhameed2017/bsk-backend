@@ -37,7 +37,7 @@ const fetchAllVideos = async (request, response) => {
     {
         // Fetch
         const videos = await Video.find({}).select("-viewedBy -likedBy -dislikedBy").lean();
-        if(!videos) throw new ApiError(400, "Failed to fetch videos");
+        if(!videos || videos.length === 0) throw new ApiError(404, "Videos not found");
 
         // Response
         return response.status(200).json(new ApiResponse(200, videos, "Videos have been fetched"));
@@ -103,4 +103,26 @@ const updateVideo = async (request, response) => {
     }
 };
 
-module.exports = { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo };
+// Delete video
+const deleteVideo = async (request, response) => {
+    try 
+    {
+        // Sanitize ID
+        const id = request.params.videoId || null;
+        if(!id) throw new ApiError(404, "Video ID is missing");
+        if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
+
+        // Delete video
+        const video = await Video.findByIdAndDelete(id).select("-viewedBy -likedBy -dislikedBy").lean();
+        if(!video) throw new ApiError(404, "Video not found");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, video, "Video has been deleted")); 
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo };

@@ -1,4 +1,4 @@
-const { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo } = require("../controllers/video");
+const { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo } = require("../controllers/video");
 
 // Router instance
 const videoRouter = require("express").Router();
@@ -10,5 +10,6 @@ videoRouter.route("/")
 videoRouter.route("/:videoId")
 .get(fetchSingleVideo) // Fetch single video
 .patch(updateVideo)    // Update video
+.delete(deleteVideo);  // Delete video
 
 module.exports = videoRouter;
