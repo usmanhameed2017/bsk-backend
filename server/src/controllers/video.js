@@ -19,7 +19,7 @@ const createVideo = async (request, response) => {
         const result = await Video.create(request.body);
 
         // Creation check with minimal data
-        const payload = await Video.findById(result._id).select("-viewedBy -likedBy -dislikedBy -commentedBy");
+        const payload = await Video.findById(result._id).select("-viewedBy -likedBy -dislikedBy");
         if(!payload) throw new ApiError(400, "Failed to create video");
 
         // Response
@@ -70,4 +70,37 @@ const fetchSingleVideo = async (request, response) => {
     }
 };
 
-module.exports = { createVideo, fetchAllVideos, fetchSingleVideo };
+// Update video
+const updateVideo = async (request, response) => {
+    try 
+    {
+        // Sanitize ID
+        const id = request.params.videoId || null;
+        if(!id) throw new ApiError(404, "Video ID is missing");
+        if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
+
+        // Sanitize required fields
+        const { title } = request.body;
+        if(!title) throw new ApiError(400, "Video title is required");
+
+        // If new video uploaded
+        if(request.body.video)
+        {
+            if(!request.body.video?.url) throw new ApiError(400, "Video url is required");
+        }
+
+        // Update video
+        const result = await Video.findByIdAndUpdate(id, request.body, { new:true })
+        .select("-viewedBy -likedBy -dislikedBy").lean();
+        if(!result) throw new ApiError(404, "Video not found");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, result, "Video has been updated")); 
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo };
