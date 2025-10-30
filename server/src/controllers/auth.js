@@ -1,6 +1,10 @@
+const { isValidObjectId } = require("mongoose");
+const Profile = require("../models/profile");
 const User = require("../models/user");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
+const jwt = require("../service/jwt");
+const { cookieOptions } = require("../config");
 
 // Signup with email
 const signupWithEmail = async (request, response) => {
@@ -79,4 +83,46 @@ const userLogin = async (request, response) => {
     }
 };
 
-module.exports = { signupWithEmail, signupWithPhone, userLogin };
+// Profile login
+const profileLogin = async (request, response) => {
+    const { uid, profileId, name, passcode } = request.body;
+    if(!uid) throw new ApiError(400, "Firebase ID is missing");
+    if(!profileId) throw new ApiError(400, "Profile ID is missing");
+    if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
+    if(!name) throw new ApiError(400, "Name is required");
+    if(!passcode) throw new ApiError(400, "Passcode is required");
+
+    try 
+    {
+        // Account check along with associated profile
+        const user = await User.findOne({ $and:[{ uid:uid }, { profiles:{ $in:[profileId] } }] }).select("profiles");
+        if(!user) throw new ApiError(400, "Invalid account or profile ID");
+
+        // Get profile
+        const profile = await Profile.findOne({ _id:profileId, name:name }).select("avatar name isKid passcode");
+        if(!profile) throw new ApiError(404, "Profile not found");
+
+        // Match passcode
+        const isMatched = await profile.matchPasscode(passcode);
+        if(!isMatched) throw new ApiError(400, "Incorrect passcode");
+
+        // Generate access token
+        const accessToken = jwt.generateAccessToken({ accountId:uid, profileId:profileId, role:"user" });
+        if(!accessToken) throw new ApiError(400, "Failed to generate access token");
+
+        // Exclude passcode
+        const payload = profile.toObject();
+        delete payload.passcode;
+
+        // Response
+        return response.status(200)
+        .cookie("accessToken", accessToken, cookieOptions)
+        .json(new ApiResponse(200, payload, "Profile login successful"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { signupWithEmail, signupWithPhone, userLogin, profileLogin };
