@@ -1,4 +1,4 @@
-const { signupWithEmail, signupWithPhone, userLogin } = require("../controllers/auth");
+const { signupWithEmail, signupWithPhone, userLogin, profileLogin } = require("../controllers/auth");
 
 // Router instance
 const authRouter = require("express").Router();
@@ -11,5 +11,8 @@ authRouter.route("/user/signupWithPhone").post(signupWithPhone);
 
 // User login
 authRouter.route("/user/login").post(userLogin);
+
+// Profile login
+authRouter.route("/profile/login").post(profileLogin);
 
 module.exports = authRouter;
