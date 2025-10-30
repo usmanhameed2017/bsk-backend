@@ -1,26 +1,17 @@
 const jsonwebtoken = require("jsonwebtoken");
-const { accessTokenSecret, accessTokenExpiry } = require("../constants");
+const { ACCESS_TOKEN_SECRET, ACCESS_TOKEN_EXPIRY } = process.env;
 
 // Auth Token Service
 class AuthToken
 {
     // Generate access token
-    generateAccessToken(user)
+    generateAccessToken(payload = null)
     {
-        if(!user) return null;
+        if(!payload) return null;
         try 
         {
-            // Payload
-            const payload = {
-                _id: user._id,
-                name: user.name,
-                username: user.username,
-                email: user.email,
-                role: user.role
-            };
-
             // Sign the token
-            return jsonwebtoken.sign(payload, accessTokenSecret, { expiresIn:accessTokenExpiry });
+            return jsonwebtoken.sign(payload, ACCESS_TOKEN_SECRET, { expiresIn:ACCESS_TOKEN_EXPIRY });
         } 
         catch(error) 
         {
@@ -35,7 +26,7 @@ class AuthToken
         if(!accessToken) return null;
         try 
         {
-            return jsonwebtoken.verify(accessToken, accessTokenSecret);
+            return jsonwebtoken.verify(accessToken, ACCESS_TOKEN_SECRET);
         } 
         catch(error) 
         {
