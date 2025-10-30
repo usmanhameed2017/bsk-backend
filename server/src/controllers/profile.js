@@ -134,7 +134,7 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
 // Add to watch list
 const addToWatchList = (request, response) => addVideoToProfileList(request, response, "watchlist", "Video added to watchlist");
 
-// Add to watch list
+// Add to watch history
 const addToWatchHistory = (request, response) => addVideoToProfileList(request, response, "watchHistory", "Video added to watch history");
 
 module.exports = { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory };
