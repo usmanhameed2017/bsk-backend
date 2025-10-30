@@ -43,7 +43,7 @@ const videoSchema = new Schema({
     likesCount: { type: Number, default: 0 },
 
     // Dislike
-    disLikedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
+    dislikedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
     dislikesCount: { type: Number, default: 0 },
 
     // Comments
