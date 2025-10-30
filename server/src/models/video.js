@@ -54,9 +54,8 @@ const videoSchema = new Schema({
     isPublished: { type: Boolean, default: false },
     isFeatured: { type: Boolean, default: false },
 
-    // Metadata
+    // Owner
     uploadedBy: { type: Schema.Types.ObjectId, ref: "User" },
-    uploadedAt: { type: Date, default: Date.now },
 }, { timestamps: true });
 
 // Model
