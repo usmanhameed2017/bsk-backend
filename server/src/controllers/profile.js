@@ -1,5 +1,6 @@
 const Profile = require("../models/profile");
 const User = require("../models/user");
+const Video = require("../models/video");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const { isValidObjectId } = require("mongoose");
@@ -91,4 +92,43 @@ const deleteProfile = async (request, response) => {
     }
 };
 
-module.exports = { createProfile, updateProfile, deleteProfile };
+// Add to watch list
+const addToWatchList = async (request, response) => {
+    try 
+    {
+        // Sanitize Profile ID
+        const profileId = request.user?.profileId || request.params.profileId || null;
+        if(!profileId) throw new ApiError(404, "Profile ID is missing");
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
+        
+        // Sanitize Video ID
+        const videoId = request.params.videoId || null;
+        if(!videoId) throw new ApiError(404, "Video ID is missing");
+        if(!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");
+
+        // Find video
+        const video = await Video.findById(videoId).select("title").lean();
+        if(!video) throw new ApiError(404, "Video not found");
+
+        // Find profile
+        const profile = await Profile.findById(profileId).select("watchlist");
+        if(!profile) throw new ApiError(404, "Profile not found");
+
+        // If already exists in watch list
+        const isExist = profile.watchlist.some(item => String(item?.videoId) === String(videoId));
+        if(isExist) throw new ApiError(400, "This video is already in your watchlist");
+
+        // Add new video
+        profile.watchlist.push({ videoId:videoId });
+        await profile.save();
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, profile, "Video added to watch list")); 
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createProfile, updateProfile, deleteProfile, addToWatchList };
