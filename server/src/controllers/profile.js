@@ -52,7 +52,7 @@ const updateProfile = async (request, response) => {
     try 
     {
         // Find profile
-        const profile = await Profile.findById(profileId);
+        const profile = await Profile.findById(profileId).select("avatar name isKid");
         if(!profile) throw new ApiError(404, "Profile not found");
 
         // Save
