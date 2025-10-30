@@ -95,12 +95,15 @@ const profileLogin = async (request, response) => {
     try 
     {
         // Account check along with associated profile
-        const user = await User.findOne({ $and:[{ uid:uid }, { profiles:{ $in:[profileId] } }] }).select("profiles");
+        const user = await User.findOne({ uid:uid, profiles:{ $in:[profileId] } }).select("profiles");
         if(!user) throw new ApiError(400, "Invalid account or profile ID");
 
         // Get profile
-        const profile = await Profile.findOne({ _id:profileId, name:name }).select("avatar name isKid passcode");
+        const profile = await Profile.findById(profileId).select("avatar name preferences isKid passcode");
         if(!profile) throw new ApiError(404, "Profile not found");
+
+        // Profile name check
+        if(profile.name?.trim()?.toLowerCase() !== name?.trim()?.toLowerCase()) throw new ApiError(400, "Incorret profile name");
 
         // Match passcode
         const isMatched = await profile.matchPasscode(passcode);
@@ -110,9 +113,14 @@ const profileLogin = async (request, response) => {
         const accessToken = jwt.generateAccessToken({ accountId:uid, profileId:profileId, role:"user" });
         if(!accessToken) throw new ApiError(400, "Failed to generate access token");
 
-        // Exclude passcode
-        const payload = profile.toObject();
-        delete payload.passcode;
+        // Prepare payload
+        const payload = {
+            _id: profile._id,
+            avatar: profile.avatar,
+            name: profile.name,
+            preferences: profile.preferences,
+            isKid: profile.isKid
+        };
 
         // Response
         return response.status(200)
