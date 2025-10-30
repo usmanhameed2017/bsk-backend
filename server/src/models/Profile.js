@@ -10,12 +10,14 @@ const profileSchema = new Schema({
 
     // Watchlist / Favorites
     watchlist: [{
+        _id: false,
         videoId: { type: Schema.Types.ObjectId, ref: "Video" },
         addedAt: { type: Date, default: Date.now }
     }],
 
     // Watch History
     watchHistory: [{
+        _id: false,
         videoId: { type: Schema.Types.ObjectId, ref: "Video" },
         lastWatchedAt: { type: Date, default: Date.now }
     }],
