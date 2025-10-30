@@ -22,12 +22,13 @@ app.use(compression());
 const authRouter = require("./routes/auth");
 const userRouter = require("./routes/user");
 const profileRouter = require("./routes/profile");
-
+const videoRouter = require("./routes/video");
 
 // Registered routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/user", userRouter);
 app.use("/api/v1/profile", profileRouter);
+app.use("/api/v1/video", videoRouter);
 
 // Error handling middleware
 app.use(errorHandler);
