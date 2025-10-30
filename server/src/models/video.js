@@ -38,24 +38,20 @@ const videoSchema = new Schema({
     viewedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
     viewsCount: { type: Number, default: 0 },
 
-    // Like
+    // Likes
     likedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
     likesCount: { type: Number, default: 0 },
 
-    // Dislike
+    // Dislikes
     dislikedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
     dislikesCount: { type: Number, default: 0 },
-
-    // Comments
-    commentedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
-    commentsCount: { type: Number, default: 0 },
 
     // Flags
     isPublished: { type: Boolean, default: false },
     isFeatured: { type: Boolean, default: false },
 
     // Owner
-    uploadedBy: { type: Schema.Types.ObjectId, ref: "User" },
+    uploadedBy: { type: Schema.Types.ObjectId, ref: "User" }
 }, { timestamps: true });
 
 // Model
