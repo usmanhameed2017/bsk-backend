@@ -92,8 +92,8 @@ const deleteProfile = async (request, response) => {
     }
 };
 
-// Add to watch list
-const addToWatchList = async (request, response) => {
+// Helper function for adding video to a profile array fields
+const addVideoToProfileList = async (request, response, fieldName, successMessage) => {
     try 
     {
         // Sanitize Profile ID
@@ -111,24 +111,30 @@ const addToWatchList = async (request, response) => {
         if(!video) throw new ApiError(404, "Video not found");
 
         // Find profile
-        const profile = await Profile.findById(profileId).select("watchlist");
+        const profile = await Profile.findById(profileId).select(fieldName);
         if(!profile) throw new ApiError(404, "Profile not found");
 
         // If already exists in watch list
-        const isExist = profile.watchlist.some(item => String(item?.videoId) === String(videoId));
-        if(isExist) throw new ApiError(400, "This video is already in your watchlist");
+        const isExist = profile[fieldName]?.some(item => String(item?.videoId) === String(videoId));
+        if(isExist) throw new ApiError(400, `This video is already in your ${fieldName}`);
 
         // Add new video
-        profile.watchlist.push({ videoId:videoId });
+        profile[fieldName]?.push({ videoId:videoId });
         await profile.save();
 
         // Response
-        return response.status(200).json(new ApiResponse(200, profile, "Video added to watch list")); 
+        return response.status(200).json(new ApiResponse(200, profile, successMessage)); 
     } 
     catch(error) 
     {
         throw error;
-    }
+    }    
 };
 
-module.exports = { createProfile, updateProfile, deleteProfile, addToWatchList };
+// Add to watch list
+const addToWatchList = (request, response) => addVideoToProfileList(request, response, "watchlist", "Video added to watchlist");
+
+// Add to watch list
+const addToWatchHistory = (request, response) => addVideoToProfileList(request, response, "watchHistory", "Video added to watch history");
+
+module.exports = { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory };

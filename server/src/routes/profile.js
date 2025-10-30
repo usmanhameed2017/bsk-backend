@@ -1,4 +1,4 @@
-const { createProfile, updateProfile, deleteProfile, addToWatchList } = require("../controllers/profile");
+const { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory } = require("../controllers/profile");
 
 // Router instance
 const profileRouter = require("express").Router();
@@ -11,6 +11,9 @@ profileRouter.route("/:profileId")
 .delete(deleteProfile); // Delete profile
 
 // Add to watch list
-profileRouter.route("/:videoId/:profileId/addToWatchList").patch(addToWatchList);
+profileRouter.route("/:profileId/addToWatchList/:videoId").patch(addToWatchList);
+
+// Add to watch hsitory
+profileRouter.route("/:profileId/addToWatchHistory/:videoId").patch(addToWatchHistory);
 
 module.exports = profileRouter;
