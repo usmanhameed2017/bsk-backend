@@ -6,7 +6,7 @@ const videoSchema = new Schema({
     title: { type: String, required: true, trim: true },
     description: { type: String, trim: true },
     releaseDate: { type: Date },
-    duration: { type: Number, required: true }, // in seconds
+    duration: { type: String, default:"02:00:00" },
 
     // File Info
     video: {
@@ -22,11 +22,9 @@ const videoSchema = new Schema({
         default: "Movie" 
     },
     genres: [{ 
-            type: String, 
-            enum: [
-                "Action", "Comedy", "Drama", "Romance", "Thriller", "Crime", 
-                "Horror", "Sci-Fi", "Animation", "Adventure", "Fantasy", "Mystery"
-            ] 
+        type: String, 
+        enum: ["Action", "Comedy", "Drama", "Romance", "Thriller", "Crime",
+        "Horror", "Sci-Fi", "Animation", "Adventure", "Fantasy", "Mystery"]
     }],
     language: { type: String, default: "English" },
     ageRating: { type: String, enum: ["G", "PG", "PG-13", "R", "18+"], default: "PG" },
@@ -36,11 +34,20 @@ const videoSchema = new Schema({
     director: { type: String },
     writers: [{ type: String }],
 
-    // Engagements
-    views: { type: Number, default: 0 },
+    // Views
+    viewedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
+    viewsCount: { type: Number, default: 0 },
+
+    // Like
+    likedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
     likesCount: { type: Number, default: 0 },
+
+    // Dislike
+    disLikedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
     dislikesCount: { type: Number, default: 0 },
-    comments: [{ type: Schema.Types.ObjectId, ref: "User" }],
+
+    // Comments
+    commentedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
     commentsCount: { type: Number, default: 0 },
 
     // Flags
