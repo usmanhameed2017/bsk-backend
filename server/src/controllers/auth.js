@@ -133,4 +133,19 @@ const profileLogin = async (request, response) => {
     }
 };
 
-module.exports = { signupWithEmail, signupWithPhone, userLogin, profileLogin };
+// Profile logout
+const profileLogout = async (request, response) => {
+    try 
+    {
+        if(!request.user) throw new ApiError(400, "You are already logged out of this profile");
+        request.user = null;
+        return response.status(200).clearCookie("accessToken", cookieOptions)
+        .json(new ApiResponse(200, null, "Logout successfully"));
+    }
+    catch (error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout };
