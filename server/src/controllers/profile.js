@@ -79,7 +79,7 @@ const deleteProfile = async (request, response) => {
     try 
     {
         // Delete
-        const profile = await Profile.findByIdAndDelete(profileId);
+        const profile = await Profile.findByIdAndDelete(profileId).select("avatar name isKid");
         if(!profile) throw new ApiError(404, "Profile not found");
 
         // Response
