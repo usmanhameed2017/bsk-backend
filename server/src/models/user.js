@@ -1,4 +1,5 @@
 const { Schema, model } = require("mongoose");
+const aggregatePaginate = require("mongoose-aggregate-paginate-v2");
 
 // Schema
 const userSchema = new Schema({
@@ -36,6 +37,9 @@ const userSchema = new Schema({
         phone: { type: Boolean, default: false }
     }
 }, { timestamps: true });
+
+// Inject plugin
+userSchema.plugin(aggregatePaginate);
 
 // Get user by email
 userSchema.static("getUser", async function(email) {
