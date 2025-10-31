@@ -7,13 +7,14 @@ const { isValidObjectId } = require("mongoose");
 
 // Create profile
 const createProfile = async (request, response) => {
-    const { uid, name, passcode, avatar } = request.body;
-    if(!uid) throw new ApiError(400, "Firebase account ID is required");
-    if(!name) throw new ApiError(400, "Profile name is required");
-    if(!passcode) throw new ApiError(400, "Passcode is required");
-
     try 
     {
+        // Validate required fields
+        const { uid, name, passcode, avatar } = request.body;
+        if(!uid) throw new ApiError(400, "Firebase account ID is required");
+        if(!name) throw new ApiError(400, "Profile name is required");
+        if(!passcode) throw new ApiError(400, "Passcode is required");
+
         // Find user associated with the firebase ID
         const user = await User.findOne({ uid:uid }).select("_id profiles");
         if(!user) throw new ApiError(404, "Account not found associated with the provided firebase ID");
@@ -43,15 +44,17 @@ const createProfile = async (request, response) => {
 
 // Update basic info
 const updateProfile = async (request, response) => {
-    const profileId = request.params.profileId || null;
-    if(!profileId) throw new ApiError(404, "Profile ID is missing");
-    if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
-
-    const { name } = request.body;
-    if(!name) throw new ApiError(400, "Profile name is required");
-    
     try 
     {
+        // Sanitize profile ID
+        const profileId = request.params.profileId || null;
+        if(!profileId) throw new ApiError(404, "Profile ID is missing");
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
+
+        // Get name
+        const { name } = request.body;
+        if(!name) throw new ApiError(400, "Profile name is required");
+
         // Find profile
         const profile = await Profile.findById(profileId).select("avatar name isKid");
         if(!profile) throw new ApiError(404, "Profile not found");
@@ -73,12 +76,13 @@ const updateProfile = async (request, response) => {
 
 // Delete profile
 const deleteProfile = async (request, response) => {
-    const profileId = request.params.profileId || null;
-    if(!profileId) throw new ApiError(404, "Profile ID is missing");
-    if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
-    
     try 
     {
+        // Sanitize profile ID
+        const profileId = request.params.profileId || null;
+        if(!profileId) throw new ApiError(404, "Profile ID is missing");
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID"); 
+
         // Delete
         const profile = await Profile.findByIdAndDelete(profileId).select("avatar name isKid");
         if(!profile) throw new ApiError(404, "Profile not found");
@@ -106,22 +110,22 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
         if(!videoId) throw new ApiError(404, "Video ID is missing");
         if(!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");
 
-        // Find video
-        const video = await Video.findById(videoId).select("title viewedBy").lean();
+        // Validate profile and video existence
+        const [video, profile] = await Promise.all([
+            Video.findById(videoId).select("title viewedBy").lean(),
+            Profile.findById(profileId).select(fieldName)
+        ]);
         if(!video) throw new ApiError(404, "Video not found");
-
-        // Find profile
-        const profile = await Profile.findById(profileId).select(fieldName);
-        if(!profile) throw new ApiError(404, "Profile not found");
+        if(!profile) throw new ApiError(404, "Profile not found");        
 
         // Generate view if it goes to watch history and did not view before
         if(fieldName === "watchHistory") 
         {
-            await Video.updateOne({ _id:videoId, viewedBy:{ $ne:profileId } },
-            {
-                $addToSet:{ viewedBy:profileId },
-                $inc:{ viewsCount:1 }
-            });
+            await Video.findOneAndUpdate(
+                { _id:videoId, viewedBy:{ $ne:profileId } },
+                { $addToSet:{ viewedBy:profileId }, $inc:{ viewsCount:1 } },
+                { lean:true }
+            );
         }
 
         // If already exists in watch list or history
@@ -133,7 +137,7 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
         await profile.save();
 
         // Prepare payload
-        const payload = { fieldName, total: profile[fieldName].length };
+        const payload = { fieldName, total:profile[fieldName]?.length || 0 };
 
         // Response
         return response.status(200).json(new ApiResponse(200, payload, successMessage));
@@ -144,10 +148,50 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
     }    
 };
 
-// Add to watch list
-const addToWatchList = (request, response) => addVideoToProfileList(request, response, "watchlist", "Video added to watchlist");
+// Helper function for removing video from a profile array fields
+const removeVideoFromProfileList = async (request, response, fieldName, successMessage) => {
+    try 
+    {
+        // Sanitize Profile ID
+        const profileId = request.user?.profileId || request.params.profileId || null;
+        if (!profileId) throw new ApiError(404, "Profile ID is missing");
+        if (!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
 
-// Add to watch history
+        // Sanitize Video ID
+        const videoId = request.params.videoId || null;
+        if (!videoId) throw new ApiError(404, "Video ID is missing");
+        if (!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");
+
+        // Validate profile and video existence
+        const [video, profile] = await Promise.all([
+            Video.findById(videoId).select("title").lean(),
+            Profile.findById(profileId).select(fieldName)
+        ]);
+        if(!video) throw new ApiError(404, "Video not found");
+        if(!profile) throw new ApiError(404, "Profile not found");
+
+        // Remove video from list
+        const updatedProfile = await Profile.findByIdAndUpdate(profileId, { $pull: { [fieldName]:{ videoId:videoId } } }, { new: true })
+        .select(fieldName);
+
+        // Prepare payload
+        const payload = { fieldName, total: updatedProfile[fieldName]?.length || 0 };
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, payload, successMessage));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+// Add to watch list and history
+const addToWatchList = (request, response) => addVideoToProfileList(request, response, "watchlist", "Video added to watchlist");
 const addToWatchHistory = (request, response) => addVideoToProfileList(request, response, "watchHistory", "Video added to watch history");
 
-module.exports = { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory };
+// Remove from watch list and history
+const removeFromWatchList = (request, response) => removeVideoFromProfileList(request, response, "watchlist", "Video removed from watchlist");
+const removeFromWatchHistory = (request, response) => removeVideoFromProfileList(request, response, "watchHistory", "Video removed from watch history");
+
+module.exports = { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, removeFromWatchList, removeFromWatchHistory };
