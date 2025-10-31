@@ -1,7 +1,11 @@
 const { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo } = require("../controllers/video");
+const { authentication } = require("../middlewares/auth");
 
 // Router instance
 const videoRouter = require("express").Router();
+
+// Inject auth middleware
+videoRouter.use(authentication);
 
 videoRouter.route("/")
 .get(fetchAllVideos) // Fetch all videos
