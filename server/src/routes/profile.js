@@ -1,5 +1,6 @@
 const { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, 
-removeFromWatchList, removeFromWatchHistory} = require("../controllers/profile");
+removeFromWatchList, removeFromWatchHistory, fetchSingleProfile} = require("../controllers/profile");
+const { authentication, authorization } = require("../middlewares/auth");
 
 // Router instance
 const profileRouter = require("express").Router();
@@ -8,8 +9,9 @@ const profileRouter = require("express").Router();
 profileRouter.route("/").post(createProfile);
 
 profileRouter.route("/:profileId")
-.patch(updateProfile)   // Update profile
-.delete(deleteProfile); // Delete profile
+.get(authentication, authorization(["user"]), fetchSingleProfile) // Fetch single profile
+.patch(authentication, authorization(["user"]), updateProfile)    // Update profile
+.delete(deleteProfile);  // Delete profile
 
 // Add to watch list and history
 profileRouter.route("/:profileId/addToWatchList/:videoId").patch(addToWatchList);

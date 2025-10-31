@@ -3,7 +3,7 @@ const User = require("../models/user");
 const Video = require("../models/video");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
-const { isValidObjectId } = require("mongoose");
+const { isValidObjectId, Types } = require("mongoose");
 
 // Create profile
 const createProfile = async (request, response) => {
@@ -35,6 +35,58 @@ const createProfile = async (request, response) => {
 
         // Response
         return response.status(201).json(new ApiResponse(201, payload, "Profile created"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+// Fetch single profile
+const fetchSingleProfile = async (request, response) => {
+    try 
+    {
+        // Sanitize profile ID
+        const profileId = new Types.ObjectId(String(request.params.profileId)) || null;
+        if(!profileId) throw new ApiError(404, "Profile ID is missing");
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
+
+        // Fetch
+        const profiles = await Profile.aggregate([
+            { $match:{ _id: profileId } },
+
+            // Watch list
+            {
+                $lookup:{
+                    from:"videos",
+                    localField:"watchlist.videoId",
+                    foreignField:"_id",
+                    as:"watchlist",
+                    pipeline:[
+                        { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, updatedAt:0 } }
+                    ]
+                }
+            },
+
+            // Watch history
+            {
+                $lookup:{
+                    from:"videos",
+                    localField:"watchHistory.videoId",
+                    foreignField:"_id",
+                    as:"watchHistory",
+                    pipeline:[
+                        { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, updatedAt:0 } }
+                    ]                    
+                }
+            },            
+            { $project:{ passcode:0 } }
+        ]);
+
+        if(profiles.length <= 0) throw new ApiError(404, "Profile not found");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, profiles, "Profile data has been fetched"));
     } 
     catch(error) 
     {
@@ -194,4 +246,4 @@ const addToWatchHistory = (request, response) => addVideoToProfileList(request, 
 const removeFromWatchList = (request, response) => removeVideoFromProfileList(request, response, "watchlist", "Video removed from watchlist");
 const removeFromWatchHistory = (request, response) => removeVideoFromProfileList(request, response, "watchHistory", "Video removed from watch history");
 
-module.exports = { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, removeFromWatchList, removeFromWatchHistory };
+module.exports = { createProfile, fetchSingleProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, removeFromWatchList, removeFromWatchHistory };
