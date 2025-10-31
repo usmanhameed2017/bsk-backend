@@ -179,5 +179,58 @@ const likeVideo = async (request, response) => {
     }
 };
 
+// Dislike video
+const dislikeVideo = async (request, response) => {
+    try 
+    {
+        // Extract video and profile ids
+        const { videoId, profileId } = request.params;
 
-module.exports = { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo };
+        // Sanitize Video ID
+        if(!videoId) throw new ApiError(404, "Video ID is missing");
+        if(!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");         
+
+        // Sanitize Profile ID
+        if(!profileId) throw new ApiError(404, "Profile ID is missing");
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");       
+
+        // Find video
+        const video = await Video.findById(videoId);
+        if(!video) throw new ApiError(404, "Video not found");
+
+        // Check dislike
+        const hasDisliked = video.dislikedBy.includes(profileId);
+        const hasLiked = video.likedBy.includes(profileId);
+
+        // If already disliked then remove dislike
+        if(hasDisliked) 
+        {
+            // Exclude like
+            const result = await Video.findByIdAndUpdate(videoId, { $pull:{ dislikedBy:profileId }, $inc:{ dislikesCount:-1 }}, { new:true });
+
+            // Prepare payload
+            const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };   
+            
+            // Response
+            return response.status(200).json(new ApiResponse(200, payload, "Dislike removed"));
+        }
+
+        // If liked before then remove like
+        if(hasLiked) await Video.findByIdAndUpdate(videoId, { $pull:{ likedBy:profileId }, $inc:{ likesCount:-1 } }, { new:true });
+
+        // Include dislike
+        const result = await Video.findByIdAndUpdate(videoId, { $addToSet:{ dislikedBy:profileId }, $inc:{ dislikesCount:1 } }, { new:true });
+
+        // Prepare payload
+        const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, payload, "Video disliked"));       
+    } 
+    catch (error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo };
