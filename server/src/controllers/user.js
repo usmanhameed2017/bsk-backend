@@ -40,8 +40,32 @@ const createUser = async (request, response) => {
 const fetchAllUser = async (request, response) => {   
     try 
     {
-        const users = await User.aggregate([ { $match:{} } ]);
-        return response.status(200).json(new ApiResponse(200, users, "User have been fetched"));
+        // Pagination options
+        const { page, limit, search } = request.paginate;
+
+        // Search filter
+        const searchFilter = search ? { $or:[{ name:{ $regex:search, $options:"i" } }, { email:{ $regex:search, $options:"i" } }]} : {};
+
+        // Aggregation
+        const aggregation = User.aggregate([
+            { $match:searchFilter },
+            { 
+                $addFields:{
+                    totalProfiles:{ $size:"$profiles" }
+                } 
+            },
+            { $project:{ profiles:0 } },
+            { $sort:{ createdAt:-1 } }
+        ]);
+
+        // Execute query
+        const users = await User.aggregatePaginate(aggregation, { page, limit });
+
+        // If not found
+        if(users.docs.length <= 0) throw new ApiError(404, "Users not found");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, users, "Users have been fetched"));
     } 
     catch(error) 
     {
