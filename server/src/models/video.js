@@ -54,6 +54,26 @@ const videoSchema = new Schema({
     uploadedBy: { type: Schema.Types.ObjectId, ref: "User" }
 }, { timestamps: true });
 
+// Cleanup middleware to remove video from profile's watchlist and history
+videoSchema.post("findOneAndDelete", async function (doc) {
+    try 
+    {
+        if(doc)
+        {
+            const Profile = require("mongoose").model("Profile");
+            await Profile.updateMany({}, { 
+                $pull:{ 
+                    "watchHistory":{ videoId:doc._id }, "watchlist":{ videoId:doc._id } 
+                }
+            });
+        }
+    } 
+    catch(error) 
+    {
+        console.log("Failed to remove video from watch list and histories");
+    }
+});
+
 // Model
 const Video = model("Video", videoSchema);
 
