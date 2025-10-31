@@ -107,14 +107,24 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
         if(!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Find video
-        const video = await Video.findById(videoId).select("title").lean();
+        const video = await Video.findById(videoId).select("title viewedBy").lean();
         if(!video) throw new ApiError(404, "Video not found");
 
         // Find profile
         const profile = await Profile.findById(profileId).select(fieldName);
         if(!profile) throw new ApiError(404, "Profile not found");
 
-        // If already exists in watch list
+        // Generate view if it goes to watch history and did not view before
+        if(fieldName === "watchHistory") 
+        {
+            await Video.updateOne({ _id:videoId, viewedBy:{ $ne:profileId } },
+            {
+                $addToSet:{ viewedBy:profileId },
+                $inc:{ viewsCount:1 }
+            });
+        }
+
+        // If already exists in watch list or history
         const isExist = profile[fieldName]?.some(item => String(item?.videoId) === String(videoId));
         if(isExist) throw new ApiError(400, `This video is already in your ${fieldName}`);
 
@@ -122,8 +132,11 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
         profile[fieldName]?.push({ videoId:videoId });
         await profile.save();
 
+        // Prepare payload
+        const payload = { fieldName, total: profile[fieldName].length };
+
         // Response
-        return response.status(200).json(new ApiResponse(200, profile, successMessage)); 
+        return response.status(200).json(new ApiResponse(200, payload, successMessage));
     } 
     catch(error) 
     {
