@@ -125,7 +125,7 @@ const profileLogin = async (request, response) => {
         // Response
         return response.status(200)
         .cookie("accessToken", accessToken, cookieOptions)
-        .json(new ApiResponse(200, payload, "Profile login successful"));
+        .json(new ApiResponse(200, { user:payload, accessToken }, "Profile login successful"));
     } 
     catch(error) 
     {
