@@ -1,5 +1,3 @@
-const { isValidObjectId } = require("mongoose");
-const Subscription = require("../models/subscription");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const Stripe = require("stripe");
@@ -10,17 +8,16 @@ const createStripeCheckoutSession = async (request, response) => {
     try 
     {
         // Get data from frontend
-        const { userId, plan, amount } = request.body;
+        const { uid, plan, amount } = request.body;
 
         // Sanitize data
-        if(!userId) throw new ApiError(404, "User ID is required");
-        if(!isValidObjectId(userId)) throw new ApiError(400, "Invalid Mongodb ID");
+        if(!uid) throw new ApiError(404, "Firebase ID is required");
         if(!plan) throw new ApiError(404, "Payment plan is required");
         if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
 
         // Validate user
-        const user = await User.findById(userId).select("_id").lean();
-        if(!user) throw new ApiError(404, "User not found! Invalid user ID");
+        const user = await User.findOne({ uid:uid }).select("_id").lean();
+        if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
 
         // Stripe instance
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -46,7 +43,7 @@ const createStripeCheckoutSession = async (request, response) => {
                 quantity: 1,
             }],
             metadata: {
-                userId,
+                uid,
                 plan,
             },
             success_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
@@ -69,13 +66,13 @@ const createStripeCheckoutSession = async (request, response) => {
 const verifyStripePayment = async (request, response) => {
     try 
     {
+        // Validate session ID
+        const { session_id } = request.query;
+        if(!session_id) throw new ApiError(400, "Session ID is missing");
+
         // Stripe instance
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-        const { session_id } = request.query;
 
-        // Validate session ID
-        if(!session_id) throw new ApiError(400, "Session ID is missing");
-        
         // Get checkout session details
         const session = await stripe.checkout.sessions.retrieve(session_id);
 
@@ -86,7 +83,7 @@ const verifyStripePayment = async (request, response) => {
         if(session.payment_status === "paid") 
         {
             // Get metadata
-            const { userId, plan } = session.metadata;
+            const { uid, plan } = session.metadata;
 
             // Calculate start & end date
             const startDate = new Date();
@@ -95,23 +92,11 @@ const verifyStripePayment = async (request, response) => {
 
             // Prepare payload
             const payload = { gateway:"stripe", subscriptionId:session.id, plan, startDate, endDate, isActive:true, status:"active" };
-
-            // Check if user is already a subscriber
-            const isExist = await Subscription.findOne({ userId:userId }).select("userId");
-            if(isExist)
-            {
-                // Renew subscription
-                const subscription = await Subscription.findOneAndUpdate({ userId }, payload, { new:true });
-                if(!subscription) throw new ApiError(400, "Subscription renewal failed in DB");
-                return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription renewed"));              
-            }
-            else
-            {
-                // Create subscription in DB
-                const subscription = await Subscription.create({ ...payload, userId });
-                if(!subscription) throw new ApiError(400, "Failed to create subscription in DB");
-                return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
-            }
+            
+            // Create subscription
+            const user = await User.findOneAndUpdate({ uid:uid }, { subscription:payload }, { new:true });
+            if(!user) throw new ApiError(400, "Failed to create subscription in DB");
+            return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
         } 
         else 
         {
