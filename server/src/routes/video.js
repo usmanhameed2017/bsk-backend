@@ -1,5 +1,6 @@
 const { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo } = require("../controllers/video");
 const { authentication } = require("../middlewares/auth");
+const { validateSubscription } = require("../middlewares/payment");
 
 // Router instance
 const videoRouter = require("express").Router();
@@ -8,7 +9,7 @@ const videoRouter = require("express").Router();
 videoRouter.use(authentication);
 
 videoRouter.route("/")
-.get(fetchAllVideos) // Fetch all videos
+.get(validateSubscription, fetchAllVideos) // Fetch all videos
 .post(createVideo);  // Create video
 
 videoRouter.route("/:videoId")
