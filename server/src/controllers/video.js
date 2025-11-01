@@ -129,7 +129,6 @@ const deleteVideo = async (request, response) => {
 const likeVideo = async (request, response) => {
     try 
     {
-        // Extract video and profile ids
         const { videoId, profileId } = request.params;
 
         // Sanitize Video ID
@@ -148,30 +147,24 @@ const likeVideo = async (request, response) => {
         const hasLiked = video.likedBy.includes(profileId);
         const hasDisliked = video.dislikedBy.includes(profileId);
 
+        // If disliked before then remove dislike
+        if(hasDisliked) await Video.findByIdAndUpdate(videoId, { $pull:{ dislikedBy:profileId }, $inc:{ dislikesCount:-1 } }, { new:true });        
+
         // If already liked then remove like
         if(hasLiked) 
         {
             // Exclude like
             const result = await Video.findByIdAndUpdate(videoId, { $pull:{ likedBy:profileId }, $inc:{ likesCount:-1 }}, { new:true });
-
-            // Prepare payload
             const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };   
-            
-            // Response
             return response.status(200).json(new ApiResponse(200, payload, "Like removed"));
         }
-
-        // If disliked before then remove dislike
-        if(hasDisliked) await Video.findByIdAndUpdate(videoId, { $pull:{ dislikedBy:profileId }, $inc:{ dislikesCount:-1 } }, { new:true });
-
-        // Include like
-        const result = await Video.findByIdAndUpdate(videoId, { $addToSet:{ likedBy:profileId }, $inc:{ likesCount:1 } }, { new:true });
-
-        // Prepare payload
-        const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };
-
-        // Response
-        return response.status(200).json(new ApiResponse(200, payload, "Video liked"));       
+        else
+        {
+            // Include like
+            const result = await Video.findByIdAndUpdate(videoId, { $addToSet:{ likedBy:profileId }, $inc:{ likesCount:1 } }, { new:true });
+            const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };
+            return response.status(200).json(new ApiResponse(200, payload, "Video liked"));             
+        }
     } 
     catch (error) 
     {
@@ -183,7 +176,6 @@ const likeVideo = async (request, response) => {
 const dislikeVideo = async (request, response) => {
     try 
     {
-        // Extract video and profile ids
         const { videoId, profileId } = request.params;
 
         // Sanitize Video ID
@@ -202,30 +194,24 @@ const dislikeVideo = async (request, response) => {
         const hasDisliked = video.dislikedBy.includes(profileId);
         const hasLiked = video.likedBy.includes(profileId);
 
+        // If liked before then remove like
+        if(hasLiked) await Video.findByIdAndUpdate(videoId, { $pull:{ likedBy:profileId }, $inc:{ likesCount:-1 } }, { new:true });        
+
         // If already disliked then remove dislike
         if(hasDisliked) 
         {
-            // Exclude like
+            // Exclude dislike
             const result = await Video.findByIdAndUpdate(videoId, { $pull:{ dislikedBy:profileId }, $inc:{ dislikesCount:-1 }}, { new:true });
-
-            // Prepare payload
             const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };   
-            
-            // Response
             return response.status(200).json(new ApiResponse(200, payload, "Dislike removed"));
         }
-
-        // If liked before then remove like
-        if(hasLiked) await Video.findByIdAndUpdate(videoId, { $pull:{ likedBy:profileId }, $inc:{ likesCount:-1 } }, { new:true });
-
-        // Include dislike
-        const result = await Video.findByIdAndUpdate(videoId, { $addToSet:{ dislikedBy:profileId }, $inc:{ dislikesCount:1 } }, { new:true });
-
-        // Prepare payload
-        const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };
-
-        // Response
-        return response.status(200).json(new ApiResponse(200, payload, "Video disliked"));       
+        else
+        {
+            // Include dislike
+            const result = await Video.findByIdAndUpdate(videoId, { $addToSet:{ dislikedBy:profileId }, $inc:{ dislikesCount:1 } }, { new:true });
+            const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };
+            return response.status(200).json(new ApiResponse(200, payload, "Video disliked"));
+        }
     } 
     catch (error) 
     {
