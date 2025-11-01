@@ -223,11 +223,11 @@ const removeVideoFromProfileList = async (request, response, fieldName, successM
         if(!profile) throw new ApiError(404, "Profile not found");
 
         // Remove video from list
-        const updatedProfile = await Profile.findByIdAndUpdate(profileId, { $pull: { [fieldName]:{ videoId:videoId } } }, { new: true })
-        .select(fieldName);
+        const updatedProfile = await Profile.findByIdAndUpdate(profileId, { $pull:{ [fieldName]:{ videoId:videoId } } }, 
+        { new:true }).select(fieldName).lean();
 
         // Prepare payload
-        const payload = { fieldName, total: updatedProfile[fieldName]?.length || 0 };
+        const payload = { fieldName, total:updatedProfile[fieldName]?.length || 0 };
 
         // Response
         return response.status(200).json(new ApiResponse(200, payload, successMessage));
