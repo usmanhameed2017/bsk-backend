@@ -13,10 +13,13 @@ const userSchema = new Schema({
 
     // Subscription / Plan
     subscription: {
-        plan: { type: String, enum: ["Free", "Standard", "Premium"], default: "Free" },
-        startDate: { type: Date },
+        gateway: { type: String, enum:["stripe", "paypal"] },
+        subscriptionId: { type: String }, // Unique subscription ID from gateway
+        plan: { type: String,  enum: ["Monthly", "Yearly"], default: "Monthly" },
+        startDate: { type:Date },
         endDate: { type: Date },
-        isActive: { type: Boolean, default: false }
+        isActive: { type: Boolean, default:false }, 
+        status: { type: String, enum: ["inactive", "active", "canceled", "expired"], default: "inactive" }
     },
 
     // Device & Login
