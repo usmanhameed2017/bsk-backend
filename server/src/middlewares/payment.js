@@ -5,25 +5,21 @@ const ApiError = require("../utils/ApiError");
 const validateSubscription = async (request, response, next) => {
     try 
     {
-        // Get uid from token
-        const uid = request.user.accountId;
-        if(!uid) throw new ApiError(401, "Unauthorized access");
+        // Get account & profile ID from token
+        const uid = request?.user?.accountId;
+        const profileId = request?.user?.profileId;
+        if(!uid || !profileId) throw new ApiError(401, "Unauthorized access! Please login first");
 
-        // Find user and check subscription
-        const user = await User.findOne({ uid:uid }).select("subscription");
-        if(!user) throw new ApiError(404, "User not found");
+        // Extract subscription info from token
+        const subscription = request?.user?.subscription || null;
+        if(!subscription || !subscription?.isActive) throw new ApiError(403, "No active subscription");
 
-        // Extract subscription
-        const subscription = user.subscription;
-        if(!subscription || !subscription.isActive) throw new ApiError(403, "No active subscription");
-
+        // Check expiry
         const currentDate = new Date();
-        if(subscription.endDate < currentDate) 
+        if (new Date(subscription.endDate) < currentDate)
         {
             // Subscription expired
-            subscription.isActive = false;
-            subscription.status = "expired";
-            await user.save();
+            await User.findOneAndUpdate({ uid:uid }, { $set:{ "subscription.isActive":false, "subscription.status":"expired" } });
             throw new ApiError(403, "Your subscription expired, please renew");
         }
 
