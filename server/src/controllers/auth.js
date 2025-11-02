@@ -75,7 +75,7 @@ const userLogin = async (request, response) => {
 
         // Validate user existence
         if(user.length <= 0) throw new ApiError(404, "User not found");
-        return response.status(200).json(new ApiResponse(200, user[0], "User fetched"));
+        return response.status(200).json(new ApiResponse(200, user[0], "Account login successful"));
     } 
     catch (error) 
     {
@@ -95,7 +95,7 @@ const profileLogin = async (request, response) => {
     try 
     {
         // Account check along with associated profile
-        const user = await User.findOne({ uid:uid, profiles:{ $in:[profileId] } }).select("profiles");
+        const user = await User.findOne({ uid:uid, profiles:{ $in:[profileId] } }).select("profiles subscription");
         if(!user) throw new ApiError(400, "Invalid account or profile ID");
 
         // Get profile
@@ -110,7 +110,7 @@ const profileLogin = async (request, response) => {
         if(!isMatched) throw new ApiError(400, "Incorrect passcode");
 
         // Generate access token
-        const accessToken = jwt.generateAccessToken({ accountId:uid, profileId:profileId, role:"user" });
+        const accessToken = jwt.generateAccessToken({ accountId:uid, profileId:profileId, role:"user", subscription:user.subscription });
         if(!accessToken) throw new ApiError(400, "Failed to generate access token");
 
         // Prepare payload
@@ -119,7 +119,8 @@ const profileLogin = async (request, response) => {
             avatar: profile.avatar,
             name: profile.name,
             preferences: profile.preferences,
-            isKid: profile.isKid
+            isKid: profile.isKid,
+            subscription: user.subscription
         };
 
         // Response
