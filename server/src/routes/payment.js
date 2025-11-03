@@ -4,7 +4,7 @@ const { createStripeCheckoutSession, verifyStripePayment, cancelStripePayment } 
 const paymentRouter = require("express").Router();
 
 // Stripe payment
-paymentRouter.route("/stripe/create-checkout-session").post(createStripeCheckoutSession);
+paymentRouter.route("/stripe").post(createStripeCheckoutSession);
 paymentRouter.route("/stripe/success").get(verifyStripePayment);
 paymentRouter.route("/stripe/cancel").get(cancelStripePayment);
 
