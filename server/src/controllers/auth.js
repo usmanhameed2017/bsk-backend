@@ -4,6 +4,7 @@ const User = require("../models/user");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const jwt = require("../service/jwt");
+const { ACCESS_TOKEN_SECRET1, ACCESS_TOKEN_SECRET2 } = process.env;
 const { cookieOptions } = require("../config");
 
 // Signup with email
@@ -110,7 +111,7 @@ const profileLogin = async (request, response) => {
         if(!isMatched) throw new ApiError(400, "Incorrect passcode");
 
         // Generate access token
-        const accessToken = jwt.generateAccessToken({ accountId:uid, profileId:profileId, role:"user", subscription:user.subscription });
+        const accessToken = jwt.generateAccessToken({ accountId:uid, profileId:profileId, role:"user", subscription:user.subscription }, ACCESS_TOKEN_SECRET1);
         if(!accessToken) throw new ApiError(400, "Failed to generate access token");
 
         // Prepare payload
