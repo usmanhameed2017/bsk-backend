@@ -1,17 +1,28 @@
 const jsonwebtoken = require("jsonwebtoken");
-const { ACCESS_TOKEN_SECRET, ACCESS_TOKEN_EXPIRY } = process.env;
+const { ACCESS_TOKEN_EXPIRY } = process.env;
 
 // Auth Token Service
 class AuthToken
 {
     // Generate access token
-    generateAccessToken(payload = null)
+    generateAccessToken(payload, secret)
     {
-        if(!payload) return null;
         try 
         {
+            if(!payload)
+            {
+                console.log("Payload is not provided");
+                return null;
+            }
+
+            if(!secret)
+            {
+                console.log("Secret is not provided");
+                return null;
+            }
+
             // Sign the token
-            return jsonwebtoken.sign(payload, ACCESS_TOKEN_SECRET, { expiresIn:ACCESS_TOKEN_EXPIRY });
+            return jsonwebtoken.sign(payload, secret, { expiresIn:ACCESS_TOKEN_EXPIRY });
         } 
         catch(error) 
         {
@@ -21,12 +32,24 @@ class AuthToken
     };
 
     // Verify access token
-    verifyAccessToken(accessToken) 
+    verifyAccessToken(accessToken, secret) 
     {
-        if(!accessToken) return null;
         try 
         {
-            return jsonwebtoken.verify(accessToken, ACCESS_TOKEN_SECRET);
+            if(!accessToken)
+            {
+                console.log("Access token is not provided");
+                return null;
+            }
+
+            if(!secret)
+            {
+                console.log("Secret is not provided");
+                return null;
+            }    
+
+            // Verify the token
+            return jsonwebtoken.verify(accessToken, secret);
         } 
         catch(error) 
         {
