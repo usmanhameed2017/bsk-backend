@@ -4,6 +4,7 @@ const User = require("../models/user");
 const Stripe = require("stripe");
 const paypal = require("@paypal/paypal-server-sdk");
 const { getSubscriptionDates } = require("../utils/getSubscriptionDates");
+const { isProduction } = require("../constants");
 
 // Create stripe checkout session
 const createStripeCheckoutSession = async (request, response) => {
@@ -111,7 +112,10 @@ const cancelStripePayment = async (request, response) => {
     throw new ApiError(400, "Stripe payment failed");
 };
 
-const env = new paypal.core.SandboxEnvironment(process.env.PAYPAL_CLIENT_ID,process.env.PAYPAL_CLIENT_SECRET);
+// Adjust paypal according to node environment
+const env = isProduction 
+? new paypal.core.LiveEnvironment(process.env.PAYPAL_CLIENT_ID,process.env.PAYPAL_CLIENT_SECRET)
+: new paypal.core.SandboxEnvironment(process.env.PAYPAL_CLIENT_ID,process.env.PAYPAL_CLIENT_SECRET);
 const client = new paypal.core.PayPalHttpClient(env);
 
 // Create PayPal Order
