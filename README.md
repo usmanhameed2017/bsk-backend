@@ -171,8 +171,3 @@ Added full PayPal payment support alongside Stripe to provide users with flexibl
 
 BSK-TV Backend stands as the core engine of a next-gen entertainment platform —
 optimized for scalability, built with modern security practices, and designed to deliver streaming content with excellence.
-
----
-
-### 📧 Contact
-Feel free to connect on [LinkedIn](https://www.linkedin.com/in/usman-hameed-05b513240)
