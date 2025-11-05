@@ -203,4 +203,10 @@ const adminLogout = async (request, response) => {
     }    
 };
 
-module.exports = { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout };
+// Verify Authentication
+const isAuthenticated = async (request, response) => {
+    if(!request.user) throw new ApiError(401, "Unauthenticated");
+    return response.status(200).json(new ApiResponse(200, request.user, "Authenticated"));
+};
+
+module.exports = { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout, isAuthenticated };

@@ -1,5 +1,7 @@
-const { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout } = require("../controllers/auth");
+const { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, 
+adminLogin, adminLogout, isAuthenticated } = require("../controllers/auth");
 const { authentication } = require("../middlewares/auth");
+const limitRequest = require("../middlewares/rateLimit");
 
 // Router instance
 const authRouter = require("express").Router();
@@ -24,5 +26,11 @@ authRouter.route("/admin/login").post(adminLogin);
 
 // Admin logout
 authRouter.route("/admin/logout").get(authentication("admin"), adminLogout);
+
+// Verify profile access token
+authRouter.route("/profile/isAuthenticated").get(limitRequest({}), authentication("user"), isAuthenticated);
+
+// Verify admin access token
+authRouter.route("/admin/isAuthenticated").get(limitRequest({}), authentication("admin"), isAuthenticated);
 
 module.exports = authRouter;
