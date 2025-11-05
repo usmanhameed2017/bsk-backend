@@ -51,7 +51,7 @@ const videoSchema = new Schema({
     isFeatured: { type: Boolean, default: false },
 
     // Owner
-    uploadedBy: { type: Schema.Types.ObjectId, ref: "User" }
+    uploadedBy: { type: Schema.Types.ObjectId, ref: "Admin" }
 }, { timestamps: true });
 
 // Cleanup middleware to remove video from profile's watchlist and history

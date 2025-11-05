@@ -1,25 +1,22 @@
 const jwt = require("../service/jwt");
 const ApiError = require("../utils/ApiError");
+const { getAccessToken } = require("../utils/getAccessToken");
 const { ACCESS_TOKEN_SECRET1, ACCESS_TOKEN_SECRET2 } = process.env;
 
 // Verify user authentication
-const userAuthentication = (request, response, next) => {
-    const token = request.signedCookies?.accessToken || request.headers?.["authorization"]?.split(" ")?.[1] || null;
-    if(!token) throw new ApiError(401, "Unauthorized access! Please login first");
+const authentication = (type) => (request, response, next) => {
+    // Type safety
+    if(!["user", "admin"].includes(type)) throw new ApiError(500, "Invalid authentication type configuration");
 
-    const user = jwt.verifyAccessToken(token, ACCESS_TOKEN_SECRET1);
-    if(!user) throw new ApiError(401, "Unauthorized! Invalid access token");
+    // Get access token
+    const accessToken = getAccessToken(request);
+    if(!accessToken) throw new ApiError(401, "Unauthorized access! Please login first");
 
-    request.user = user || null;
-    return next();
-};
+    // Get secret
+    const secret = type === "user" ? ACCESS_TOKEN_SECRET1 : ACCESS_TOKEN_SECRET2;
 
-// Verify admin authentication
-const adminAuthentication = (request, response, next) => {
-    const token = request.signedCookies?.accessToken || request.headers?.["authorization"]?.split(" ")?.[1] || null;
-    if(!token) throw new ApiError(401, "Unauthorized access! Please login first");
-
-    const user = jwt.verifyAccessToken(token, ACCESS_TOKEN_SECRET2);
+    // Verify access token based on type
+    const user = jwt.verifyAccessToken(accessToken, secret);
     if(!user) throw new ApiError(401, "Unauthorized! Invalid access token");
 
     request.user = user || null;
@@ -27,12 +24,10 @@ const adminAuthentication = (request, response, next) => {
 };
 
 // Authorization based on role
-const authorization = (roles = []) => {
-    return (request, response, next) => {
-        if(!request.user) throw new ApiError(401, "Unauthorized access! Please login first");
-        if(!roles.includes(request.user.role)) throw new ApiError(403, "Access denied");
-        return next();
-    }
+const authorization = (...roles) => (request, response, next) => {
+    if(!request.user) throw new ApiError(401, "Unauthorized access! Please login first");
+    if(!roles.includes(request.user.role)) throw new ApiError(403, "Access denied");
+    return next();
 };
 
-module.exports = { userAuthentication, adminAuthentication, authorization };
+module.exports = { authentication, authorization };

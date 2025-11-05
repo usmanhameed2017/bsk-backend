@@ -20,6 +20,7 @@ app.use(compression());
 
 // ************* ROUTES ************* //
 const authRouter = require("./routes/auth");
+const adminRouter = require("./routes/admin");
 const userRouter = require("./routes/user");
 const profileRouter = require("./routes/profile");
 const videoRouter = require("./routes/video");
@@ -27,6 +28,7 @@ const paymentRouter = require("./routes/payment");
 
 // Registered routes
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/user", userRouter);
 app.use("/api/v1/profile", profileRouter);
 app.use("/api/v1/video", videoRouter);

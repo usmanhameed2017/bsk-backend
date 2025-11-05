@@ -6,6 +6,7 @@ const ApiResponse = require("../utils/ApiResponse");
 const jwt = require("../service/jwt");
 const { ACCESS_TOKEN_SECRET1, ACCESS_TOKEN_SECRET2 } = process.env;
 const { cookieOptions } = require("../config");
+const Admin = require("../models/admin");
 
 // Signup with email
 const signupWithEmail = async (request, response) => {
@@ -141,7 +142,8 @@ const profileLogout = async (request, response) => {
     {
         if(!request.user) throw new ApiError(400, "You are already logged out of this profile");
         request.user = null;
-        return response.status(200).clearCookie("accessToken", cookieOptions)
+        return response.status(200)
+        .clearCookie("accessToken", cookieOptions)
         .json(new ApiResponse(200, null, "Logout successfully"));
     }
     catch (error) 
@@ -150,4 +152,55 @@ const profileLogout = async (request, response) => {
     }
 };
 
-module.exports = { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout };
+// Admin login
+const adminLogin = async (request, response) => {
+    try 
+    {
+        // Validate fields
+        const { username, password } = request.body;
+        if(!username) throw new ApiError(400, "Username is required");
+        if(!password) throw new ApiError(400, "Password is required");
+        
+        // Find admin
+        const admin = await Admin.findOne({ username });
+        if(!admin) throw new ApiError(404, "No admin found associated with this username");
+
+        // Match password
+        const isMatched = await admin.matchPassword(password);
+        if(!isMatched) throw new ApiError(400, "Incorrect password");
+
+        // Generate access token
+        const accessToken = jwt.generateAccessToken({ _id:admin._id, username:admin.username, role:admin.role }, ACCESS_TOKEN_SECRET2);
+        if(!accessToken) throw new ApiError(400, "Failed to generate access token for admin");
+
+        // Prepare payload
+        const payload = { _id:admin._id, username:admin.username, role:admin.role };
+
+        // Response
+        return response.status(200)
+        .cookie("accessToken", accessToken, cookieOptions)
+        .json(new ApiResponse(200, payload, "Admin login successful"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+// Admin logout
+const adminLogout = async (request, response) => {
+    try 
+    {
+        if(!request.user) throw new ApiError(400, "You are already logged out");
+        request.user = null;
+        return response.status(200)
+        .clearCookie("accessToken", cookieOptions)
+        .json(new ApiResponse(200, null, "Logout successfully"));
+    }
+    catch (error) 
+    {
+        throw error;
+    }    
+};
+
+module.exports = { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout };

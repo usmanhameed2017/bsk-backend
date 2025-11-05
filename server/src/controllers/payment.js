@@ -2,7 +2,7 @@ const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const User = require("../models/user");
 const Stripe = require("stripe");
-const paypal = require("@paypal/paypal-server-sdk");
+const { Client, Environment } = require("@paypal/paypal-server-sdk");
 const { getSubscriptionDates } = require("../utils/getSubscriptionDates");
 const { isProduction } = require("../constants");
 
@@ -112,11 +112,14 @@ const cancelStripePayment = async (request, response) => {
     throw new ApiError(400, "Stripe payment failed");
 };
 
-// Adjust paypal according to node environment
-const env = isProduction 
-? new paypal.core.LiveEnvironment(process.env.PAYPAL_CLIENT_ID,process.env.PAYPAL_CLIENT_SECRET)
-: new paypal.core.SandboxEnvironment(process.env.PAYPAL_CLIENT_ID,process.env.PAYPAL_CLIENT_SECRET);
-const client = new paypal.core.PayPalHttpClient(env);
+// PayPal client configuration
+const paypalClient = new Client({
+    clientCredentialsAuthCredentials: {
+        oAuthClientId: process.env.PAYPAL_CLIENT_ID,
+        oAuthClientSecret: process.env.PAYPAL_CLIENT_SECRET
+    },
+    environment: isProduction ? Environment.Production : Environment.Sandbox,
+});
 
 // Create PayPal Order
 const createPayPalOrder = async (request, response) => {
@@ -135,39 +138,30 @@ const createPayPalOrder = async (request, response) => {
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
 
         // Build order request
-        const orderRequest = new paypal.orders.OrdersCreateRequest();
-        orderRequest.prefer("return=representation");
-        orderRequest.requestBody({
-            intent: "CAPTURE",
-            purchase_units:[{
-                amount:{
-                    currency_code:"USD",
-                    value:amount.toFixed(2),
+        const order = await paypalClient.orders.create({
+            body: {
+                intent: "CAPTURE",
+                purchase_units: [
+                    {
+                        amount: {
+                            currency_code: "USD",
+                            value: amount.toFixed(2),
+                        },
+                        description: `${plan} Plan`,
+                        custom_id: user._id.toString(),
+                    },
+                ],
+                application_context: {
+                    brand_name: "BSK-TV",
+                    return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?uid=${uid}&plan=${plan}`,
+                    cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/cancel`
                 },
-                description:`${plan} Plan`,
-                custom_id:user._id.toString(),
-                items:[{
-                    name: `${plan} Plan`,
-                    description: "BSK-TV Streaming Platform – Enjoy ad-free HD entertainment.",
-                    quantity: "1",
-                    unit_amount: {
-                        currency_code: "USD",
-                        value: amount.toFixed(2)
-                    }
-                }]
-            }],
-            application_context:{
-                return_url:`${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?uid=${uid}&plan=${plan}`,
-                cancel_url:`${process.env.BACKEND_URL}/api/v1/payment/paypal/cancel`
-            }
+            },
         });
-
-        // Get order
-        const order = await client.execute(orderRequest).result;
         
         // Respond with approval link
-        const approvalLink = order.links.find(link => link.rel === "approve").href;
-        return response.status(200).json(new ApiResponse(200, { approvalLink, orderId:order.id }, "PayPal order created"));        
+        const approvalLink = order?.result?.links?.find(link => link.rel === "approve")?.href;
+        return response.status(200).json(new ApiResponse(200, { approvalLink, orderId:order?.result?.id }, "PayPal order created"));        
     } 
     catch(error) 
     {
@@ -185,13 +179,9 @@ const capturePayPalOrder = async (request, response) => {
         if(!token || !uid || !plan) throw new ApiError(400, "Missing required fields");
     
         // Capture order request
-        const orderRequest = new paypal.orders.OrdersCaptureRequest(token);
-        orderRequest.requestBody({});
-
-        // Capture order
-        const captureOrder = await client.execute(orderRequest).result;
+        const capture = await paypalClient.orders.capture(token);
     
-        if(captureOrder.status === "COMPLETED") 
+        if(capture.result.status === "COMPLETED") 
         {
             // Get subscription dates
             const { startDate, endDate } = getSubscriptionDates(plan);
