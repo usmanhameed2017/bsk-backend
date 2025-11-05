@@ -25,7 +25,7 @@
 }
 
 label {
-  color: white;
+  color: #e5e7eb;
   text-align: start;
   display: flex;
   font-size: 21px;
@@ -36,4 +36,29 @@ label {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
+  background-color: #000000;
+}
+
+.form-control {
+  background-color: #0f1419;
+  color: #e5e7eb;
+  border: none;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  border-radius: 12px;
+}
+
+.form-control::placeholder {
+  color:gray;
+  font-weight: lighter;
+}
+
+.form-control:focus {
+  background-color:#0f1419;
+  color: #e5e7eb;
+  border-color: #ff3333;
+  box-shadow: #ff3333;
+  border: 3px solid #ff3333;
+  box-shadow: #ff3333;  
+  outline: none;
 }

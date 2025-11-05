@@ -19,7 +19,7 @@ function App()
       {/* Auth Provider */}
       <AuthProvider>
         {/* Lazy Load */}
-        <Suspense fallback={<div className="loaderWrapper"> <Loader text={`Loading`} size="medium" /> </div>}>
+        <Suspense fallback={<div className="loaderWrapper"> <Loader size="medium" /> </div>}>
           {/* Routes */}
           <Routes>
 

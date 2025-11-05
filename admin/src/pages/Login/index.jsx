@@ -5,6 +5,7 @@ import Input from "../../components/InputFields";
 import FormBS from "../../components/Form";
 import { useAuth } from "../../context/auth";
 import { webLogo } from "../../constants";
+import Button from "../../components/Button";
 
 function Login() 
 {
@@ -54,7 +55,7 @@ function Login()
                     <hr />
                     {/* Login Button */}
                     <div className="form-group d-grid">
-                        <button type="submit" className="highlight-btn h-gradient w-100 d-flex justify-content-center align-items-center"> Login </button>
+                        <Button type="submit"> Login </Button>
                     </div>                   
                 </FormBS>
             </div>            

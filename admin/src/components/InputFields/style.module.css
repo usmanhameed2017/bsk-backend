@@ -8,9 +8,8 @@
 }
 
 .input:focus {
-    border-color: #004d25;
-    box-shadow: 0 2px 15px #004d25;
-    color: #004d25;
+    border-color: #ff3333;
+    box-shadow: 0 2px 15px #ff3333;
     outline: none;
 }
 
@@ -23,9 +22,9 @@
 .icon {
     position: absolute;
     right: 21px;
-    bottom: 9.3px;
+    bottom: 17.3px;
     cursor: pointer;
-    color: #004d25;
+    color: #e5e7eb;
     font-size: 1.1rem;
 }
 

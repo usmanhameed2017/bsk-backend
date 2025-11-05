@@ -1,17 +1,11 @@
 .buttonTheme {
-  padding: 0.7rem 1.5rem;
-  background-color: #026d36;
-  color: #ffffff;
+  padding: 1rem 2rem;
+  background-color: #ff3333;
+  color: #e5e7eb;
   border: none;
   border-radius: 30px;
   font-weight: bold;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(0,0,0,0.3);
   transition: background-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.buttonTheme:hover {
-  background-color: #026d36;
-  color: #1e1f26;
-  box-shadow: 0px 6px 15px #026d36;
 }
