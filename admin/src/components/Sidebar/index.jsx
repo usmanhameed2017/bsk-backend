@@ -1,6 +1,5 @@
 import styles from "./style.module.css";
 import { FaTachometerAlt, FaUsers, FaSignOutAlt, FaUserAlt, FaVideo } from "react-icons/fa";
-import { GiForkKnifeSpoon } from 'react-icons/gi';
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/auth";
 import { getFromLocalStorage } from "../../utils/localStorage";
@@ -28,7 +27,7 @@ function Sidebar()
             {/* Sections */}
             <nav className={styles.nav}>
                 {/* Dashboard */}
-                <NavLink to="/dashboard" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
+                <NavLink to="/" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
                     <FaTachometerAlt size={25} /> <span> Dashboard </span>
                 </NavLink>
 

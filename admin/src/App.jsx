@@ -11,6 +11,8 @@ import Loader from "./components/Loader";
 // Lazy load pages
 const Login = lazy(() => import("./pages/Login"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Videos = lazy(() => import("./pages/Videos"));
+const Users = lazy(() => import("./pages/Users"));
 
 function App() 
 {
@@ -33,6 +35,8 @@ function App()
               {/* Admin Layout */}
               <Route path="/dashboard" element={ <DashboardLayout /> }>
                 <Route index element={ <Dashboard /> } />
+                <Route path="users" element={ <Users /> } />
+                <Route path="videos" element={ <Videos /> } />
               </Route>
             </Route>           
           </Routes>
