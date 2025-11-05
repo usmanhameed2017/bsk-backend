@@ -6,6 +6,20 @@
   border-radius: 30px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  box-shadow: none;
+  outline: none;
   transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.buttonSecondary {
+  padding: 15px 25px;
+  background-color: #ff3333;
+  color: #e5e7eb;
+  border: none;
+  border-radius: 30px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: none;
+  outline: none;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;  
 }
