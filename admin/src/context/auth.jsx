@@ -24,9 +24,9 @@ function AuthProvider({ children })
         try
         {
             const response = await api.post({ url:"/auth/admin/login", payload:user });
-            setUser(response.data);
+            setUser(response.data.user);
             setLoggedIn(response.success);
-            setToLocalStorage("user", response.data);
+            setToLocalStorage("user", response.data.user);
             action.resetForm();
             navigate('/dashboard');
         }
@@ -57,9 +57,9 @@ function AuthProvider({ children })
         try 
         {
             const response = await api.get({ url:"/auth/admin/isAuthenticated", enableErrorMessage:false });
-            setUser(response.data);
+            setUser(response.data.user);
             setLoggedIn(response.success);
-            setToLocalStorage("user", response.data);
+            setToLocalStorage("user", response.data.user);
         } 
         catch(error) 
         {
