@@ -10,7 +10,7 @@ function ModalBS({ children, showModal, handleCloseModal, modalTitle, modalSize 
             <Modal animation backdrop="static" scrollable size={modalSize} show={showModal} onHide={handleCloseModal} className={styles.modal}>
                 {/* Modal Header */}
                 <Modal.Header closeButton className={styles.modalHeader}>
-                    <img src={webLogo} alt="SnapFresh Logo" className="brand-logo" style={{ width:"120px" }}></img>
+                    <img src={webLogo} alt="BSK-Logo" className="brand-logo" style={{ width:"120px" }}></img>
                     <Modal.Title className="ms-auto">
                         <h4 className={styles.modalTitle}> { modalTitle } </h4>
                     </Modal.Title>
