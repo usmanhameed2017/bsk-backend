@@ -1,0 +1,39 @@
+.input {
+    background-color: white;
+    border: 1px solid #2c2f3a;
+    color: #2c2f3a;
+    padding: 10px 12px;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.input:focus {
+    border-color: #004d25;
+    box-shadow: 0 2px 15px #004d25;
+    color: #004d25;
+    outline: none;
+}
+
+.passwordFieldWrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.icon {
+    position: absolute;
+    right: 21px;
+    bottom: 9.3px;
+    cursor: pointer;
+    color: #004d25;
+    font-size: 1.1rem;
+}
+
+.errorMessage {
+    color: red;
+    display: block;
+    font-weight: 400;      
+    margin-top: 2px;
+    font-size: 1rem;
+    text-align: left;
+}

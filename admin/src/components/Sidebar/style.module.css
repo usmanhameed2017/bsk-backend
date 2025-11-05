@@ -1,0 +1,97 @@
+.sidebar {
+    background: white;
+    color: #004d25;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease-in-out;
+    min-height: 100vh;
+    position: relative;
+    width: 350px;
+}
+
+/* Logo */
+.logo {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 5px;
+    background: white;
+    z-index: 10;
+}
+
+.logo img {
+    width: 170px;
+    height: auto;
+    object-fit: contain;
+}
+
+.logo span {
+    font-size: 1.4rem;
+    text-wrap: nowrap;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    margin: 5px;
+    padding: 10px 5px;
+    margin-left: 15px;
+}
+
+.user span {
+    font-size: 1.4rem;
+    margin-left: 5px;
+
+}
+
+/* Nav */
+.nav {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+    flex-grow: 1;
+}
+
+.navItem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    color: #004d25;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.navItem span {
+    font-size: 1.3rem;
+    font-weight: 550;
+}
+
+.navItem:hover {
+    background: #004d25;
+    color: white;
+}
+
+.active {
+  background: #004d25;
+  color: white;
+}
+
+/* Toggle button */
+.toggleBtn {
+    position: absolute;
+    bottom: 20px;
+    right: -15px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: #004d25;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}

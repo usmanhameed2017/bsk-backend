@@ -1,0 +1,26 @@
+.modal :global(.modal-content) {
+  background-color: #fffef9 !important;
+  color: #004d25 !important;
+  border-radius: 12px !important;
+  padding: 10px;
+  width: 130%;
+}
+
+.modalHeader {
+  border: none;
+  letter-spacing: 1.03px;
+}
+
+.modalTitle {
+  font-weight: bold;
+  color: #004d25;
+  text-align: center;
+  margin-right: 102px;
+}
+
+.modalBody {
+  color: #fffef9;
+  text-align: center;
+  font-size: 1.1rem;
+  padding: 20px;
+}

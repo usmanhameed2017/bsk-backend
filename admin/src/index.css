@@ -1,0 +1,39 @@
+* {
+  font-family: 'Inter', sans-serif;
+  scrollbar-width: auto;
+  scrollbar-color: #717070a3 #fff;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #fff;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #717070a3;
+}
+
+*{
+  font-size: 18px;
+}
+
+.form-group {
+  margin-bottom: 3px;
+}
+
+label {
+  color: rgb(48, 47, 47);
+  text-align: start;
+  display: flex;
+  font-size: 21px;
+}
+
+.loaderWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}

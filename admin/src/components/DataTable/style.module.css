@@ -1,0 +1,29 @@
+.dataTableContainer {
+    background: #004d25;
+    padding: 12px;
+    border-radius: 12px;
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.input {
+    background-color: white;
+    border: 1px solid #004d25;
+    color: #004d25;
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+.input:focus {
+    border: 2px solid #004d25;
+    box-shadow: 0 0 5px #004d25;
+    color: #004d25;
+    outline: none;
+}
+
+.tableTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 1.03px;
+}

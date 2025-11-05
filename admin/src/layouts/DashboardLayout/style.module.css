@@ -1,0 +1,12 @@
+.container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f4f6f9;
+}
+
+/* Main Content */
+.main {
+  flex-grow: 1;
+  padding: 20px;
+  overflow: hidden;
+}
