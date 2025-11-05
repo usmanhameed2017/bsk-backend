@@ -3,7 +3,9 @@ import { Outlet } from "react-router-dom";
 function AuthLayout() 
 {
     return (
-        <Outlet />
+        <div style={{ background:"#000000" }}>
+            <Outlet />
+        </div>
     );
 }
 
