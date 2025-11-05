@@ -19,7 +19,8 @@ const authentication = (type) => (request, response, next) => {
     const user = jwt.verifyAccessToken(accessToken, secret);
     if(!user) throw new ApiError(401, "Unauthorized! Invalid access token");
 
-    request.user = user || null;
+    request.user = user;
+    request.accessToken = accessToken;
     return next();
 };
 
