@@ -1,6 +1,5 @@
 import ReactDataTable from "../../components/DataTable";
 import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
-import Button from "../../components/Button";
 import { Row, Col } from 'react-bootstrap';
 import Animation from "../../components/Animation";
 import { useCallback, useEffect, useState } from "react";
@@ -12,6 +11,7 @@ import * as Yup from "yup";
 import sweetAlert from "../../utils/sweetAlert2";
 import api from "../../service/axios";
 import Input from "../../components/InputFields";
+import ButtonSecondary from "../../components/Button/ButtonSecondary";
 
 function Users() 
 {    
@@ -114,8 +114,8 @@ function Users()
             width:"380px",
             cell: row =>  ( 
                 <div style={{ display:"flex", gap:"8px" }}>
-                    <Button onClick={() => edit(row)}> <FaEdit /> Edit </Button>
-                    <Button onClick={() => drop(row?._id)}> <FaTrash /> Delete </Button>
+                    <ButtonSecondary onClick={() => edit(row)}> <FaEdit /> Edit </ButtonSecondary>
+                    <ButtonSecondary onClick={() => drop(row?._id)}> <FaTrash /> Delete </ButtonSecondary>
                 </div>
             )
         }        
@@ -144,9 +144,9 @@ function Users()
                 <Col>
                     <Animation type="normal">
                         <div className='float-end'> 
-                            <Button onClick={launchModal}> 
+                            <ButtonSecondary onClick={launchModal}> 
                                 <FaPlus /> Add New 
-                            </Button> 
+                            </ButtonSecondary> 
                         </div>
                     </Animation>
                 </Col>
@@ -187,8 +187,8 @@ function Users()
 
                     {/* Buttons */}
                     <div className="form-group mt-3 d-flex align-items-center gap-2">
-                        <Button type="submit" disabled={savingChanges === true}> Save Changes </Button>
-                        <Button type="button" onClick={ handleCloseModal }> Cancel </Button>
+                        <ButtonSecondary type="submit" disabled={savingChanges === true}> Save Changes </ButtonSecondary>
+                        <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
                     </div>
 
                     {/* Loader */}
