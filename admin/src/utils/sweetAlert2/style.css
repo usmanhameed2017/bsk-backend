@@ -1,53 +1,50 @@
 .swal2-popup {
-  background-color: white;
+  background-color: #000000;
 }
 
 .swal2-icon.swal2-question.swal2-icon-show {
-  color: #026d36;
-  border: 5px solid #026d36;
+  color: #ff3333;
+  border: 5px solid #ff3333;
 }
 
 .swal2-success-ring {
-  color: #026d36 !important;
-  border: 5px solid #026d36 !important;
+  color: #ff3333 !important;
+  border: 5px solid #ff3333 !important;
 }
 
 .swal2-success-line-tip, .swal2-success-line-long {
-  color: #026d36 !important;
-  background-color: #026d36 !important;
+  color: #ff3333 !important;
+  background-color: #ff3333 !important;
 }
 
 #swal2-title {
-  color: #026d36;
+  color: #ff3333;
   font-weight: 700;
 }
 
 #swal2-html-container {
-  color: #026d36;
+  color: #ff3333;
 }
 
 .swal2-cancel.swal2-styled, .swal2-confirm.swal2-styled {
   padding: 0.7rem 1.5rem;
-  background-color: #026d36;
+  background-color: #ff3333;
   color: #ffffff;
   border: none;
   border-radius: 30px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .swal2-cancel.swal2-styled:hover, .swal2-confirm.swal2-styled:hover {
-  background-color: #026d36;
+  background-color: #ff3333;
   color: #ffffff;
-  box-shadow: 0 6px 15px #026d36;
 }
 
 .swal2-close {
-  color: #026d36;
+  color: #ff3333;
 }
 
 .swal2-close:hover {
-  color: #026d36;
+  color: #ff3333;
 }
