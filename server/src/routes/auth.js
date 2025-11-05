@@ -1,5 +1,5 @@
 const { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout } = require("../controllers/auth");
-const { userAuthentication } = require("../middlewares/auth");
+const { authentication } = require("../middlewares/auth");
 
 // Router instance
 const authRouter = require("express").Router();
@@ -17,12 +17,12 @@ authRouter.route("/user/login").post(userLogin);
 authRouter.route("/profile/login").post(profileLogin);
 
 // Profile logout
-authRouter.route("/profile/logout").get(userAuthentication, profileLogout);
+authRouter.route("/profile/logout").get(authentication("user"), profileLogout);
 
 // Admin login
 authRouter.route("/admin/login").post(adminLogin);
 
 // Admin logout
-authRouter.route("/admin/logout").get(adminLogout);
+authRouter.route("/admin/logout").get(authentication("admin"), adminLogout);
 
 module.exports = authRouter;
