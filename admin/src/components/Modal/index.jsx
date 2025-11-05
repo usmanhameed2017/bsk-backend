@@ -12,7 +12,7 @@ function ModalBS({ children, showModal, handleCloseModal, modalTitle, modalSize 
                 <Modal.Header closeButton className={styles.modalHeader}>
                     <img src={webLogo} alt="BSK-Logo" className="brand-logo" style={{ width:"120px" }}></img>
                     <Modal.Title className="ms-auto">
-                        <h4 className={styles.modalTitle}> { modalTitle } </h4>
+                        <h2 className={styles.modalTitle}> { modalTitle } </h2>
                     </Modal.Title>
                 </Modal.Header>
 
