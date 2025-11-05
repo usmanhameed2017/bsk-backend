@@ -179,7 +179,7 @@ const adminLogin = async (request, response) => {
         // Response
         return response.status(200)
         .cookie("accessToken", accessToken, cookieOptions)
-        .json(new ApiResponse(200, payload, "Admin login successful"));
+        .json(new ApiResponse(200, { user:payload, accessToken }, "Admin login successful"));
     } 
     catch(error) 
     {
@@ -206,7 +206,7 @@ const adminLogout = async (request, response) => {
 // Verify Authentication
 const isAuthenticated = async (request, response) => {
     if(!request.user) throw new ApiError(401, "Unauthenticated");
-    return response.status(200).json(new ApiResponse(200, request.user, "Authenticated"));
+    return response.status(200).json(new ApiResponse(200, { user:request.user, accessToken:request.accessToken }, "Authenticated"));
 };
 
 module.exports = { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout, isAuthenticated };
