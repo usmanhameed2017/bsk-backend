@@ -1,5 +1,5 @@
 import styles from "./style.module.css";
-import { FaTachometerAlt, FaUsers, FaSignOutAlt, FaUserAlt, FaShoppingCart } from "react-icons/fa";
+import { FaTachometerAlt, FaUsers, FaSignOutAlt, FaUserAlt, FaVideo } from "react-icons/fa";
 import { GiForkKnifeSpoon } from 'react-icons/gi';
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/auth";
@@ -34,7 +34,7 @@ function Sidebar()
 
                 {/* Videos */}
                 <NavLink to="/dashboard/videos" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
-                    <GiForkKnifeSpoon size={25} /> <span> Videos </span>
+                    <FaVideo size={25} /> <span> Videos </span>
                 </NavLink>                                                   
 
                 {/* Users */}

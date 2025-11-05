@@ -1,12 +1,12 @@
 .sidebar {
-    background: white;
-    color: #004d25;
+    background: #000000;
+    color: #ff3333;
     display: flex;
     flex-direction: column;
     transition: width 0.3s ease-in-out;
     min-height: 100vh;
     position: relative;
-    width: 350px;
+    width: 270px;
 }
 
 /* Logo */
@@ -14,23 +14,19 @@
     position: sticky;
     top: 0;
     display: flex;
+    color: #ff3333;
     align-items: center;
     justify-content: center;
     gap: 10px;
     padding: 10px 5px;
-    background: white;
+    background: #000000;
     z-index: 10;
 }
 
 .logo img {
-    width: 170px;
+    width: 150px;
     height: auto;
     object-fit: contain;
-}
-
-.logo span {
-    font-size: 1.4rem;
-    text-wrap: nowrap;
 }
 
 .user {
@@ -45,7 +41,6 @@
 .user span {
     font-size: 1.4rem;
     margin-left: 5px;
-
 }
 
 /* Nav */
@@ -61,23 +56,22 @@
     align-items: center;
     gap: 12px;
     padding: 12px 18px;
-    color: #004d25;
+    color: #e5e7eb;
     text-decoration: none;
     transition: background 0.2s;
 }
 
 .navItem span {
     font-size: 1.3rem;
-    font-weight: 550;
 }
 
 .navItem:hover {
-    background: #004d25;
+    background: #ff3333;
     color: white;
 }
 
 .active {
-  background: #004d25;
+  background: #ff3333;
   color: white;
 }
 
