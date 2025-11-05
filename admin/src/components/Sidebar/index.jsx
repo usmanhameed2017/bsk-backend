@@ -12,7 +12,6 @@ function Sidebar()
 
     // Extract first name
     const userData = user || getFromLocalStorage("user");
-    const firstName = userData?.name?.split(" ")?.[0];
     return (
         <aside className={`${styles.sidebar}`}> 
             {/* Logo */}
@@ -23,28 +22,23 @@ function Sidebar()
             {/* User */}
             <div className={styles.user}>
                 <FaUserAlt size={25} /> &nbsp;
-                <span> { firstName } </span>
+                <span> { userData?.username } </span>
             </div>
 
             {/* Sections */}
             <nav className={styles.nav}>
                 {/* Dashboard */}
-                <NavLink to="/admin/dashboard" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
+                <NavLink to="/dashboard" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
                     <FaTachometerAlt size={25} /> <span> Dashboard </span>
                 </NavLink>
 
-                {/* Products */}
-                <NavLink to="/admin/products" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
-                    <GiForkKnifeSpoon size={25} /> <span> Products </span>
-                </NavLink>  
-
-                {/* Orders */}
-                <NavLink to="/admin/orders" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
-                    <FaShoppingCart size={25} /> <span> Orders </span>
-                </NavLink>                                                     
+                {/* Videos */}
+                <NavLink to="/dashboard/videos" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
+                    <GiForkKnifeSpoon size={25} /> <span> Videos </span>
+                </NavLink>                                                   
 
                 {/* Users */}
-                <NavLink to="/admin/users" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
+                <NavLink to="/dashboard/users" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
                     <FaUsers size={25} /> <span> Users </span>
                 </NavLink>
 
