@@ -46,6 +46,7 @@ label {
   padding-top: 1rem;
   padding-bottom: 1rem;
   border-radius: 12px;
+  outline: none;
 }
 
 .form-control::placeholder {
@@ -54,11 +55,9 @@ label {
 }
 
 .form-control:focus {
-  background-color:#0f1419;
+  background-color: #0f1419;
   color: #e5e7eb;
-  border-color: #ff3333;
-  box-shadow: #ff3333;
   border: 3px solid #ff3333;
-  box-shadow: #ff3333;  
   outline: none;
+  box-shadow: none;
 }
