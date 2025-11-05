@@ -6,12 +6,12 @@ import Animation from "../Animation";
 function ReactDataTable({ title, columns, docs, totalDocs, setCurrentPage, search, setSearch, limit, setLimit })  
 {
     // Data table theme
-    createTheme("snapfresh", {
-        text: { primary: "#e5e7eb", secondary: "#cbd5e1" },
-        background: { default: "#004d25" },
-        context: { background: "#004d25", text: "white" },
-        divider: { default: "#004d25" },
-        action: { button: "#17201cff", hover: "#04331bff", disabled: "rgba(255,255,255,0.3)" },
+    createTheme("bsk-tv", {
+        text: { primary: "#e5e7eb", secondary: "#ff3333" },
+        background: { default: "#000000" },
+        context: { background: "#000000", text: "white" },
+        divider: { default: "#000000" },
+        action: { button: "#000000", hover: "#000000", disabled: "rgba(255,255,255,0.3)" },
     }, "dark");
  
     // Custom datatable style
@@ -21,15 +21,15 @@ function ReactDataTable({ title, columns, docs, totalDocs, setCurrentPage, searc
                 fontSize: "16px",
                 fontWeight: "700",
                 color: "#ffffff",
-                backgroundColor: "#004d25" // Optional (Can make it a little more dark)
+                backgroundColor: "#ff3333" // Optional (Can make it a little more dark)
             },
         },        
         cells: {
             style: { paddingTop: "5px", paddingBottom: "5px" }
         },
         rows: {
-            style: { backgroundColor: "#004d25" },
-            stripedStyle: { backgroundColor: "#0d6e1cff" },
+            style: { backgroundColor: "#000000" },
+            stripedStyle: { backgroundColor: "#000000" },
         }
     };
 
@@ -50,7 +50,7 @@ function ReactDataTable({ title, columns, docs, totalDocs, setCurrentPage, searc
                         <div className={styles.dataTableContainer}>
                             <DataTable
                             title={ <div className={styles.tableTitle}> {title}</div> }
-                            theme="snapfresh"
+                            theme="bsk-tv"
                             customStyles={customStyles}
                             columns={columns}
                             data={docs}
