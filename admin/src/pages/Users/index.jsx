@@ -1,5 +1,5 @@
 import ReactDataTable from "../../components/DataTable";
-import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
+import { FaEdit, FaEye, FaPlus, FaTrash } from "react-icons/fa";
 import { Row, Col } from 'react-bootstrap';
 import Animation from "../../components/Animation";
 import { useCallback, useEffect, useState } from "react";
@@ -41,7 +41,10 @@ function Users()
     // Fetch users
     useEffect(() => {
         api.get({ url:`/user?page=${currentPage}&limit=${limit}&search=${debouncedSearch}` })
-        .then((response) => setUsers(response.data))
+        .then((response) => {
+            setUsers(response.data)
+            console.log(response.data);
+        })
         .catch(error => {
             setUsers({ docs:[] });
             console.log(error.message);
@@ -108,7 +111,10 @@ function Users()
         { name: "SR.NO", cell: (row, index) => users.pagingCounter + index, sortable: true, width:"120px" },
         { name: "UID", selector: row => row.uid, sortable:true, width:"150px" },
         { name: "Email", selector: row => row.email, width:"350px" },
-        { name: "Contact", selector: row => row.contact},
+        { name: "Contact", selector: row => row.contact },
+        { name: "Profiles", selector: row => row?.totalProfiles || 0, width:"100px" },
+        { name: "Subscription Plan", selector: row => row?.subscription?.plan || 0 },
+        { name: "Subscription Status", selector: row => row?.subscription?.status || 0 },
         { 
             name: "Operations",
             width:"380px",
