@@ -3,7 +3,7 @@ import { forwardRef, useImperativeHandle, useRef } from 'react';
 import styles from "./style.module.css";
 
 const FormBS = forwardRef(({ children, initialValues, validationSchema, handlerFunction,
-    validateOnBlur = true, validateOnChange = true,  className }, ref) => {
+    validateOnBlur = false, validateOnChange = false,  className }, ref) => {
     const formikRef = useRef();
 
     // Expose Formik submit function to parent
