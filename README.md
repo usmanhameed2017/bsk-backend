@@ -167,6 +167,22 @@ Added full PayPal payment support alongside Stripe to provide users with flexibl
 
 ---
 
+**📅 5th November, 2025**
+
+#### Feature: 🛡️ Enhanced Authentication & Admin Panel Setup
+
+Strengthened authentication architecture and expanded admin-side functionality for better security and management control.
+
+🔑 **Dual Secret Middleware System** — Implemented two distinct JWT secrets for `profile` and `admin` logins, ensuring that both roles are verified using separate signatures for enhanced token isolation and security.
+
+✅ **Persistent Login Verification** — Added a dedicated `isAuthenticated` endpoint that validates user tokens after page refresh. Once verified, it returns a success flag along with the same payload and access token — allowing seamless session continuity without re-login.
+
+🧰 **Security Reinforcement** — Improved middleware logic to strictly validate access tokens, preventing cross-role access and unauthorized token reuse.
+
+🔎 **Admin Panel Setup** — Designed and implemented the complete admin panel structure including Login Page and Dashboard, perfectly aligned with the main application's theme colors for a consistent UI/UX experience.
+
+🎨 **UI Consistency** — Ensured visual cohesion between admin and user interfaces, maintaining brand aesthetics while segmenting functionality clearly for administrative access.
+
 ### 🏁 Conclusion
 
 BSK-TV Backend stands as the core engine of a next-gen entertainment platform —
