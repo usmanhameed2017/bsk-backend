@@ -31,9 +31,9 @@ const videoSchema = new Schema({
     ageRating: { type: String, enum: ["G", "PG", "PG-13", "R", "18+"], default: "PG" },
 
     // Credits
-    cast: [{ type: String }],
+    cast: { type: String },
     director: { type: String },
-    writers: [{ type: String }],
+    writers: { type: String },
 
     // Views
     viewedBy: [{ type: Schema.Types.ObjectId, ref: "Profile" }],
