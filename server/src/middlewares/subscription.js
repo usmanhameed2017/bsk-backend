@@ -18,15 +18,18 @@ const verifySubscription = async (request, response, next) => {
 
             // Check expiry
             const currentDate = new Date();
-            if (new Date(subscription.endDate) < currentDate)
+            if(new Date(subscription.endDate) < currentDate)
             {
                 // Subscription expired
                 await User.updateOne({ uid:uid }, { $set:{ "subscription.isActive":false, "subscription.status":"expired" } });
                 throw new ApiError(403, "Your subscription has been expired! Please renew");
-            }         
+            }
+
+            // Allow access to user
+            return next();
         }
 
-        // Allow access
+        // Allow access to admin
         return next();
     } 
     catch(error) 
