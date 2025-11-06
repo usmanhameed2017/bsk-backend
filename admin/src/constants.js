@@ -11,3 +11,12 @@ export const isArrayHaveData = (arrayData) => {
     if(arrayData && Array.isArray(arrayData) && arrayData?.length > 0) return true;
     return false
 };
+
+// Video categories
+export const categories = ["Movie", "TV Show", "Documentary", "Short Film"];
+
+// Video genres
+export const genres = ["Action", "Comedy", "Drama", "Romance", "Thriller", "Crime", "Horror", "Sci-Fi", "Animation", "Adventure", "Fantasy", "Mystery"];
+
+// Video age ratings
+export const ageRatings = ["G", "PG", "PG-13", "R", "18+"];
