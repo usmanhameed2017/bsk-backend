@@ -9,27 +9,24 @@ const verifySubscription = async (request, response, next) => {
         const role = request?.user?.role || null;
         if(!role) throw new ApiError(401, "Unauthorized access! Please login first");
 
-        if(role === "user")
+        // Restrict admin from accessing paid content
+        if(role === "admin") throw new ApiError(400, "Admin cannot access paid content directly from application");
+
+        // Get user info from token
+        const { accountId:uid, profileId, subscription } = request.user;
+        if(!uid || !profileId) throw new ApiError(400, "UID or Profile ID is missing");
+        if(!subscription || !subscription?.isActive) throw new ApiError(403, "No active subscription");
+
+        // Check expiry
+        const currentDate = new Date();
+        if(new Date(subscription.endDate) < currentDate)
         {
-            // Get user info from token
-            const { accountId:uid, profileId, subscription } = request.user;
-            if(!uid || !profileId) throw new ApiError(400, "UID or Profile ID is missing");
-            if(!subscription || !subscription?.isActive) throw new ApiError(403, "No active subscription");
-
-            // Check expiry
-            const currentDate = new Date();
-            if(new Date(subscription.endDate) < currentDate)
-            {
-                // Subscription expired
-                await User.updateOne({ uid:uid }, { $set:{ "subscription.isActive":false, "subscription.status":"expired" } });
-                throw new ApiError(403, "Your subscription has been expired! Please renew");
-            }
-
-            // Allow access to user
-            return next();
+            // Subscription expired
+            await User.updateOne({ uid:uid }, { $set:{ "subscription.isActive":false, "subscription.status":"expired" } });
+            throw new ApiError(403, "Your subscription has been expired! Please renew");
         }
 
-        // Allow access to admin
+        // Allow access
         return next();
     } 
     catch(error) 
