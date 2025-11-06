@@ -18,10 +18,10 @@ videoRouter.route("/:videoId")
 .delete(authentication("admin"), authorization("admin"), deleteVideo);
 
 // Like video
-videoRouter.route("/:videoId/likeVideo/:profileId").patch(authentication("user"), authorization("user"), likeVideo);
+videoRouter.route("/:videoId/likeVideo").patch(authentication("user"), authorization("user"), likeVideo);
 
 // Dislike video
-videoRouter.route("/:videoId/dislikeVideo/:profileId").patch(authentication("user"), authorization("user"), dislikeVideo);
+videoRouter.route("/:videoId/dislikeVideo").patch(authentication("user"), authorization("user"), dislikeVideo);
 
 // Fetch videos for admin
 videoRouter.route("/admin/fetch").get(authentication("admin"), authorization("admin"), pagination, fetchAllVideos);
