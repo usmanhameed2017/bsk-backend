@@ -162,7 +162,7 @@ function Users()
             <Row>
                 <Col>
                     <ReactDataTable 
-                    title={`Users`}
+                    title={`👥 Users`}
                     columns={columns}
                     docs={users.docs}
                     totalDocs={users.totalDocs}

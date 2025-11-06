@@ -173,7 +173,7 @@ function Videos()
             <Row>
                 <Col>
                     <ReactDataTable 
-                    title={`Users`}
+                    title={`🎥 Videos`}
                     columns={columns}
                     docs={videos.docs}
                     totalDocs={videos.totalDocs}
