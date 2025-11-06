@@ -1,11 +1,285 @@
-import React from 'react'
+import ReactDataTable from "../../components/DataTable";
+import { FaEdit, FaEye, FaPlus, FaTrash } from "react-icons/fa";
+import { Row, Col } from 'react-bootstrap';
+import Animation from "../../components/Animation";
+import { useCallback, useEffect, useState } from "react";
+import ModalBS from "../../components/Modal";
+import FormBS from "../../components/Form";
+import Loader from "../../components/Loader";
+import { useAuth } from "../../context/auth";
+import * as Yup from "yup";
+import sweetAlert from "../../utils/sweetAlert2";
+import api from "../../service/axios";
+import Input from "../../components/InputFields";
+import ButtonSecondary from "../../components/Button/ButtonSecondary";
+import { ageRatings, categories, genres } from "../../constants";
 
 function Videos() 
-{
+{    
+    // Context
+    const { savingChanges } = useAuth();
+
+    // States
+    const [videos, setVideos] = useState({ docs:[] });
+    const [search, setSearch] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [limit, setLimit] = useState(10);
+    const [showModal, setShowModal] = useState(false);
+    const [editFormValues, setEditFormValues] = useState(null);
+    const [formType, setFormType] = useState("");
+    const [reload, setReload] = useState(0);
+
+    // Debounce technique
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(search);
+            setCurrentPage(1);
+        }, 800);
+        return () => clearTimeout(timer);
+    }, [search]);
+
+    // Fetch videos
+    useEffect(() => {
+        api.get({ url:`/video/admin/fetch?page=${currentPage}&limit=${limit}&search=${debouncedSearch}` })
+        .then((response) => {
+            setVideos(response.data)
+            console.log(response.data);
+        })
+        .catch(error => {
+            setVideos({ docs:[] });
+            console.log(error.message);
+        });
+    },[currentPage, limit, debouncedSearch, reload]);    
+
+    // Launch modal for add
+    const launchModal = useCallback(() => {
+        setFormType("create");
+        setEditFormValues(null);
+        setShowModal(true);
+    },[]);
+    
+    // Launch modal for edit
+    const edit = useCallback((payload) => {
+        setFormType("edit")
+        setEditFormValues(payload);
+        setShowModal(true);
+    },[]); 
+
+    // Close modal
+    const handleCloseModal = useCallback(() => setShowModal(false), []);    
+    
+    // Add & Edit
+    const handleSubmit = useCallback(async (payload, action) => {
+        try
+        {
+            if(formType === "create")
+            {
+                delete payload?._id;
+                await api.post({ url:"/video", payload });
+                action.resetForm();
+            }
+            else
+            {
+                await api.patch({ url:`/video/${payload?._id}`, payload });
+            }
+            setReload(prev => prev + 1);
+            setShowModal(false);
+        }
+        catch(error)
+        {
+            console.log(error.message);
+        } 
+    },[formType]);  
+    
+    // Delete
+    const drop = useCallback(async (id) => {
+        sweetAlert.confirm({ fn:async () => {
+            try 
+            {
+                await api.delete({ url: `/video/${id}` });
+                setReload(prev => prev + 1);
+            } 
+            catch (error) 
+            {
+                console.log(error.message);
+            } 
+        } });
+    },[]);    
+
+    // Columns
+    const columns = [
+        { name: "#SR", cell: (row, index) => videos?.pagingCounter + index, sortable: true, width:"100px" },
+        { name: "Title", selector: row => row?.title, sortable:true, width:"250px" },
+        { name: "Duration", selector: row => row?.duration, width:"150px" },
+        { name: "Category", selector: row => row?.category, width:"150px" },
+        { name: "Genres", selector: row => Array.isArray(row?.genres) ? row?.genres?.join(", ") : row?.genres || "", width:"250px" },
+        { name: "Age Rating", selector: row => row?.ageRating, width:"150px" },
+        { name: "Views", selector: row => row?.viewsCount || 0 },
+        { name: "Likes", selector: row => row?.likesCount || 0 },
+        { name: "Dislikes", selector: row => row?.dislikesCount || 0 },
+        { 
+            name: "Operations",
+            width:"280px",
+            cell: row =>  ( 
+                <div style={{ display:"flex", gap:"8px" }}>
+                    <ButtonSecondary onClick={() => edit(row)}> <FaEdit /> Edit </ButtonSecondary>
+                    <ButtonSecondary onClick={() => drop(row?._id)}> <FaTrash /> Delete </ButtonSecondary>
+                </div>
+            )
+        }        
+    ]; 
+
+    // Initial values
+    const initialValues = {
+        _id: editFormValues?._id || "",
+        title: editFormValues?.title || "",
+        description: editFormValues?.description || "",
+        duration: editFormValues?.duration || "",
+        category: editFormValues?.category || "",
+        genres: editFormValues?.genres || [],
+        language: editFormValues?.language || "",
+        ageRating: editFormValues?.ageRating || "",
+        cast: editFormValues?.cast || "",
+        director: editFormValues?.director || "",
+        writers: editFormValues?.writers || "",
+    };
+
+    // Validation schema
+    const validationSchema = Yup.object({
+        // Title
+        title: Yup.string()
+        .min(3, "Title must be at least 3 characters long")
+        .max(30, "Title must not be longer than 30 characters")
+        .required("Title is required")
+    });
+
     return (
-        <div>
-            Videos Page
-        </div>
+        <>
+            {/* Modal Launcher Button */}
+            <Row className='mb-3'>
+                <Col>
+                    <Animation type="normal">
+                        <div className='float-end'> 
+                            <ButtonSecondary onClick={launchModal}> 
+                                <FaPlus /> Add New 
+                            </ButtonSecondary> 
+                        </div>
+                    </Animation>
+                </Col>
+            </Row>
+
+            {/* Table */}
+            <Row>
+                <Col>
+                    <ReactDataTable 
+                    title={`Users`}
+                    columns={columns}
+                    docs={videos.docs}
+                    totalDocs={videos.totalDocs}
+                    limit={limit}
+                    setLimit={setLimit}
+                    search={search}
+                    setSearch={setSearch}
+                    setCurrentPage={setCurrentPage} />                         
+                </Col>
+            </Row>
+
+            {/* Modal */}
+            <ModalBS showModal={showModal} handleCloseModal={handleCloseModal}
+            modalTitle={ formType === "create" ? "Add Video" : "Edit Video" }>
+                {/* Form */}
+                <FormBS initialValues={initialValues} validationSchema={validationSchema} handlerFunction={handleSubmit}>
+                    {/* Title */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="title"> Title </label>
+                        <Input type="text" name="title" className={`form-control`} placeholder="Enter Title" />
+                    </div>
+
+                    {/* Description */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="description"> Description </label>
+                        <Input type="textarea" name="description" className={`form-control`} placeholder="Enter Description" />
+                    </div>    
+
+                    {/* Duration */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="duration"> Duration </label>
+                        <Input type="text" name="duration" className={`form-control`} placeholder="Enter Duration" />
+                    </div>
+
+                    {/* Category */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="category"> Category </label>
+                        <Input type="select" name="category" className={`form-control`}>
+                            <option value=""> Select </option>
+                            {categories.map(category => (
+                                <option value={category} key={category}> { category } </option>
+                            ))}
+                        </Input>
+                    </div>
+
+                    {/* Genre */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="genres"> Genre </label>
+                        <Input type="select" name="genres" className={`form-control`} multiple>
+                            <option value=""> Select </option>
+                            {genres.map(genre => (
+                                <option value={genre} key={genre}> { genre } </option>
+                            ))}
+                        </Input>
+                    </div>
+
+                    {/* Language */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="language"> Language </label>
+                        <Input type="text" name="language" className={`form-control`} placeholder="Enter Language" />
+                    </div>
+                    
+                    {/* Age Rating */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="ageRating"> Age Rating </label>
+                        <Input type="select" name="ageRating" className={`form-control`}>
+                            <option value=""> Select </option>
+                            {ageRatings.map(ageRating => (
+                                <option value={ageRating} key={ageRating}> { ageRating } </option>
+                            ))}
+                        </Input>
+                    </div>
+
+                    {/* Cast */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="cast"> Cast </label>
+                        <Input type="text" name="cast" className={`form-control`} placeholder="Enter Cast (Actor:01, Actor:02)" />
+                    </div>   
+
+                    {/* Director */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="director"> Director </label>
+                        <Input type="text" name="director" className={`form-control`} placeholder="Enter Director" />
+                    </div>  
+
+                    {/* Writers */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="writers"> Writers </label>
+                        <Input type="text" name="writers" className={`form-control`} placeholder="Enter Writers (Writer:01, Writer:02)" />
+                    </div>                                                   
+
+                    {/* Buttons */}
+                    <div className="form-group mt-3 d-flex align-items-center gap-2">
+                        <ButtonSecondary type="submit" disabled={savingChanges === true}> Save Changes </ButtonSecondary>
+                        <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
+                    </div>
+
+                    {/* Loader */}
+                    {/* {savingChanges && (
+                        <div className="form-group mt-3 d-flex align-items-center">
+                            <Loader size='small' text={`Saving changes...`} />
+                        </div>
+                    )}                      */}
+                </FormBS>
+            </ModalBS>               
+        </>
     );
 }
 
