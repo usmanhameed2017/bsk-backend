@@ -1,4 +1,5 @@
 const { Schema, model } = require("mongoose");
+const aggregatePaginate = require("mongoose-aggregate-paginate-v2");
 
 // Schema
 const videoSchema = new Schema({
@@ -53,6 +54,9 @@ const videoSchema = new Schema({
     // Owner
     uploadedBy: { type: Schema.Types.ObjectId, ref: "Admin" }
 }, { timestamps: true });
+
+// Inject plugin
+videoSchema.plugin(aggregatePaginate);
 
 // Cleanup middleware to remove video from profile's watchlist and history
 videoSchema.post("findOneAndDelete", async function (doc) {
