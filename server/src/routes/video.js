@@ -1,4 +1,5 @@
-const { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo } = require("../controllers/video");
+const { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo,
+likeVideo, dislikeVideo, fetchRecommendedVideos } = require("../controllers/video");
 const { authentication, authorization } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 const { verifySubscription } = require("../middlewares/subscription");
@@ -22,6 +23,9 @@ videoRouter.route("/:videoId/likeVideo").patch(authentication("user"), authoriza
 
 // Dislike video
 videoRouter.route("/:videoId/dislikeVideo").patch(authentication("user"), authorization("user"), dislikeVideo);
+
+// Profile recommended videos
+videoRouter.route("/profile/recommended").get(authentication("user"), authorization("user"), verifySubscription, pagination, fetchRecommendedVideos);
 
 // Fetch videos for admin
 videoRouter.route("/admin/fetch").get(authentication("admin"), authorization("admin"), pagination, fetchAllVideos);
