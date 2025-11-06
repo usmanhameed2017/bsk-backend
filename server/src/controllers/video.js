@@ -10,7 +10,7 @@ const createVideo = async (request, response) => {
         // Sanitize required fields
         const { title, video } = request.body;
         if(!title) throw new ApiError(400, "Video title is required");
-        if(!video?.url) throw new ApiError(400, "Video url is required");
+        // if(!video?.url) throw new ApiError(400, "Video url is required");
 
         // Uploaded by logged-in admin
         request.body.uploadedBy = request.user?._id || null;
@@ -144,15 +144,17 @@ const deleteVideo = async (request, response) => {
 const likeVideo = async (request, response) => {
     try 
     {
-        const { videoId, profileId } = request.params;
+        // Get IDs
+        const profileId = request.user?.profileId || null;
+        const videoId = request.params?.videoId || null;
+
+        // Sanitize Profile ID
+        if(!profileId) throw new ApiError(401, "Unauthorized: Please login first!");
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");          
 
         // Sanitize Video ID
         if(!videoId) throw new ApiError(404, "Video ID is missing");
-        if(!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");         
-
-        // Sanitize Profile ID
-        if(!profileId) throw new ApiError(404, "Profile ID is missing");
-        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");       
+        if(!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");            
 
         // Find video
         const video = await Video.findById(videoId);
@@ -191,15 +193,17 @@ const likeVideo = async (request, response) => {
 const dislikeVideo = async (request, response) => {
     try 
     {
-        const { videoId, profileId } = request.params;
+        // Get IDs
+        const profileId = request.user?.profileId || null;
+        const videoId = request.params?.videoId || null;
+
+        // Sanitize Profile ID
+        if(!profileId) throw new ApiError(401, "Unauthorized: Please login first!");
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");          
 
         // Sanitize Video ID
         if(!videoId) throw new ApiError(404, "Video ID is missing");
-        if(!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");         
-
-        // Sanitize Profile ID
-        if(!profileId) throw new ApiError(404, "Profile ID is missing");
-        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");       
+        if(!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");        
 
         // Find video
         const video = await Video.findById(videoId);

@@ -153,8 +153,8 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
     try 
     {
         // Sanitize Profile ID
-        const profileId = request.user?.profileId || request.params.profileId || null;
-        if(!profileId) throw new ApiError(404, "Profile ID is missing");
+        const profileId = request.user?.profileId || null;
+        if(!profileId) throw new ApiError(401, "Unautorized: Please login first!");
         if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
         
         // Sanitize Video ID
@@ -205,8 +205,8 @@ const removeVideoFromProfileList = async (request, response, fieldName, successM
     try 
     {
         // Sanitize Profile ID
-        const profileId = request.user?.profileId || request.params.profileId || null;
-        if (!profileId) throw new ApiError(404, "Profile ID is missing");
+        const profileId = request.user?.profileId || null;
+        if (!profileId) throw new ApiError(401, "Unautorized: Please login first!");
         if (!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Sanitize Video ID
