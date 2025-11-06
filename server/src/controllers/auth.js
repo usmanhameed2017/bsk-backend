@@ -105,7 +105,7 @@ const profileLogin = async (request, response) => {
         if(!profile) throw new ApiError(404, "Profile not found");
 
         // Profile name check
-        if(profile.name?.trim()?.toLowerCase() !== name?.trim()?.toLowerCase()) throw new ApiError(400, "Incorret profile name");
+        if(profile.name?.trim()?.toLowerCase() !== name?.trim()?.toLowerCase()) throw new ApiError(400, "Incorrect profile name");
 
         // Match passcode
         const isMatched = await profile.matchPasscode(passcode);
