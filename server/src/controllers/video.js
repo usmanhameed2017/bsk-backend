@@ -35,9 +35,24 @@ const createVideo = async (request, response) => {
 const fetchAllVideos = async (request, response) => {
     try 
     {
-        // Fetch
-        const videos = await Video.find({}).select("-viewedBy -likedBy -dislikedBy").lean();
-        if(!videos || videos.length === 0) throw new ApiError(404, "Videos not found");
+        // Pagination options
+        const { page, limit, search } = request.paginate;
+
+        // Search filter
+        const searchFilter = search ? { title:{ $regex:search, $options:"i" }} : {};
+
+        // Aggregation
+        const aggregation = Video.aggregate([
+            { $match:searchFilter },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0 } },
+            { $sort:{ createdAt:-1 } }
+        ]);
+
+        // Execute query
+        const videos = await Video.aggregatePaginate(aggregation, { page, limit });
+
+        // If not found
+        if(videos.docs.length <= 0) throw new ApiError(404, "Videos not found");
 
         // Response
         return response.status(200).json(new ApiResponse(200, videos, "Videos have been fetched"));
