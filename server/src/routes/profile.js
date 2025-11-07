@@ -1,5 +1,5 @@
 const { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, 
-removeFromWatchList, removeFromWatchHistory, fetchSingleProfile,
+removeFromWatchList, removeFromWatchHistory, fetchProfilePersonalizedData,
 fetchWatchHistory, fetchWatchList} = require("../controllers/profile");
 const { authentication } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
@@ -11,7 +11,7 @@ const profileRouter = require("express").Router();
 profileRouter.route("/").post(createProfile);
 
 // Fetch profile personalized data
-profileRouter.route("/self/fetch").get(authentication("user"), fetchSingleProfile);
+profileRouter.route("/self/fetch").get(authentication("user"), fetchProfilePersonalizedData);
 
 // Update profile / Delete profile
 profileRouter.route("/:profileId")

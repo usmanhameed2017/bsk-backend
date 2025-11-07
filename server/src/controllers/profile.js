@@ -43,7 +43,7 @@ const createProfile = async (request, response) => {
 };
 
 // Fetch single profile
-const fetchSingleProfile = async (request, response) => {
+const fetchProfilePersonalizedData = async (request, response) => {
     try 
     {
         // Sanitize profile ID
@@ -333,7 +333,7 @@ const removeFromWatchHistory = (request, response) => removeVideoFromProfileList
 
 module.exports = { 
     createProfile, 
-    fetchSingleProfile, 
+    fetchProfilePersonalizedData, 
     updateProfile, 
     deleteProfile,
     fetchWatchList,
