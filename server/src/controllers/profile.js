@@ -68,6 +68,38 @@ const fetchProfilePersonalizedData = async (request, response) => {
     }
 };
 
+// Save preferences
+const savePreferences = async (request, response) => {
+    try 
+    {
+        // Sanitize profile ID
+        const profileId = request.user.profileId;
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
+
+        // Validate genres
+        const { genres } = request.body;
+        if(!genres || !Array.isArray(genres)) throw new ApiError(400, "Genres must be of array type");
+        if(!genres.length) throw new ApiError(400, "Genres array is empty");
+        if(genres.length > 5) throw new ApiError(400, "You can select up to 5 genres only");
+
+        // Fetch profile
+        const profile = await Profile.findById(profileId);
+        if(!profile) throw new ApiError(404, "Profile not found");
+
+        // Save preferences
+        profile.preferences.genres = [...new Set([...profile.preferences.genres, ...genres])];
+        profile.havePreferences = true;
+        await profile.save();
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, genres, "Genres add to preferences"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
 // Update basic info
 const updateProfile = async (request, response) => {
     try 
@@ -367,7 +399,8 @@ const fetchLikedVideos = async (request, response) => {
 
 module.exports = { 
     createProfile, 
-    fetchProfilePersonalizedData, 
+    fetchProfilePersonalizedData,
+    savePreferences,
     updateProfile, 
     deleteProfile,
     fetchWatchList,

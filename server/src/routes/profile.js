@@ -1,7 +1,8 @@
 const { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, 
 removeFromWatchList, removeFromWatchHistory, fetchProfilePersonalizedData,
 fetchWatchHistory, fetchWatchList,
-fetchLikedVideos} = require("../controllers/profile");
+fetchLikedVideos,
+savePreferences} = require("../controllers/profile");
 const { authentication } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 const { verifySubscription } = require("../middlewares/subscription");
@@ -14,6 +15,9 @@ profileRouter.route("/").post(createProfile);
 
 // Fetch profile personalized data
 profileRouter.route("/self/fetch").get(authentication("user"), fetchProfilePersonalizedData);
+
+// Save preferences
+profileRouter.route("/preferences/save").patch(authentication("user"), verifySubscription, savePreferences);
 
 // Update profile / Delete profile
 profileRouter.route("/:profileId")
