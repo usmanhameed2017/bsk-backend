@@ -148,6 +148,106 @@ const deleteProfile = async (request, response) => {
     }
 };
 
+// Fetch watch list
+const fetchWatchList = async (request, response) => {
+    try 
+    {
+        const profileId = new Types.ObjectId(String(request.user?.profileId));
+        const profile = await Profile.findById(profileId);
+        if (!profile) throw new ApiError(404, "Profile not found");
+
+        // Pagination options
+        const { page, limit } = request.paginate;
+
+        // Sort history
+        const sortedHistory = [...profile.watchlist].sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt));
+
+        // Extract video ids
+        const videoIds = sortedHistory.map(item => item.videoId);
+
+        // Fetch all videos that match these IDs
+        const aggregation = Video.aggregate([
+            { $match: { _id: { $in: videoIds } } },
+            {
+                $addFields: {
+                    sortIndex: {
+                        $indexOfArray:[videoIds, "$_id"]
+                    }
+                }
+            },
+            { $sort: { sortIndex:1 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0 } },
+        ]);
+
+        // Execute query
+        const watchlist = await Video.aggregatePaginate(aggregation, { page, limit });
+        if(watchlist.docs.length <= 0) throw new ApiError(404, "Videos not found");
+
+        // Attach added at to each video
+        watchlist.docs = watchlist.docs.map(video => {
+            const matched = sortedHistory.find(item => String(item?.videoId) === String(video?._id));
+            return { ...video, addedAt:matched ? matched.addedAt : null };
+        });
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, watchlist, "Watch list has been fetched"));
+    } 
+    catch (error) 
+    {
+        throw error;
+    }
+};
+
+// Fetch watch history
+const fetchWatchHistory = async (request, response) => {
+    try 
+    {
+        const profileId = new Types.ObjectId(String(request.user?.profileId));
+        const profile = await Profile.findById(profileId);
+        if (!profile) throw new ApiError(404, "Profile not found");
+
+        // Pagination options
+        const { page, limit } = request.paginate;
+
+        // Sort history
+        const sortedHistory = [...profile.watchHistory].sort((a, b) => new Date(b.lastWatchedAt) - new Date(a.lastWatchedAt));
+
+        // Extract video ids
+        const videoIds = sortedHistory.map(item => item.videoId);
+
+        // Fetch all videos that match these IDs
+        const aggregation = Video.aggregate([
+            { $match: { _id: { $in: videoIds } } },
+            {
+                $addFields: {
+                    sortIndex: {
+                        $indexOfArray:[videoIds, "$_id"]
+                    }
+                }
+            },
+            { $sort: { sortIndex:1 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0 } },
+        ]);
+
+        // Execute query
+        const watchHistory = await Video.aggregatePaginate(aggregation, { page, limit });
+        if(watchHistory.docs.length <= 0) throw new ApiError(404, "Videos not found");
+
+        // Attach lastWatchedAt to each video
+        watchHistory.docs = watchHistory.docs.map(video => {
+            const matched = sortedHistory.find(item => String(item?.videoId) === String(video?._id));
+            return { ...video, lastWatchedAt:matched ? matched.lastWatchedAt : null };
+        });
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, watchHistory, "Watch history has been fetched"));
+    } 
+    catch (error) 
+    {
+        throw error;
+    }
+};
+
 // Helper function for adding video to a profile array fields
 const addVideoToProfileList = async (request, response, fieldName, successMessage) => {
     try 
@@ -246,4 +346,15 @@ const addToWatchHistory = (request, response) => addVideoToProfileList(request, 
 const removeFromWatchList = (request, response) => removeVideoFromProfileList(request, response, "watchlist", "Video removed from watchlist");
 const removeFromWatchHistory = (request, response) => removeVideoFromProfileList(request, response, "watchHistory", "Video removed from watch history");
 
-module.exports = { createProfile, fetchSingleProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, removeFromWatchList, removeFromWatchHistory };
+module.exports = { 
+    createProfile, 
+    fetchSingleProfile, 
+    updateProfile, 
+    deleteProfile,
+    fetchWatchList,
+    fetchWatchHistory, 
+    addToWatchList, 
+    addToWatchHistory, 
+    removeFromWatchList,
+    removeFromWatchHistory
+};

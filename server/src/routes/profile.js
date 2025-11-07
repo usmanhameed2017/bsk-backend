@@ -1,6 +1,8 @@
 const { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, 
-removeFromWatchList, removeFromWatchHistory, fetchSingleProfile} = require("../controllers/profile");
+removeFromWatchList, removeFromWatchHistory, fetchSingleProfile,
+fetchWatchHistory, fetchWatchList} = require("../controllers/profile");
 const { authentication } = require("../middlewares/auth");
+const { pagination } = require("../middlewares/pagination");
 
 // Router instance
 const profileRouter = require("express").Router();
@@ -14,12 +16,16 @@ profileRouter.route("/:profileId")
 .patch(authentication("user"), updateProfile) 
 .delete(deleteProfile);
 
+// Fetch watch list and history
+profileRouter.route("/watchList/fetch").get(authentication("user"), pagination, fetchWatchList);
+profileRouter.route("/watchHistory/fetch").get(authentication("user"), pagination, fetchWatchHistory);
+
 // Add to watch list and history
-profileRouter.route("/addToWatchList/:videoId").patch(authentication("user"), addToWatchList);
-profileRouter.route("/addToWatchHistory/:videoId").patch(authentication("user"), addToWatchHistory);
+profileRouter.route("/watchList/add/:videoId").patch(authentication("user"), addToWatchList);
+profileRouter.route("/watchHistory/add/:videoId").patch(authentication("user"), addToWatchHistory);
 
 // Remove from watch list and history
-profileRouter.route("/removeFromWatchList/:videoId").patch(authentication("user"), removeFromWatchList);
-profileRouter.route("/removeFromWatchHistory/:videoId").patch(authentication("user"), removeFromWatchHistory);
+profileRouter.route("/watchList/remove/:videoId").patch(authentication("user"), removeFromWatchList);
+profileRouter.route("/watchHistory/remove/:videoId").patch(authentication("user"), removeFromWatchHistory);
 
 module.exports = profileRouter;
