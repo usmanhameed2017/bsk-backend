@@ -4,32 +4,35 @@ const bcrypt = require("bcrypt");
 // Schema
 const profileSchema = new Schema({
     // Basic Profile Info
-    avatar: { type: String, default: "https://via.placeholder.com/150" },
-    name: { type: String, required: [true, "Profile name is required"], trim: true },
-    passcode: { type: String, required: [true, "Passcode is required"], trim: true },
+    avatar:{ type:String, default:"https://via.placeholder.com/150" },
+    name:{ type: String, required:[true, "Profile name is required"], trim:true },
+    passcode:{ type:String, required:[true, "Passcode is required"], trim:true },
 
     // Watchlist / Favorites
-    watchlist: [{
+    watchlist:[{
         _id: false,
-        videoId: { type: Schema.Types.ObjectId, ref: "Video" },
-        addedAt: { type: Date, default: Date.now }
+        videoId:{ type:Schema.Types.ObjectId, ref:"Video" },
+        addedAt:{ type:Date, default:Date.now }
     }],
 
     // Watch History
-    watchHistory: [{
-        _id: false,
-        videoId: { type: Schema.Types.ObjectId, ref: "Video" },
-        lastWatchedAt: { type: Date, default: Date.now }
+    watchHistory:[{
+        _id:false,
+        videoId:{ type:Schema.Types.ObjectId, ref:"Video" },
+        lastWatchedAt:{ type:Date, default:Date.now }
     }],
 
     // Preferences / Recommendations
-    preferences: {
-        genres: [{ type: String }],
-        languages: [{ type: String }],
+    preferences:{
+        genres:[{ type:String }],
+        languages:[{ type:String }],
     },
 
     // Profile Filter
-    isKid: { type:Boolean, default: false }
+    isKid:{ type:Boolean, default:false },
+
+    // Profile Recommendation Helper
+    isLoginFirstTime:{ type:Boolean, default:true }
 }, { timestamps:true });
 
 // Hash passcode
