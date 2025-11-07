@@ -280,9 +280,20 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
             );
         }
 
-        // If already exists in watch list or history
-        const isExist = profile[fieldName]?.some(item => String(item?.videoId) === String(videoId));
-        if(isExist) throw new ApiError(400, `This video is already in your ${fieldName}`);
+        // Check if already exists
+        const existingIndex = profile[fieldName]?.findIndex(item => String(item?.videoId) === String(videoId));
+        if(existingIndex !== -1) 
+        {
+            if(fieldName === "watchHistory") 
+            {
+                // Remove old re-add (move to latest)
+                profile[fieldName].splice(existingIndex, 1);
+            } 
+            else 
+            {
+                throw new ApiError(400, `This video is already in your ${fieldName}`);
+            }
+        }
 
         // Add new video
         profile[fieldName]?.push({ videoId:videoId });
