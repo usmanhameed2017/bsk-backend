@@ -32,7 +32,7 @@ const profileSchema = new Schema({
     isKid:{ type:Boolean, default:false },
 
     // Profile Recommendation Helper
-    isLoginFirstTime:{ type:Boolean, default:true }
+    havePreferences:{ type:Boolean, default:false }
 }, { timestamps:true });
 
 // Hash passcode
