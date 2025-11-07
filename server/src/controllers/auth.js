@@ -101,7 +101,7 @@ const profileLogin = async (request, response) => {
         if(!user) throw new ApiError(400, "Invalid account or profile ID");
 
         // Get profile
-        const profile = await Profile.findById(profileId).select("avatar name preferences isKid passcode");
+        const profile = await Profile.findById(profileId).select("avatar name preferences isKid passcode havePreferences");
         if(!profile) throw new ApiError(404, "Profile not found");
 
         // Profile name check
@@ -122,7 +122,8 @@ const profileLogin = async (request, response) => {
             name: profile.name,
             preferences: profile.preferences,
             isKid: profile.isKid,
-            subscription: user.subscription
+            subscription: user.subscription,
+            havePreferences: profile.havePreferences
         };
 
         // Response
