@@ -183,6 +183,24 @@ Strengthened authentication architecture and expanded admin-side functionality f
 
 🎨 **UI Consistency** — Ensured visual cohesion between admin and user interfaces, maintaining brand aesthetics while segmenting functionality clearly for administrative access.
 
+---
+
+**📅 7th November, 2025**
+
+#### Feature 🤖 AI-Powered Recommended Videos
+
+Introduced an intelligent video recommendation system that dynamically personalizes content suggestions for each profile.
+
+🎯 Personalized Recommendations — Profiles now receive tailored video suggestions based on their individual likes, watch history, and genre preferences, delivering a more engaging and relevant viewing experience.
+
+🧠 Smart Aggregation Logic — Implemented an optimized **MongoDB aggregation pipeline** that analyzes a user’s liked genres and viewing behavior to fetch similar content while filtering out already-watched or liked videos.
+
+⚡ Performance Optimized — Leveraged **$rand** and **$match** operators within the aggregation for randomized yet precise recommendations, ensuring freshness and diversity in every result set.
+
+🔐 Profile-Aware Context — Each recommendation query is securely tied to the authenticated profile’s unique ObjectId, maintaining strict isolation between user contexts and preventing data crossover.
+
+🎥 Next-Level Engagement — This feature marks the foundation of an adaptive recommendation engine, paving the way for future AI-driven personalization such as trending, similarity scoring, and behavioral clustering.
+
 ### 🏁 Conclusion
 
 BSK-TV Backend stands as the core engine of a next-gen entertainment platform —

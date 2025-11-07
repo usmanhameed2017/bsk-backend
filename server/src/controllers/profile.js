@@ -402,26 +402,41 @@ const fetchRecommendedVideos = async (request, response) => {
     try 
     {
         // Validate profile ID
-        const profileId = new Types.ObjectId(String(request.user?.profileId)) || null;
+        const profileId = new Types.ObjectId(String(request.user?.profileId));
         if(!profileId) throw new ApiError(401, "Unauthorized: Profile ID missing");
         if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid MongoDB ID");
 
-        // Fetch liked videos
-        const likedVideos = await Video.find({ likedBy: { $in: [profileId] } }).select("genres");
-        if(!likedVideos) throw new ApiError(404, "No liked videos found");
+        // Fetch profile
+        const profile = await Profile.findById(profileId);
+        if(!profile) throw new ApiError(404, "Profile not found");
 
-        // Collect all liked genres
-        const likedGenres = [...new Set(likedVideos.flatMap(video => video.genres))];
+        // Get watch history videos ids
+        const videoIds = profile.watchHistory?.map(item => String(item.videoId));
+
+        // Fetch videos that either liked by me or in my watch history
+        const videos = await Video.find({ $or:[{ likedBy:{ $in:[profileId] } }, { _id:{ $in:videoIds } }] }).select("genres");
+
+        // Collect all preferred genres
+        const preferredGenres = [...new Set(videos.flatMap(video => video.genres))];
 
         // Fetch recommended videos that share similar genres
         const { page, limit } = request.paginate;
 
         // Aggregation
         const aggregation = Video.aggregate([
-            { $match: { genres:{ $in:likedGenres }, likedBy:{ $nin:[profileId] } }},
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0 } },
-            { $sort:{ createdAt:-1 } },
-            { $sample: { size: limit } }
+            { 
+                $match:{ $or:[
+                    { genres:{ $in:profile.preferences.genres }, likedBy:{ $nin:[profileId] }, _id:{ $nin:videoIds } }, 
+                    { genres:{ $in:preferredGenres }, likedBy:{ $nin:[profileId] }, _id:{ $nin:videoIds } }
+                ]}
+            },
+            {
+                $addFields:{
+                    randomOrder:{ $rand:{} }
+                }
+            },
+            { $sort:{ randomOrder: 1 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, randomOrder:0, } }
         ]);
 
         // Execute query
