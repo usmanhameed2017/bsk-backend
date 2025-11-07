@@ -150,7 +150,7 @@ const fetchWatchList = async (request, response) => {
                 }
             },
             { $sort: { sortIndex:1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0, isPublished:0, isFeatured:0 } },
         ]);
 
         // Execute query
@@ -200,7 +200,7 @@ const fetchWatchHistory = async (request, response) => {
                 }
             },
             { $sort: { sortIndex:1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0, isPublished:0, isFeatured:0 } },
         ]);
 
         // Execute query
@@ -331,6 +331,40 @@ const addToWatchHistory = (request, response) => addVideoToProfileList(request, 
 const removeFromWatchList = (request, response) => removeVideoFromProfileList(request, response, "watchlist", "Video removed from watchlist");
 const removeFromWatchHistory = (request, response) => removeVideoFromProfileList(request, response, "watchHistory", "Video removed from watch history");
 
+// Fetch liked videos
+const fetchLikedVideos = async (request, response) => {
+    try 
+    {
+        // Sanitize profile ID
+        const profileId = new Types.ObjectId(String(request.user?.profileId));
+        if(!profileId) throw new ApiError(401, "Unautorized: Please login first!");
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
+        
+        // Pagination options
+        const { page, limit } = request.paginate;
+
+        // Aggregation
+        const aggregation = Video.aggregate([
+            { $match:{ likedBy:{ $in:[profileId] } } },
+            { $sort:{ updatedAt:-1 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, isPublished:0, isFeatured:0 } }
+        ]);
+
+        // Execute query
+        const likedVideos = await Video.aggregatePaginate(aggregation, { page, limit });
+
+        // If nout found
+        if(!likedVideos.docs.length) throw new ApiError(404, "No liked videos found");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, likedVideos, "Liked videos have been fetched"));
+    } 
+    catch(error)
+    {
+        throw error;
+    }
+};
+
 module.exports = { 
     createProfile, 
     fetchProfilePersonalizedData, 
@@ -341,5 +375,6 @@ module.exports = {
     addToWatchList, 
     addToWatchHistory, 
     removeFromWatchList,
-    removeFromWatchHistory
+    removeFromWatchHistory,
+    fetchLikedVideos
 };

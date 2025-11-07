@@ -1,8 +1,10 @@
 const { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, 
 removeFromWatchList, removeFromWatchHistory, fetchProfilePersonalizedData,
-fetchWatchHistory, fetchWatchList} = require("../controllers/profile");
+fetchWatchHistory, fetchWatchList,
+fetchLikedVideos} = require("../controllers/profile");
 const { authentication } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
+const { verifySubscription } = require("../middlewares/subscription");
 
 // Router instance
 const profileRouter = require("express").Router();
@@ -19,15 +21,18 @@ profileRouter.route("/:profileId")
 .delete(deleteProfile);
 
 // Fetch watch list and history
-profileRouter.route("/watchList/fetch").get(authentication("user"), pagination, fetchWatchList);
-profileRouter.route("/watchHistory/fetch").get(authentication("user"), pagination, fetchWatchHistory);
+profileRouter.route("/watchList/fetch").get(authentication("user"), verifySubscription, pagination, fetchWatchList);
+profileRouter.route("/watchHistory/fetch").get(authentication("user"), verifySubscription, pagination, fetchWatchHistory);
 
 // Add to watch list and history
-profileRouter.route("/watchList/add/:videoId").patch(authentication("user"), addToWatchList);
-profileRouter.route("/watchHistory/add/:videoId").patch(authentication("user"), addToWatchHistory);
+profileRouter.route("/watchList/add/:videoId").patch(authentication("user"), verifySubscription, addToWatchList);
+profileRouter.route("/watchHistory/add/:videoId").patch(authentication("user"), verifySubscription, addToWatchHistory);
 
 // Remove from watch list and history
-profileRouter.route("/watchList/remove/:videoId").patch(authentication("user"), removeFromWatchList);
-profileRouter.route("/watchHistory/remove/:videoId").patch(authentication("user"), removeFromWatchHistory);
+profileRouter.route("/watchList/remove/:videoId").patch(authentication("user"), verifySubscription, removeFromWatchList);
+profileRouter.route("/watchHistory/remove/:videoId").patch(authentication("user"), verifySubscription, removeFromWatchHistory);
+
+// Fetch l videos
+profileRouter.route("/likedVideos/fetch").get(authentication("user"), verifySubscription, pagination, fetchLikedVideos);
 
 module.exports = profileRouter;
