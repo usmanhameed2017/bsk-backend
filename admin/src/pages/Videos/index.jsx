@@ -151,7 +151,12 @@ function Videos()
         title: Yup.string()
         .min(3, "Title must be at least 3 characters long")
         .max(30, "Title must not be longer than 30 characters")
-        .required("Title is required")
+        .required("Title is required"),
+
+        // Genres
+        genres: Yup.array()
+        .min(1, "Genre is required")
+        .max(5, "You can’t select more than 5 genres")
     });
 
     return (
