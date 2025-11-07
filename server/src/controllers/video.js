@@ -238,46 +238,4 @@ const dislikeVideo = async (request, response) => {
     }
 };
 
-// Profile recommended videos
-const fetchRecommendedVideos = async (request, response) => {
-    try 
-    {
-        // Validate profile ID
-        const profileId = new Types.ObjectId(String(request.user?.profileId)) || null;
-        if(!profileId) throw new ApiError(401, "Unauthorized: Profile ID missing");
-        if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid MongoDB ID");
-
-        // Fetch liked videos
-        const likedVideos = await Video.find({ likedBy: { $in: [profileId] } }).select("genres");
-        if(!likedVideos) throw new ApiError(404, "No liked videos found");
-
-        // Collect all liked genres
-        const likedGenres = [...new Set(likedVideos.flatMap(video => video.genres))];
-
-        // Fetch recommended videos that share similar genres
-        const { page, limit } = request.paginate;
-
-        // Aggregation
-        const aggregation = Video.aggregate([
-            { $match: { genres:{ $in:likedGenres }, likedBy:{ $nin:[profileId] } }},
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0 } },
-            { $sort:{ createdAt:-1 } },
-            { $sample: { size: limit } }
-        ]);
-
-        // Execute query
-        const recommendedVideos = await Video.aggregatePaginate(aggregation, { page, limit });
-
-        // If not found
-        if(recommendedVideos.docs.length <= 0) throw new ApiError(404, "No recommended videos found");        
-
-        // Return response
-        return response.status(200).json(new ApiResponse(200, recommendedVideos, "Recommended videos fetched successfully"));
-    } 
-    catch(error) 
-    {
-        throw error;
-    }
-};
-
-module.exports = { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo, fetchRecommendedVideos };
+module.exports = { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo };
