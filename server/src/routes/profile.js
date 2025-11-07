@@ -10,9 +10,11 @@ const profileRouter = require("express").Router();
 // Create profile
 profileRouter.route("/").post(createProfile);
 
-// Fetch single video / Update video / Delete video
+// Fetch profile personalized data
+profileRouter.route("/self/fetch").get(authentication("user"), fetchSingleProfile);
+
+// Update profile / Delete profile
 profileRouter.route("/:profileId")
-.get(authentication("user"), fetchSingleProfile)
 .patch(authentication("user"), updateProfile) 
 .delete(deleteProfile);
 

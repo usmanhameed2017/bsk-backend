@@ -47,40 +47,14 @@ const fetchSingleProfile = async (request, response) => {
     try 
     {
         // Sanitize profile ID
-        const profileId = new Types.ObjectId(String(request.params.profileId)) || null;
+        const profileId = new Types.ObjectId(String(request.user?.profileId)) || null;
         if(!profileId) throw new ApiError(404, "Profile ID is missing");
         if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Fetch
         const profiles = await Profile.aggregate([
-            { $match:{ _id: profileId } },
-
-            // Watch list
-            {
-                $lookup:{
-                    from:"videos",
-                    localField:"watchlist.videoId",
-                    foreignField:"_id",
-                    as:"watchlist",
-                    pipeline:[
-                        { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, updatedAt:0 } }
-                    ]
-                }
-            },
-
-            // Watch history
-            {
-                $lookup:{
-                    from:"videos",
-                    localField:"watchHistory.videoId",
-                    foreignField:"_id",
-                    as:"watchHistory",
-                    pipeline:[
-                        { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, updatedAt:0 } }
-                    ]                    
-                }
-            },            
-            { $project:{ passcode:0 } }
+            { $match:{ _id: profileId } },           
+            { $project:{ passcode:0, watchHistory:0, watchlist:0, createdAt:0, updatedAt:0 } }
         ]);
 
         if(profiles.length <= 0) throw new ApiError(404, "Profile not found");
