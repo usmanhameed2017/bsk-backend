@@ -10,6 +10,9 @@ const generateDirectUploadURL = async (request, response) => {
         // Validate cloudflare credentials
         if(!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_TOKEN) throw new ApiError(500, "Cloudflare credentials not configured");
 
+        console.log("Account ID:", CLOUDFLARE_ACCOUNT_ID);
+        console.log("Token length:", CLOUDFLARE_TOKEN.length);
+
         // Base url
         const baseUrl = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/stream/direct_upload`;
 
@@ -25,6 +28,7 @@ const generateDirectUploadURL = async (request, response) => {
     } 
     catch(error) 
     {
+        console.log("Failed to generate cloudflare direct uplaod url", error.message);
         throw error;
     }
 };
