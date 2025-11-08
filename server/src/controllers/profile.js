@@ -419,10 +419,10 @@ const fetchRecommendedVideos = async (request, response) => {
         // Collect all preferred genres
         const preferredGenres = [...new Set(videos.flatMap(video => video.genres))];
 
-        // Fetch recommended videos that share similar genres
+        // Pagination options
         const { page, limit } = request.paginate;
 
-        // Aggregation
+        // Aggregation - Fetch recommended videos that share similar genres
         const aggregation = Video.aggregate([
             { 
                 $match:{ $or:[
