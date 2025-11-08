@@ -10,7 +10,7 @@
   "author": "Usman Hameed",
   "license": "ISC",
   "dependencies": {
-    "@paypal/paypal-server-sdk": "^1.1.0",
+    "@paypal/checkout-server-sdk": "^1.0.3",
     "axios": "^1.13.2",
     "bcrypt": "^6.0.0",
     "compression": "^1.8.1",
