@@ -85,6 +85,44 @@ const userLogin = async (request, response) => {
     }
 };
 
+// Fetch user personal data
+const fetchUserPersonalData = async (request, response) => {
+    try 
+    {
+        // Validate Firebase ID
+        const uid = request.params?.uid || null;
+        if(!uid) throw new ApiError(404, "Firebase ID is missing");
+        
+        // Find user
+        const user = await User.aggregate([
+            { $match:{ uid:uid } },
+            {
+                $lookup:{
+                    from:"profiles",
+                    localField:"profiles",
+                    foreignField:"_id",
+                    as:"profiles",
+                    pipeline:[
+                        { $project:{ name:1, avatar:1 } }
+                    ]
+                }
+            },
+            { $project:{ _id:0, lastLogin:0, devices:0, createdAt:0, updatedAt:0, __v:0,
+            "subscription.gateway":0,  "subscription.subscriptionId":0 } }
+        ]);
+
+        // If not found
+        if(!user?.length) throw new ApiError(404, "User not found! Invalid Firebase ID");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, user[0], "User personalized data has been fetched"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
 // Profile login
 const profileLogin = async (request, response) => {
     const { uid, profileId, name, passcode } = request.body;
@@ -210,4 +248,4 @@ const isAuthenticated = async (request, response) => {
     return response.status(200).json(new ApiResponse(200, { user:request.user, accessToken:request.accessToken }, "Authenticated"));
 };
 
-module.exports = { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout, isAuthenticated };
+module.exports = { signupWithEmail, signupWithPhone, userLogin, fetchUserPersonalData, profileLogin, profileLogout, adminLogin, adminLogout, isAuthenticated };

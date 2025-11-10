@@ -1,5 +1,5 @@
 const { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, 
-adminLogin, adminLogout, isAuthenticated } = require("../controllers/auth");
+adminLogin, adminLogout, isAuthenticated, fetchUserPersonalData} = require("../controllers/auth");
 const { authentication, authorization } = require("../middlewares/auth");
 const limitRequest = require("../middlewares/rateLimit");
 
@@ -14,6 +14,9 @@ authRouter.route("/user/signupWithPhone").post(signupWithPhone);
 
 // User login
 authRouter.route("/user/login").post(userLogin);
+
+// Fetch user personal data
+authRouter.route("/user/personal/:uid").get(fetchUserPersonalData);
 
 // Profile login
 authRouter.route("/profile/login").post(profileLogin);
