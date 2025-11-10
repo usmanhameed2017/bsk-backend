@@ -191,15 +191,33 @@ Strengthened authentication architecture and expanded admin-side functionality f
 
 Introduced an intelligent video recommendation system that dynamically personalizes content suggestions for each profile.
 
-🎯 Personalized Recommendations — Profiles now receive tailored video suggestions based on their individual likes, watch history, and genre preferences, delivering a more engaging and relevant viewing experience.
+🎯 **Personalized Recommendations** — Profiles now receive tailored video suggestions based on their individual likes, watch history, and genre preferences, delivering a more engaging and relevant viewing experience.
 
-🧠 Smart Aggregation Logic — Implemented an optimized **MongoDB aggregation pipeline** that analyzes a user’s liked genres and viewing behavior to fetch similar content while filtering out already-watched or liked videos.
+🧠 **Smart Aggregation Logic** — Implemented an optimized **MongoDB aggregation pipeline** that analyzes a user’s liked genres and viewing behavior to fetch similar content while filtering out already-watched or liked videos.
 
-⚡ Performance Optimized — Leveraged **$rand** and **$match** operators within the aggregation for randomized yet precise recommendations, ensuring freshness and diversity in every result set.
+⚡ **Performance Optimized** — Leveraged **$rand** and **$match** operators within the aggregation for randomized yet precise recommendations, ensuring freshness and diversity in every result set.
 
-🔐 Profile-Aware Context — Each recommendation query is securely tied to the authenticated profile’s unique ObjectId, maintaining strict isolation between user contexts and preventing data crossover.
+🔐 **Profile-Aware Context** — Each recommendation query is securely tied to the authenticated profile’s unique ObjectId, maintaining strict isolation between user contexts and preventing data crossover.
 
-🎥 Next-Level Engagement — This feature marks the foundation of an adaptive recommendation engine, paving the way for future AI-driven personalization such as trending, similarity scoring, and behavioral clustering.
+🎥 **Next-Level Engagement** — This feature marks the foundation of an adaptive recommendation engine, paving the way for future AI-driven personalization such as trending, similarity scoring, and behavioral clustering.
+
+---
+
+**📅 10th November, 2025**
+
+#### Feature 🎬 Liked Videos, Featured Videos & Top Trending
+
+Introduced three major content discovery features to enhance engagement and improve video exploration across all profiles.
+
+❤️ **Liked Videos Section** — Added a dedicated space where users can instantly access all videos they’ve liked. This creates a personalized hub for favorite content, making rewatching and sharing effortless.
+
+⭐ **Featured Videos Spotlight** — Implemented a curated selection of featured content, allowing admins to highlight special releases, exclusives, or editor’s picks. These videos are dynamically fetched and displayed across the homepage for maximum visibility.
+
+🔥 **Top Trending Algorithm** — Designed a smart sorting system using MongoDB aggregation to rank videos based on views, likes, and upload recency. This ensures that the most popular and recent videos surface first, delivering a Netflix-style trending experience.
+
+⚙️ **Unified Performance Layer** — All three modules utilize optimized MongoDB queries with selective projections and aggregation pipelines for fast response times and scalability across large datasets.
+
+📈 **Boosted Engagement** — These features collectively enrich the content ecosystem, empowering users to explore what’s popular, what’s curated, and what they personally love — all in one seamless interface.
 
 ### 🏁 Conclusion
 
