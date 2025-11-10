@@ -16,7 +16,7 @@ authRouter.route("/user/signupWithPhone").post(signupWithPhone);
 authRouter.route("/user/login").post(userLogin);
 
 // Fetch user personal data
-authRouter.route("/user/personal/:uid").get(fetchUserPersonalData);
+authRouter.route("/account/personal/:uid").get(fetchUserPersonalData);
 
 // Profile login
 authRouter.route("/profile/login").post(profileLogin);
