@@ -57,7 +57,8 @@ const fetchProfilePersonalizedData = async (request, response) => {
             { $project:{ passcode:0, watchHistory:0, watchlist:0, createdAt:0, updatedAt:0 } }
         ]);
 
-        if(profiles.length <= 0) throw new ApiError(404, "Profile not found");
+        // If not found
+        if(!profiles.length) throw new ApiError(404, "Profile not found");
 
         // Response
         return response.status(200).json(new ApiResponse(200, profiles, "Profile data has been fetched"));
@@ -169,11 +170,11 @@ const fetchWatchList = async (request, response) => {
         const sortedHistory = [...profile.watchlist].sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt));
 
         // Extract video ids
-        const videoIds = sortedHistory.map(item => item.videoId);
+        const videoIds = sortedHistory.map(item => new Types.ObjectId(String(item.videoId)));
 
         // Fetch all videos that match these IDs
         const aggregation = Video.aggregate([
-            { $match: { _id: { $in: videoIds } } },
+            { $match: { _id: { $in: videoIds }, isPublished:true } },
             {
                 $addFields: {
                     sortIndex: {
@@ -187,7 +188,8 @@ const fetchWatchList = async (request, response) => {
 
         // Execute query
         const watchlist = await Video.aggregatePaginate(aggregation, { page, limit });
-        if(watchlist.docs.length <= 0) throw new ApiError(404, "Videos not found");
+        if(!watchlist.docs.length) return response.status(200)
+        .json(new ApiResponse(200, { docs:0, totalDocs:0, totalPages:0 }, "Your watch list is empty"));
 
         // Attach added at to each video
         watchlist.docs = watchlist.docs.map(video => {
@@ -219,11 +221,11 @@ const fetchWatchHistory = async (request, response) => {
         const sortedHistory = [...profile.watchHistory].sort((a, b) => new Date(b.lastWatchedAt) - new Date(a.lastWatchedAt));
 
         // Extract video ids
-        const videoIds = sortedHistory.map(item => item.videoId);
+        const videoIds = sortedHistory.map(item => new Types.ObjectId(String(item.videoId)));
 
         // Fetch all videos that match these IDs
         const aggregation = Video.aggregate([
-            { $match: { _id: { $in: videoIds } } },
+            { $match: { _id: { $in: videoIds }, isPublished:true } },
             {
                 $addFields: {
                     sortIndex: {
@@ -237,7 +239,8 @@ const fetchWatchHistory = async (request, response) => {
 
         // Execute query
         const watchHistory = await Video.aggregatePaginate(aggregation, { page, limit });
-        if(watchHistory.docs.length <= 0) throw new ApiError(404, "Videos not found");
+        if(!watchHistory.docs.length) return response.status(200)
+        .json(new ApiResponse(200, { docs:0, totalDocs:0, totalPages:0 }, "Your watch history is empty"));
 
         // Attach lastWatchedAt to each video
         watchHistory.docs = watchHistory.docs.map(video => {
@@ -377,7 +380,7 @@ const fetchLikedVideos = async (request, response) => {
 
         // Aggregation
         const aggregation = Video.aggregate([
-            { $match:{ likedBy:{ $in:[profileId] } } },
+            { $match:{ likedBy:{ $in:[profileId] }, isPublished:true } },
             { $sort:{ updatedAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, isPublished:0, isFeatured:0 } }
         ]);
@@ -386,7 +389,8 @@ const fetchLikedVideos = async (request, response) => {
         const likedVideos = await Video.aggregatePaginate(aggregation, { page, limit });
 
         // If nout found
-        if(!likedVideos.docs.length) throw new ApiError(404, "No liked videos found");
+        if(!likedVideos.docs.length) return response.status(200)
+        .json(new ApiResponse(200, { docs:0, totalDocs:0, totalPages:0 }, "Your liked video section is empty"));
 
         // Response
         return response.status(200).json(new ApiResponse(200, likedVideos, "Liked videos have been fetched"));
@@ -411,7 +415,7 @@ const fetchRecommendedVideos = async (request, response) => {
         if(!profile) throw new ApiError(404, "Profile not found");
 
         // Get watch history videos ids
-        const videoIds = profile.watchHistory?.map(item => String(item.videoId));
+        const videoIds = profile.watchHistory?.map(item => new Types.ObjectId(String(item.videoId)));
 
         // Fetch videos that either liked by me or in my watch history
         const videos = await Video.find({ $or:[{ likedBy:{ $in:[profileId] } }, { _id:{ $in:videoIds } }] }).select("genres");
@@ -426,8 +430,8 @@ const fetchRecommendedVideos = async (request, response) => {
         const aggregation = Video.aggregate([
             { 
                 $match:{ $or:[
-                    { genres:{ $in:profile.preferences.genres }, likedBy:{ $nin:[profileId] }, _id:{ $nin:videoIds } }, 
-                    { genres:{ $in:preferredGenres }, likedBy:{ $nin:[profileId] }, _id:{ $nin:videoIds } }
+                    { genres:{ $in:profile.preferences.genres }, likedBy:{ $nin:[profileId] }, _id:{ $nin:videoIds }, isPublished:true }, 
+                    { genres:{ $in:preferredGenres }, likedBy:{ $nin:[profileId] }, _id:{ $nin:videoIds }, isPublished:true }
                 ]}
             },
             {
@@ -436,14 +440,15 @@ const fetchRecommendedVideos = async (request, response) => {
                 }
             },
             { $sort:{ randomOrder: 1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, randomOrder:0, } }
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, randomOrder:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } }
         ]);
 
         // Execute query
         const recommendedVideos = await Video.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(recommendedVideos.docs.length <= 0) throw new ApiError(404, "No recommended videos found");        
+        if(!recommendedVideos.docs.length) return response.status(200)
+        .json(new ApiResponse(200, { docs:0, totalDocs:0, totalPages:0 }, "Your recommended video section is empty"));  
 
         // Return response
         return response.status(200).json(new ApiResponse(200, recommendedVideos, "Recommended videos fetched successfully"));
