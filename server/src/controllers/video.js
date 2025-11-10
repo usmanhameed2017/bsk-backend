@@ -79,6 +79,39 @@ const fetchVideos = async (request, response) => {
     }
 };
 
+// Fetch featured videos
+const fetchFeaturedVideos = async (request, response) => {
+    try 
+    {
+        // Pagination options
+        const { page, limit, search } = request.paginate;
+
+        // Search filter
+        const searchFilter = search ? { title:{ $regex:search, $options:"i" } } : {}; 
+
+        // Aggregation
+        const aggregation = Video.aggregate([
+            { $match:{ ...searchFilter, isPublished:true, isFeatured:true } },
+            { $sort:{ createdAt:-1 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } },
+        ]);
+
+        // Execute query
+        const videos = await Video.aggregatePaginate(aggregation, { page, limit });
+
+        // If not found
+        if(videos.docs.length <= 0) return response.status(200)
+        .json(new ApiResponse(200, { docs:[], totalDocs:0, totalPages:0 }, "Featured video section is currently empty"));
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, videos, "Featured videos have been fetched"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
 // Fetch single video
 const fetchSingleVideo = async (request, response) => {
     try 
@@ -254,4 +287,4 @@ const dislikeVideo = async (request, response) => {
     }
 };
 
-module.exports = { createVideo, fetchVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo };
+module.exports = { createVideo, fetchVideos, fetchFeaturedVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo };
