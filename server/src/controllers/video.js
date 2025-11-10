@@ -1,5 +1,6 @@
 const { categories } = require("../constants");
 const Video = require("../models/video");
+const { cloudflare } = require("../service/cloudflare");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const { isValidObjectId, Types } = require("mongoose");
@@ -213,9 +214,16 @@ const deleteVideo = async (request, response) => {
         if(!id) throw new ApiError(404, "Video ID is missing");
         if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
-        // Delete video
-        const video = await Video.findByIdAndDelete(id).select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured").lean();
+        // Find video
+        const video = await Video.findById(id).select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured").lean();
         if(!video) throw new ApiError(404, "Video not found");
+
+        // Delete video from cloudflare
+        const isDeleted = await cloudflare.deleteFromCloudflare(video.video?.uid);
+        if(!isDeleted) throw new ApiError(400, "Failed to delete file from cloudflare");
+
+        // Delete from DB
+        await Video.findByIdAndDelete(id);
 
         // Response
         return response.status(200).json(new ApiResponse(200, video, "Video has been deleted")); 
