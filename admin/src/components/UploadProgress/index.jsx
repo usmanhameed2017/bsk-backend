@@ -10,7 +10,7 @@ function UploadProgress({ isUploading, setUploading, progress })
     return (
         <>
             {isUploading === true ? (
-                <div className="mt-3">
+                <div className="mt-3 mb-2">
                     <div className="d-flex justify-content-between align-items-center mb-1">
                         <small className="fw-semibold" style={{ color:"#e5e7eb" }}>Uploading...</small>
                         <small style={{ color:"#e5e7eb" }}>{progress}%</small>
@@ -34,7 +34,7 @@ function UploadProgress({ isUploading, setUploading, progress })
                     Uploaded successfully
                 </span>
             </div>
-            )}         
+            )}       
         </>
     );
 }
