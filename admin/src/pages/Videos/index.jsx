@@ -1,8 +1,8 @@
 import ReactDataTable from "../../components/DataTable";
-import { FaEdit, FaEye, FaPlus, FaTrash } from "react-icons/fa";
+import { FaEdit, FaEye, FaPlus, FaTrash, FaCloudUploadAlt } from "react-icons/fa";
 import { Row, Col } from 'react-bootstrap';
 import Animation from "../../components/Animation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ModalBS from "../../components/Modal";
 import FormBS from "../../components/Form";
 import { useAuth } from "../../context/auth";
@@ -34,6 +34,9 @@ function Videos()
     const [reload, setReload] = useState(0);
     const [isUploading, setUploading] = useState(null);
     const [progress, setProgress] = useState(0);
+
+    // Create reference
+    const fileInputRef = useRef(null);
 
     // Debounce technique
     useEffect(() => {
@@ -287,10 +290,18 @@ function Videos()
                     </div> 
 
                     {/* Video URL */}
-                    <div className="form-group mb-2">
+                    <div className="form-group mb-2 d-none">
                         <label htmlFor="url"> Upload Video </label>
-                        <Input type="file" name="url" className="form-control" accept="video/*" required={formType === "create"} />
+                        <Input ref={fileInputRef} type="file" name="url" className="form-control" accept="video/*" required={formType === "create"} />
                     </div>
+
+                    {/* Upload Video Button */}
+                    <div className="form-group mt-3 mb-3 d-flex">
+                        <ButtonSecondary type="button" disabled={isUploading === true || savingChanges === true}
+                        onClick={ () => fileInputRef.current.click() }>
+                           <FaCloudUploadAlt /> Upload Video
+                        </ButtonSecondary>
+                    </div>                     
 
                     {/* Progress Bar */}
                     <UploadProgress isUploading={isUploading} setUploading={setUploading} progress={progress} />                                                                
