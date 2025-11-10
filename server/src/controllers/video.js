@@ -128,7 +128,7 @@ const fetchTopTrendingVideos = async (request, response) => {
 
         // Aggregation
         const aggregation = Video.aggregate([
-            { $match:{ ...searchFilter, isPublished:true } },
+            { $match:{ ...searchFilter, viewsCount:{ $gte:10 }, likesCount:{ $gte:10 }, isPublished:true } },
             { $sort:{ viewsCount:-1, likesCount:-1, createdAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } },
         ]);
