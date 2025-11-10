@@ -5,13 +5,14 @@ const { pagination } = require("../middlewares/pagination");
 // Router instance
 const userRouter = require("express").Router();
 
-// Create user
+// Create user / Fetch all users
 userRouter.route("/")
-.get(authentication("admin"), pagination, fetchAllUser)
 .post(authentication("admin"), createUser)
+.get(authentication("admin"), pagination, fetchAllUser);
 
+// Fetch single user / Delete user
 userRouter.route("/:id")
-.get(authentication("admin"), fetchSingleUser) // Fetch single user
-.delete(authentication("admin"), deleteUser);  // Delete user
+.get(authentication("admin"), fetchSingleUser) 
+.delete(authentication("admin"), deleteUser);
 
 module.exports = userRouter;
