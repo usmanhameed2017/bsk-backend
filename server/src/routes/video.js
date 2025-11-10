@@ -1,5 +1,5 @@
 const { createVideo, fetchVideos, fetchSingleVideo, updateVideo, deleteVideo,
-likeVideo, dislikeVideo, fetchFeaturedVideos} = require("../controllers/video");
+likeVideo, dislikeVideo, fetchFeaturedVideos, fetchTopTrendingVideos} = require("../controllers/video");
 const { authentication, authorization } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 const { verifySubscription } = require("../middlewares/subscription");
@@ -15,6 +15,9 @@ videoRouter.route("/category/:categoryName").get(authentication("user"), authori
 
 // Fetch featured videos
 videoRouter.route("/featured/fetch").get(authentication("user"), authorization("user"), verifySubscription, pagination, fetchFeaturedVideos);
+
+// Fetch top-10 trending videos
+videoRouter.route("/top-trending/fetch").get(authentication("user"), authorization("user"), verifySubscription, pagination, fetchTopTrendingVideos);
 
 // Fetch single video / Update video / Delete video
 videoRouter.route("/:videoId")
