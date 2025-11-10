@@ -5,7 +5,6 @@ import Animation from "../../components/Animation";
 import { useCallback, useEffect, useState } from "react";
 import ModalBS from "../../components/Modal";
 import FormBS from "../../components/Form";
-import Loader from "../../components/Loader";
 import { useAuth } from "../../context/auth";
 import * as Yup from "yup";
 import sweetAlert from "../../utils/sweetAlert2";
@@ -13,6 +12,10 @@ import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { ageRatings, categories, genres } from "../../constants";
+import { getUploadURL } from "../../utils/getUploadUrl";
+import { uploadToCloudflare } from "../../utils/uploadToCloudflare";
+import { showError } from "../../utils/toasterMessage";
+import UploadProgress from "../../components/UploadProgress";
 
 function Videos() 
 {    
@@ -29,6 +32,8 @@ function Videos()
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
     const [reload, setReload] = useState(0);
+    const [isUploading, setUploading] = useState(null);
+    const [progress, setProgress] = useState(0);
 
     // Debounce technique
     useEffect(() => {
@@ -42,10 +47,7 @@ function Videos()
     // Fetch videos
     useEffect(() => {
         api.get({ url:`/video/admin/fetch?page=${currentPage}&limit=${limit}&search=${debouncedSearch}` })
-        .then((response) => {
-            setVideos(response.data)
-            console.log(response.data);
-        })
+        .then((response) => setVideos(response.data))
         .catch(error => {
             setVideos({ docs:[] });
             console.log(error.message);
@@ -71,12 +73,24 @@ function Videos()
     
     // Add & Edit
     const handleSubmit = useCallback(async (payload, action) => {
+        setUploading(true);
         try
         {
             if(formType === "create")
             {
+                // Get upload url
+                const { uploadURL, uid } = await getUploadURL();                                   
+
+                // Upload to cloudflare stream
+                const { status } = await uploadToCloudflare(payload.url, uploadURL, (percent) => setProgress(percent));
+                if(status > 399) return showError("Failed to upload video to cloudflare. Please try again!");
+                setUploading(false);
+
+                // Video data
+                const video = { url:`https://iframe.videodelivery.net/${uid}`, uid:uid, thumbnailUrl:"" };
+                          
                 delete payload?._id;
-                await api.post({ url:"/video", payload });
+                await api.post({ url:"/video", payload: { ...payload, video } });
                 action.resetForm();
             }
             else
@@ -84,11 +98,13 @@ function Videos()
                 await api.patch({ url:`/video/${payload?._id}`, payload });
             }
             setReload(prev => prev + 1);
+            setProgress(null);
             setShowModal(false);
         }
         catch(error)
         {
             console.log(error.message);
+            setUploading(null);
         } 
     },[formType]);  
     
@@ -142,7 +158,7 @@ function Videos()
         ageRating: editFormValues?.ageRating || "",
         cast: editFormValues?.cast || "",
         director: editFormValues?.director || "",
-        writers: editFormValues?.writers || "",
+        writers: editFormValues?.writers || ""
     };
 
     // Validation schema
@@ -268,22 +284,24 @@ function Videos()
                     <div className="form-group mb-2">
                         <label htmlFor="writers"> Writers </label>
                         <Input type="text" name="writers" className={`form-control`} placeholder="Enter Writers (Writer:01, Writer:02)" />
-                    </div>                                                   
+                    </div> 
+
+                    {/* Video URL */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="url"> Upload Video </label>
+                        <Input type="file" name="url" className="form-control" accept="video/*" required={formType === "create"} />
+                    </div>
+
+                    {/* Progress Bar */}
+                    <UploadProgress isUploading={isUploading} setUploading={setUploading} progress={progress} />                                                                
 
                     {/* Buttons */}
                     <div className="form-group mt-3 d-flex align-items-center gap-2">
-                        <ButtonSecondary type="submit" disabled={savingChanges === true}> Save Changes </ButtonSecondary>
+                        <ButtonSecondary type="submit" disabled={isUploading === true || savingChanges === true}> Save Changes </ButtonSecondary>
                         <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
                     </div>
-
-                    {/* Loader */}
-                    {/* {savingChanges && (
-                        <div className="form-group mt-3 d-flex align-items-center">
-                            <Loader size='small' text={`Saving changes...`} />
-                        </div>
-                    )}                      */}
                 </FormBS>
-            </ModalBS>               
+            </ModalBS>
         </>
     );
 }
