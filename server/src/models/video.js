@@ -12,7 +12,7 @@ const videoSchema = new Schema({
     // File Info
     video: {
         url: { type: String },
-        fileId: { type: String },
+        uid: { type: String },
         thumbnailUrl: { type: String },
     },
 
