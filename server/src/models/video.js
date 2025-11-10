@@ -19,8 +19,8 @@ const videoSchema = new Schema({
     // Classification
     category: { 
         type: String, 
-        enum: ["Movie", "TV Show", "Documentary", "Short Film"], 
-        default: "Movie" 
+        enum: ["Movie", "TV-Show", "Documentary", "Short-Film"], 
+        default: "Movie"
     },
     genres: [{ 
         type: String, 
