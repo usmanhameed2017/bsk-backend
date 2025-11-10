@@ -85,8 +85,8 @@ const userLogin = async (request, response) => {
     }
 };
 
-// Fetch user personal data
-const fetchUserPersonalData = async (request, response) => {
+// Fetch account personal details
+const fetchAccountDetails = async (request, response) => {
     try 
     {
         // Validate Firebase ID
@@ -248,4 +248,4 @@ const isAuthenticated = async (request, response) => {
     return response.status(200).json(new ApiResponse(200, { user:request.user, accessToken:request.accessToken }, "Authenticated"));
 };
 
-module.exports = { signupWithEmail, signupWithPhone, userLogin, fetchUserPersonalData, profileLogin, profileLogout, adminLogin, adminLogout, isAuthenticated };
+module.exports = { signupWithEmail, signupWithPhone, userLogin, fetchAccountDetails, profileLogin, profileLogout, adminLogin, adminLogout, isAuthenticated };
