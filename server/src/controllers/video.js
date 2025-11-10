@@ -1,3 +1,4 @@
+const { categories } = require("../constants");
 const Video = require("../models/video");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
@@ -19,7 +20,7 @@ const createVideo = async (request, response) => {
         const result = await Video.create(request.body);
 
         // Creation check with minimal data
-        const payload = await Video.findById(result._id).select("-viewedBy -likedBy -dislikedBy");
+        const payload = await Video.findById(result._id).select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured");
         if(!payload) throw new ApiError(400, "Failed to create video");
 
         // Response
@@ -31,28 +32,43 @@ const createVideo = async (request, response) => {
     }
 };
 
-// Fetch all videos
-const fetchAllVideos = async (request, response) => {
+// Fetch videos categorically
+const fetchVideos = async (request, response) => {
     try 
     {
+        // Get category
+        const category = request.params?.categoryName?.trim() || "All";
+
+        // Validate category
+        if(!categories.includes(category)) throw new ApiError(400, "Invalid category name");
+
         // Pagination options
         const { page, limit, search } = request.paginate;
 
         // Search filter
-        const searchFilter = search ? { title:{ $regex:search, $options:"i" }} : {};
+        let searchFilter;
+        if(category === "All")
+        {
+            searchFilter = search ? { title:{ $regex:search, $options:"i" } } : {};
+        }
+        else
+        {
+            searchFilter = search ? { title:{ $regex:search, $options:"i" }, category } : { category };
+        }
 
         // Aggregation
         const aggregation = Video.aggregate([
-            { $match:searchFilter },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0 } },
-            { $sort:{ createdAt:-1 } }
+            { $match:{ ...searchFilter, isPublished:true } },
+            { $sort:{ createdAt:-1 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } },
         ]);
 
         // Execute query
         const videos = await Video.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(videos.docs.length <= 0) throw new ApiError(404, "Videos not found");
+        if(videos.docs.length <= 0) return response.status(200)
+        .json(new ApiResponse(200, { docs:[], totalDocs:0, totalPages:0 }, `No videos found in the ${category === 'all' ? 'library' : category}.`));
 
         // Response
         return response.status(200).json(new ApiResponse(200, videos, "Videos have been fetched"));
@@ -73,7 +89,7 @@ const fetchSingleVideo = async (request, response) => {
         if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Find video
-        const video = await Video.findById(id).select("-viewedBy -likedBy -dislikedBy").lean();
+        const video = await Video.findOne({ _id:id, isPublished:true }).select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured").lean();
         if(!video) throw new ApiError(404, "Video not found");
 
         // Response
@@ -106,7 +122,7 @@ const updateVideo = async (request, response) => {
 
         // Update video
         const result = await Video.findByIdAndUpdate(id, request.body, { new:true })
-        .select("-viewedBy -likedBy -dislikedBy").lean();
+        .select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured").lean();
         if(!result) throw new ApiError(404, "Video not found");
 
         // Response
@@ -128,7 +144,7 @@ const deleteVideo = async (request, response) => {
         if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Delete video
-        const video = await Video.findByIdAndDelete(id).select("-viewedBy -likedBy -dislikedBy").lean();
+        const video = await Video.findByIdAndDelete(id).select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured").lean();
         if(!video) throw new ApiError(404, "Video not found");
 
         // Response
@@ -238,4 +254,4 @@ const dislikeVideo = async (request, response) => {
     }
 };
 
-module.exports = { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo };
+module.exports = { createVideo, fetchVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo };

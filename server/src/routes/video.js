@@ -1,4 +1,4 @@
-const { createVideo, fetchAllVideos, fetchSingleVideo, updateVideo, deleteVideo,
+const { createVideo, fetchVideos, fetchSingleVideo, updateVideo, deleteVideo,
 likeVideo, dislikeVideo } = require("../controllers/video");
 const { authentication, authorization } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
@@ -7,10 +7,11 @@ const { verifySubscription } = require("../middlewares/subscription");
 // Router instance
 const videoRouter = require("express").Router();
 
-// Create video / Fetch all videos 
-videoRouter.route("/")
-.post(authentication("admin"), authorization("admin"), createVideo)
-.get(authentication("user"), authorization("user"), verifySubscription, pagination, fetchAllVideos);
+// Create video
+videoRouter.route("/").post(authentication("admin"), authorization("admin"), createVideo);
+
+// Fetch videos categorically
+videoRouter.route("/category/:categoryName").get(authentication("user"), authorization("user"), verifySubscription, pagination, fetchVideos);
 
 // Fetch single video / Update video / Delete video
 videoRouter.route("/:videoId")
@@ -25,6 +26,6 @@ videoRouter.route("/like/:videoId").patch(authentication("user"), authorization(
 videoRouter.route("/dislike/:videoId").patch(authentication("user"), authorization("user"), dislikeVideo);
 
 // Fetch videos for admin
-videoRouter.route("/admin/fetch").get(authentication("admin"), authorization("admin"), pagination, fetchAllVideos);
+videoRouter.route("/admin/fetch").get(authentication("admin"), authorization("admin"), pagination, fetchVideos);
 
 module.exports = videoRouter;
