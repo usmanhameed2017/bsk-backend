@@ -13,7 +13,7 @@ export const isArrayHaveData = (arrayData) => {
 };
 
 // Video categories
-export const categories = ["Movie", "TV Show", "Documentary", "Short Film"];
+export const categories = ["Movie", "TV-Show", "Documentary", "Short-Film"];
 
 // Video genres
 export const genres = ["Action", "Comedy", "Drama", "Romance", "Thriller", "Crime", "Horror", "Sci-Fi", "Animation", "Adventure", "Fantasy", "Mystery"];
