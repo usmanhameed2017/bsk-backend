@@ -18,7 +18,10 @@ const gmail = process.env.GMAIL;
 const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
 
 // Flag For Node Environment
-const isProduction = process.env.NODE_ENV === "production";  
+const isProduction = process.env.NODE_ENV === "production";
+
+// Video categories
+const categories = ["All", "Movie", "TV-Show", "Documentary", "Short-Film"];
 
 module.exports = { 
     port, 
@@ -30,5 +33,6 @@ module.exports = {
     cookieParserSecret,
     gmail,
     gmailAppPassword,
-    isProduction
+    isProduction,
+    categories
 };
