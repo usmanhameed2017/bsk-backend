@@ -13,6 +13,7 @@ const Login = lazy(() => import("./pages/Login"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Videos = lazy(() => import("./pages/Videos"));
 const Users = lazy(() => import("./pages/Users"));
+const Subscriptions = lazy(() => import("./pages/Subscriptions"));
 
 function App() 
 {
@@ -35,8 +36,9 @@ function App()
               {/* Admin Layout */}
               <Route path="/dashboard" element={ <DashboardLayout /> }>
                 <Route index element={ <Dashboard /> } />
-                <Route path="users" element={ <Users /> } />
                 <Route path="videos" element={ <Videos /> } />
+                <Route path="users" element={ <Users /> } />
+                <Route path="subscriptions" element={ <Subscriptions /> } />
               </Route>
             </Route>           
           </Routes>
