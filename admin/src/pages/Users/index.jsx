@@ -41,10 +41,7 @@ function Users()
     // Fetch users
     useEffect(() => {
         api.get({ url:`/user?page=${currentPage}&limit=${limit}&search=${debouncedSearch}` })
-        .then((response) => {
-            setUsers(response.data)
-            console.log(response.data);
-        })
+        .then((response) => setUsers(response.data))
         .catch(error => {
             setUsers({ docs:[] });
             console.log(error.message);
