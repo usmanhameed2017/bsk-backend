@@ -5,6 +5,7 @@ const Stripe = require("stripe");
 const paypal = require('@paypal/checkout-server-sdk');
 const { getSubscriptionDates } = require("../utils/getSubscriptionDates");
 const { isProduction } = require("../constants");
+const Subscription = require("../models/subscription");
 
 // Create stripe checkout session
 const createStripeCheckoutSession = async (request, response) => {
@@ -19,9 +20,13 @@ const createStripeCheckoutSession = async (request, response) => {
         if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
         if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
 
-        // Validate user
-        const user = await User.findOne({ uid:uid }).select("_id").lean();
+        // Validate user and subscription
+        const [user, subscriptions] = await Promise.all([
+            User.findOne({ uid:uid }).select("_id").lean(),
+            Subscription.find({}).select("name").lean()
+        ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
+        if(!subscriptions.includes(plan)) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
 
         // Stripe instance
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -134,9 +139,13 @@ const createPayPalOrder = async (request, response) => {
         if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
         if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
 
-        // Validate user
-        const user = await User.findOne({ uid:uid }).select("_id").lean();
+        // Validate user and subscription
+        const [user, subscriptions] = await Promise.all([
+            User.findOne({ uid:uid }).select("_id").lean(),
+            Subscription.find({}).select("name").lean()
+        ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
+        if(!subscriptions.includes(plan)) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
 
         // Create order request
         const orderRequest = new paypal.orders.OrdersCreateRequest();
