@@ -1,4 +1,5 @@
 import { useState, useEffect, createContext, useContext, useCallback } from 'react';
+import api from '../service/axios';
 
 // Create context
 const MetadataContext = createContext();
@@ -6,10 +7,46 @@ const MetadataContext = createContext();
 function MetadataProvider({ children })
 {
     // Global states
-    
+    const [categories, setCategories] = useState([]);
+    const [genres, setGenres] = useState([]);
+
+    // Fetch categories
+    const fetchCategories = useCallback(async () => {
+        try 
+        {
+            const response = await api.get({ url:"/metadata/category" });
+            setCategories(response.data);
+        } 
+        catch(error) 
+        {
+            console.log("Failed to fetch categories:", error.message);
+        }
+    },[]);
+
+    // Fetch genres
+    const fetchGenres = useCallback(async () => {
+        try 
+        {
+            const response = await api.get({ url:"/metadata/genre" });
+            setGenres(response.data);            
+        } 
+        catch(error) 
+        {
+            console.log("Failed to fetch genres:", error.message);
+        }
+    },[]);
+
+    console.log("My categories:", categories);
+    console.log("My genres:", genres);
+
+    // Fetch once
+    useEffect(() => {
+        fetchCategories();
+        fetchGenres();
+    },[]);
 
     return(
-        <MetadataContext.Provider value={{  }}>
+        <MetadataContext.Provider value={{ categories, setCategories, genres, setGenres }}>
             { children }
         </MetadataContext.Provider>
     );
