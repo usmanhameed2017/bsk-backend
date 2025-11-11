@@ -11,11 +11,12 @@ const createStripeCheckoutSession = async (request, response) => {
     try 
     {
         // Get data from frontend
-        const { uid, plan, amount } = request.body;
+        const { uid, plan, monthCount, amount } = request.body;
 
         // Sanitize data
         if(!uid) throw new ApiError(404, "Firebase ID is required");
         if(!plan) throw new ApiError(404, "Payment plan is required");
+        if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
         if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
 
         // Validate user
@@ -45,7 +46,7 @@ const createStripeCheckoutSession = async (request, response) => {
                 },
                 quantity: 1,
             }],
-            metadata: { uid, plan },
+            metadata: { uid, plan, monthCount },
             success_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/cancel`
         });
@@ -83,10 +84,10 @@ const verifyStripePayment = async (request, response) => {
         if(session.payment_status === "paid") 
         {
             // Get metadata
-            const { uid, plan } = session.metadata;
+            const { uid, plan, monthCount } = session.metadata;
 
             // Get subscription dates
-            const { startDate, endDate } = getSubscriptionDates(plan);
+            const { startDate, endDate } = getSubscriptionDates(monthCount);
 
             // Prepare payload
             const payload = { gateway:"stripe", subscriptionId:session.id, plan, startDate, endDate, isActive:true, status:"active" };
@@ -125,11 +126,12 @@ const createPayPalOrder = async (request, response) => {
     try 
     {
         // Get data from frontend
-        const { uid, plan, amount } = request.body;
+        const { uid, plan, monthCount, amount } = request.body;
 
         // Sanitize data
         if(!uid) throw new ApiError(404, "Firebase ID is required");
         if(!plan) throw new ApiError(404, "Payment plan is required");
+        if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
         if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
 
         // Validate user
@@ -150,7 +152,7 @@ const createPayPalOrder = async (request, response) => {
             }],
             application_context: {
                 brand_name: "BSK-TV",
-                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?uid=${uid}&plan=${plan}`,
+                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?uid=${uid}&plan=${plan}&monthCount=${monthCount}`,
                 cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/cancel`,
             },
         });
@@ -176,7 +178,7 @@ const capturePayPalOrder = async (request, response) => {
     try 
     {
         // Get token from query string
-        const { token, uid, plan } = request.query;
+        const { token, uid, plan, monthCount } = request.query;
         if(!token || !uid || !plan) throw new ApiError(400, "Missing required fields");
 
         // Create capture request
@@ -188,7 +190,7 @@ const capturePayPalOrder = async (request, response) => {
 
         if(capture.result.status === "COMPLETED") 
         {
-            const { startDate, endDate } = getSubscriptionDates(plan);
+            const { startDate, endDate } = getSubscriptionDates(monthCount);
             const payload = { gateway:"paypal", subscriptionId:token, plan, startDate, endDate, isActive:true, status:"active" };
             await User.findOneAndUpdate({ uid }, { subscription: payload }, { new: true });
             return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
