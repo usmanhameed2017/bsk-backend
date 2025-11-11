@@ -51,6 +51,7 @@ const fetchCategories = async (request, response) => {
                     ]
                 }
             },
+            { $unwind:"$createdBy" },
             { $sort:{ createdAt:-1 } },
             { $project:{ name:1, createdBy:1, createdAt:1 } }
         ]);
