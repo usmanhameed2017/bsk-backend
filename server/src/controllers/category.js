@@ -40,6 +40,17 @@ const fetchCategories = async (request, response) => {
         // Aggregation
         const aggregation = Category.aggregate([
             { $match:searchFilter },
+            {
+                $lookup:{
+                    from:"admins",
+                    localField:"createdBy",
+                    foreignField:"_id",
+                    as:"createdBy",
+                    pipeline:[
+                        { $project:{ username:1 } }
+                    ]
+                }
+            },
             { $sort:{ createdAt:-1 } },
             { $project:{ name:1, createdBy:1, createdAt:1 } }
         ]);
