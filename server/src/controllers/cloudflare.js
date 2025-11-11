@@ -4,7 +4,7 @@ const ApiResponse = require("../utils/ApiResponse");
 
 
 // Generate Direct Upload URL
-const generateDirectUploadURL = async (request, response) => {
+const generateVideoDirectUploadURL = async (request, response) => {
     try 
     {
         // Get upload URL
@@ -20,4 +20,4 @@ const generateDirectUploadURL = async (request, response) => {
     }
 };
 
-module.exports = { generateDirectUploadURL };
+module.exports = { generateVideoDirectUploadURL };
