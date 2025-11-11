@@ -16,6 +16,7 @@ import { getUploadURL } from "../../utils/getUploadUrl";
 import { uploadToCloudflare } from "../../utils/uploadToCloudflare";
 import { showError } from "../../utils/toasterMessage";
 import UploadProgress from "../../components/UploadProgress";
+import { cloudflare } from "../../service/cloudflare";
 
 function Videos() 
 {    
@@ -82,10 +83,10 @@ function Videos()
             if(formType === "create")
             {
                 // Get upload url
-                const { uploadURL, uid } = await getUploadURL();                                   
+                const { uploadURL, uid } = await cloudflare.getVideoDirectUploadURL();                                   
 
                 // Upload to cloudflare stream
-                const { status } = await uploadToCloudflare(payload.url, uploadURL, (percent) => setProgress(percent));
+                const { status } = await cloudflare.uploadVideo(payload.url, uploadURL, (percent) => setProgress(percent));
                 if(status > 399) return showError("Failed to upload video to cloudflare. Please try again!");
                 setUploading(false);
 
