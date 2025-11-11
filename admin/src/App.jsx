@@ -7,6 +7,7 @@ import ProtectedRoute from "./pages/ProtectedRoute";
 import AuthProvider from "./context/auth";
 import AuthLayout from "./layouts/AuthLayout";
 import Loader from "./components/Loader";
+import MetadataProvider from "./context/metadata";
 
 // Lazy load pages
 const Login = lazy(() => import("./pages/Login"));
@@ -23,30 +24,32 @@ function App()
     <>
       {/* Auth Provider */}
       <AuthProvider>
-        {/* Lazy Load */}
-        <Suspense fallback={<div className="loaderWrapper"> <Loader size="medium" /> </div>}>
-          {/* Routes */}
-          <Routes>
+        <MetadataProvider>
+          {/* Lazy Load */}
+          <Suspense fallback={<div className="loaderWrapper"> <Loader size="medium" /> </div>}>
+            {/* Routes */}
+            <Routes>
 
-            {/* Auth Layout */}
-            <Route path="/" element={ <AuthLayout /> }>
-              <Route index element={ <Login /> } />
-            </Route> 
+              {/* Auth Layout */}
+              <Route path="/" element={ <AuthLayout /> }>
+                <Route index element={ <Login /> } />
+              </Route> 
 
-            {/* Protected Routes */}
-            <Route element={ <ProtectedRoute roles={["admin"]} /> }>
-              {/* Admin Layout */}
-              <Route path="/dashboard" element={ <DashboardLayout /> }>
-                <Route index element={ <Dashboard /> } />
-                <Route path="videos" element={ <Videos /> } />
-                <Route path="users" element={ <Users /> } />
-                <Route path="subscriptions" element={ <Subscriptions /> } />
-                <Route path="categories" element={ <Categories /> } />
-                <Route path="genres" element={ <Genres /> } />
-              </Route>
-            </Route>           
-          </Routes>
-        </Suspense>
+              {/* Protected Routes */}
+              <Route element={ <ProtectedRoute roles={["admin"]} /> }>
+                {/* Admin Layout */}
+                <Route path="/dashboard" element={ <DashboardLayout /> }>
+                  <Route index element={ <Dashboard /> } />
+                  <Route path="videos" element={ <Videos /> } />
+                  <Route path="users" element={ <Users /> } />
+                  <Route path="subscriptions" element={ <Subscriptions /> } />
+                  <Route path="categories" element={ <Categories /> } />
+                  <Route path="genres" element={ <Genres /> } />
+                </Route>
+              </Route>           
+            </Routes>
+          </Suspense>
+        </MetadataProvider>
       </AuthProvider>
       <ToastContainer />
     </>
