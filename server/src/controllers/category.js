@@ -78,6 +78,7 @@ const updateCategory = async (request, response) => {
     {
         // Get ID
         const id = request.params.id;
+        if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Get and validate field values
         const { name } = request.body;
@@ -105,6 +106,7 @@ const deleteCategory = async (request, response) => {
     {
         // Get ID
         const id = request.params.id;
+        if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Delete
         const category = await Category.findByIdAndDelete(id).select("name createdBy").lean();
