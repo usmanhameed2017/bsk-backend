@@ -14,6 +14,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Videos = lazy(() => import("./pages/Videos"));
 const Users = lazy(() => import("./pages/Users"));
 const Subscriptions = lazy(() => import("./pages/Subscriptions"));
+const Categories = lazy(() => import("./pages/Categories"));
 
 function App() 
 {
@@ -39,6 +40,7 @@ function App()
                 <Route path="videos" element={ <Videos /> } />
                 <Route path="users" element={ <Users /> } />
                 <Route path="subscriptions" element={ <Subscriptions /> } />
+                <Route path="categories" element={ <Categories /> } />
               </Route>
             </Route>           
           </Routes>
