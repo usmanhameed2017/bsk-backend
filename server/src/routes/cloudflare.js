@@ -5,6 +5,6 @@ const { authentication, authorization } = require("../middlewares/auth");
 const cloudflareRouter = require("express").Router();
 
 // Generate Direct Upload URL
-cloudflareRouter.route("/generate-upload-url").get(authentication("admin"), authorization("admin"), generateDirectUploadURL);
+cloudflareRouter.route("/video/generate-upload-url").get(authentication("admin"), authorization("admin"), generateDirectUploadURL);
 
 module.exports = cloudflareRouter;
