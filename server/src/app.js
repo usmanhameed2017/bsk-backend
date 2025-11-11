@@ -25,10 +25,11 @@ const userRouter = require("./routes/user");
 const profileRouter = require("./routes/profile");
 const videoRouter = require("./routes/video");
 const subscriptionRouter = require("./routes/subscription");
+const categoryRouter = require("./routes/category");
+const genreRouter = require("./routes/genre");
 const paymentRouter = require("./routes/payment");
 const cloudflareRouter = require("./routes/cloudflare");
 const metadataRouter = require("./routes/metadata");
-const categoryRouter = require("./routes/category");
 
 // Registered routes
 app.use("/api/v1/auth", authRouter);
@@ -38,6 +39,7 @@ app.use("/api/v1/profile", profileRouter);
 app.use("/api/v1/video", videoRouter);
 app.use("/api/v1/subscription", subscriptionRouter);
 app.use("/api/v1/category", categoryRouter);
+app.use("/api/v1/genre", genreRouter);
 app.use("/api/v1/payment", paymentRouter);
 app.use("/api/v1/cloudflare", cloudflareRouter);
 app.use("/api/v1/metadata", metadataRouter);
