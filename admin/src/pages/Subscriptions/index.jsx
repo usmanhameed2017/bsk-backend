@@ -12,6 +12,7 @@ import sweetAlert from "../../utils/sweetAlert2";
 import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
+import { monthCounts } from "../../constants";
 
 function Subscriptions() 
 {    
@@ -106,13 +107,13 @@ function Subscriptions()
     // Columns
     const columns = [
         { name: "SR.NO", cell: (row, index) => subscriptions.pagingCounter + index, sortable: true, width:"120px" },
-        { name: "Name", selector: row => row.name, sortable:true, width:"150px" },
-        { name: "Description", selector: row => row.description, width:"350px" },
-        { name: "Month Count", selector: row => row.monthCount },
-        { name: "Price", selector: row => row.price || 0, width:"100px" },
+        { name: "Name", selector: row => row.name, sortable:true },
+        { name: "Description", selector: row => row.description },
+        { name: "Month Count Duration", selector: row => row.monthCount },
+        { name: "Price", selector: row => row.price || 0 },
         { 
             name: "Operations",
-            width:"380px",
+            width:"280px",
             cell: row =>  ( 
                 <div style={{ display:"flex", gap:"8px" }}>
                     <ButtonSecondary onClick={() => edit(row)}> <FaEdit /> Edit </ButtonSecondary>
@@ -125,17 +126,32 @@ function Subscriptions()
     // Initial values
     const initialValues = {
         _id: editFormValues?._id || "",
-        email: editFormValues?.email || "",
-        contact: editFormValues?.contact || ""
+        name: editFormValues?.name || "",
+        description: editFormValues?.description || "",
+        monthCount: editFormValues?.monthCount || "",
+        price: editFormValues?.price || "",
     };
 
     // Validation schema
     const validationSchema = Yup.object({
-        // Email
-        email: Yup.string()
-        .min(3, "Email must be at least 3 characters long")
-        .max(30, "Email must not be longer than 30 characters")
-        .required("Email is required")
+        // Name
+        name: Yup.string()
+        .min(3, "Name must be at least 3 characters long")
+        .max(30, "Name must not be longer than 30 characters")
+        .required("Name is required"),
+
+        // Description
+        description: Yup.string()
+        .max(99, "Description must not be longer than 30 characters"),
+        
+        // Month count
+        monthCount: Yup.number()
+        .required("Month count is required"),  
+
+        // Price
+        price: Yup.number()
+        .min(1, "Price cannot contain negative values")
+        .required("Price count is required")       
     });
 
     return (
@@ -171,33 +187,43 @@ function Subscriptions()
 
             {/* Modal */}
             <ModalBS showModal={showModal} handleCloseModal={handleCloseModal}
-            modalTitle={ formType === "create" ? "Add User" : "Edit User" }>
+            modalTitle={ formType === "create" ? "Add Subscription" : "Edit Subscription" }>
                 {/* Form */}
                 <FormBS initialValues={initialValues} validationSchema={validationSchema} handlerFunction={handleSubmit}>
-                    {/* Email */}
+                    {/* Name */}
                     <div className="form-group mb-2">
-                        <label htmlFor="email"> Email </label>
-                        <Input type="text" name="email" className={`form-control`} placeholder="Enter Email" />
+                        <label htmlFor="name"> Subscription Plan </label>
+                        <Input type="text" name="name" className={`form-control`} placeholder="Enter Plan Name" />
                     </div>
 
-                    {/* Contact */}
+                    {/* Description */}
                     <div className="form-group mb-2">
-                        <label htmlFor="contact"> Contact </label>
-                        <Input type="number" name="contact" className={`form-control`} placeholder="Enter Contact" />
-                    </div>                                                 
+                        <label htmlFor="description"> Description </label>
+                        <Input type="textarea" name="description" rows={3} className={`form-control`} placeholder="Enter Description" />
+                    </div>
+
+                    {/* Month Count */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="monthCount"> Month Count Duration </label>
+                        <Input type="select" name="monthCount" className={`form-control`}> 
+                            <option value="" disabled> Select </option>
+                            {monthCounts.map(monthCount => (
+                                <option value={monthCount} key={monthCount}> { monthCount } </option>
+                            ))}                            
+                        </Input>
+                    </div>
+
+                    {/* Price */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="price"> Price </label>
+                        <Input type="number" name="price" className={`form-control`} placeholder="Enter Price" />
+                    </div>                              
 
                     {/* Buttons */}
                     <div className="form-group mt-3 d-flex align-items-center gap-2">
                         <ButtonSecondary type="submit" disabled={savingChanges === true}> Save Changes </ButtonSecondary>
                         <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
                     </div>
-
-                    {/* Loader */}
-                    {/* {savingChanges && (
-                        <div className="form-group mt-3 d-flex align-items-center">
-                            <Loader size='small' text={`Saving changes...`} />
-                        </div>
-                    )}                      */}
                 </FormBS>
             </ModalBS>               
         </>
