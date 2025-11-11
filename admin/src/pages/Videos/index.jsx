@@ -295,7 +295,7 @@ function Videos()
                     {/* Video URL */}
                     <div className="form-group mb-2 d-none">
                         <label htmlFor="url"> Upload Video </label>
-                        <Input ref={fileInputRef} type="file" name="url" className="form-control" accept="video/*" required={formType === "create"} />
+                        <Input ref={fileInputRef} type="file" name="url" className="form-control" required={formType === "create"} />
                     </div>
 
                     {/* Upload Video Button */}
