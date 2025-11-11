@@ -6,6 +6,7 @@ const subscriptionSchema = new Schema({
     // Basic Info
     name: { type:String, required:true, trim:true, unique:true },
     description: { type:String, trim:true, default:"-" },
+    monthCount: { type:Number, required:true, default:1 },
     price: { type:Number, required:true },
 
     // Subscription creator
