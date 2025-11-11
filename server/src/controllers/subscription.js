@@ -32,12 +32,28 @@ const createSubscription = async (request, response) => {
 const fetchSubscriptions = async (request, response) => {
     try 
     {
-        // Fetch
-        const subscriptions = await Subscription.find().select("name description monthCount price").lean();
-        if(!subscriptions.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No subscriptions avaialble"));
+        // Pagination options
+        const { page, limit, search } = request.paginate;
+
+        // Search filter
+        const searchFilter = search ? { name:{ $regex:search, $options:"i" } } : {};
+
+        // Aggregation
+        const aggregation = Subscription.aggregate([
+            { $match:searchFilter },
+            { $sort:{ createdAt:-1 } },
+            { $project:{ name:1, description:1, monthCount:1, price:1 } },
+        ]);
+
+        // Execute query
+        const subscriptions = await Subscription.aggregatePaginate(aggregation, { page, limit });
+
+        // If not found
+        if(subscriptions.docs.length <= 0) return response.status(200)
+        .json(new ApiResponse(200, emptyArray, "No subscriptions found"));
 
         // Response
-        return response.status(200).json(new ApiResponse(200, subscriptions, "Subscription plans have been fetched"));
+        return response.status(200).json(new ApiResponse(200, subscriptions, "Subscriptions have been fetched"));
     } 
     catch(error) 
     {
