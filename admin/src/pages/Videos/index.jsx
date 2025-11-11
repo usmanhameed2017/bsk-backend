@@ -12,8 +12,6 @@ import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { ageRatings, categories, genres } from "../../constants";
-import { getUploadURL } from "../../utils/getUploadUrl";
-import { uploadToCloudflare } from "../../utils/uploadToCloudflare";
 import { showError } from "../../utils/toasterMessage";
 import UploadProgress from "../../components/UploadProgress";
 import { cloudflare } from "../../service/cloudflare";
