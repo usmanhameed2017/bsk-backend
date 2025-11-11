@@ -11,10 +11,11 @@ import sweetAlert from "../../utils/sweetAlert2";
 import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
-import { ageRatings, categories, genres } from "../../constants";
+import { ageRatings } from "../../constants";
 import { showError } from "../../utils/toasterMessage";
 import UploadProgress from "../../components/UploadProgress";
 import { cloudflare } from "../../service/cloudflare";
+import { useMetadata } from "../../context/metadata";
 
 function Videos() 
 {    
@@ -30,12 +31,15 @@ function Videos()
     const [showModal, setShowModal] = useState(false);
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
-    const [reload, setReload] = useState(0);
+    const [reload, setReload] = useState(false);
     const [isUploading, setUploading] = useState(null);
     const [progress, setProgress] = useState(0);
 
+    // Context
+    const { categories, genres } = useMetadata();
+
     // Create reference
-    const fileInputRef = useRef(null);
+    const fileInputRef = useRef(null); 
 
     // Debounce technique
     useEffect(() => {
@@ -99,7 +103,7 @@ function Videos()
             {
                 await api.patch({ url:`/video/${payload?._id}`, payload });
             }
-            setReload(prev => prev + 1);
+            setReload(prev => !prev);
             setProgress(null);
             setShowModal(false);
         }
@@ -116,7 +120,7 @@ function Videos()
             try 
             {
                 await api.delete({ url: `/video/${id}` });
-                setReload(prev => prev + 1);
+                setReload(prev => !prev);
             } 
             catch (error) 
             {
@@ -235,9 +239,9 @@ function Videos()
                     <div className="form-group mb-2">
                         <label htmlFor="category"> Category </label>
                         <Input type="select" name="category" className={`form-control`}>
-                            <option value=""> Select </option>
+                            <option value="" disabled> Select </option>
                             {categories.map(category => (
-                                <option value={category} key={category}> { category } </option>
+                                <option value={category._id} key={category._id}> { category.name } </option>
                             ))}
                         </Input>
                     </div>
@@ -246,9 +250,9 @@ function Videos()
                     <div className="form-group mb-2">
                         <label htmlFor="genres"> Genre </label>
                         <Input type="select" name="genres" className={`form-control`} multiple>
-                            <option value=""> Select </option>
+                            <option value="" disabled> Select </option>
                             {genres.map(genre => (
-                                <option value={genre} key={genre}> { genre } </option>
+                                <option value={genre?.name} key={genre?.name}> { genre?.name } </option>
                             ))}
                         </Input>
                     </div>
