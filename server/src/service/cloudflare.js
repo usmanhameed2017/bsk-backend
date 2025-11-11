@@ -21,7 +21,6 @@ class CloudFlareService
 
             // Get direct upload url
             const response = await axios.post(baseUrl, { maxDurationSeconds:7200 }, { headers:headers });
-            if(!response?.data?.result) throw new ApiError(500, "Failed to generate direct url");
             
             // Response
             return response?.data?.result;            
