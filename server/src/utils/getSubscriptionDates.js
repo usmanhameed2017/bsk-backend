@@ -1,7 +1,7 @@
-const getSubscriptionDates = (plan) => {
+const getSubscriptionDates = (monthCount = 1) => {
     const startDate = new Date();
     const endDate = new Date();
-    endDate.setMonth(endDate.getMonth() + (plan === "Yearly" ? 12 : 1));
+    endDate.setMonth(endDate.getMonth() + monthCount);
     return { startDate, endDate };
 };
 
