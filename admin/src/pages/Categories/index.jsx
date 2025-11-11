@@ -108,9 +108,7 @@ function Categories()
     const columns = [
         { name: "SR.NO", cell: (row, index) => categories.pagingCounter + index, sortable: true, width:"120px" },
         { name: "Name", selector: row => row.name, sortable:true },
-        { name: "Description", selector: row => row.description },
-        { name: "Month Count Duration", selector: row => row.monthCount },
-        { name: "Price", selector: row => row.price || 0 },
+        { name: "Created By", selector: row => row.createdBy?.username },
         { 
             name: "Operations",
             width:"280px",
