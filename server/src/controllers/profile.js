@@ -197,7 +197,7 @@ const fetchWatchList = async (request, response) => {
                 }
             },
             { $sort: { sortIndex:1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0, isPublished:0, isFeatured:0 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0, isPublished:0, isFeatured:0, __v:0 } },
         ]);
 
         // Execute query
@@ -262,7 +262,7 @@ const fetchWatchHistory = async (request, response) => {
                 }
             },
             { $sort: { sortIndex:1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0, isPublished:0, isFeatured:0 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, sortIndex:0, isPublished:0, isFeatured:0, __v:0 } },
         ]);
 
         // Execute query
@@ -424,7 +424,7 @@ const fetchLikedVideos = async (request, response) => {
                 }
             },            
             { $sort:{ updatedAt:-1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, isPublished:0, isFeatured:0 } }
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, isPublished:0, isFeatured:0, __v:0 } }
         ]);
 
         // Execute query
@@ -496,7 +496,7 @@ const fetchRecommendedVideos = async (request, response) => {
                 }
             },
             { $sort:{ randomOrder: 1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, randomOrder:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } }
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, randomOrder:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0 } }
         ]);
 
         // Execute query
