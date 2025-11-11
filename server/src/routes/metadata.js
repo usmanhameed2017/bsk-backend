@@ -1,9 +1,12 @@
-const { getSubscriptions } = require("../controllers/metadata");
+const { getSubscriptions, getCategories } = require("../controllers/metadata");
 
 // Router instance
 const metadataRouter = require("express").Router();
 
-// Generate Direct Upload URL
+// Get subscription
 metadataRouter.route("/subscription").get(getSubscriptions);
+
+// Get categories
+metadataRouter.route("/category").get(getCategories);
 
 module.exports = metadataRouter;

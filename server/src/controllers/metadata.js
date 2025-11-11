@@ -1,4 +1,5 @@
 const { emptyArray } = require("../constants");
+const Category = require("../models/category");
 const Subscription = require("../models/subscription");
 const ApiResponse = require("../utils/ApiResponse");
 
@@ -19,4 +20,21 @@ const getSubscriptions = async (request, response) => {
     }
 };
 
-module.exports = { getSubscriptions };
+// Get categories
+const getCategories = async (request, response) => {
+    try 
+    {
+        // Fetch
+        const categories = await Category.find().select("name").lean();
+        if(!categories.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No categories avaialble"));
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, categories, "Categories have been fetched"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { getSubscriptions, getCategories };
