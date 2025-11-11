@@ -1,5 +1,5 @@
 import styles from "./style.module.css";
-import { FaTachometerAlt, FaUsers, FaSignOutAlt, FaUserAlt, FaVideo, FaTags, FaFolderOpen } from "react-icons/fa";
+import { FaTachometerAlt, FaUsers, FaSignOutAlt, FaUserAlt, FaVideo, FaTags, FaFolderOpen, FaTheaterMasks } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/auth";
 import { getFromLocalStorage } from "../../utils/localStorage";
@@ -39,7 +39,12 @@ function Sidebar()
                 {/* Categories */}
                 <NavLink to="/dashboard/categories" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
                     <FaFolderOpen size={25} /> <span> Categories </span>
-                </NavLink>                 
+                </NavLink>   
+
+                {/* Genres */}
+                <NavLink to="/dashboard/genres" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
+                    <FaTheaterMasks size={25} /> <span> Genres </span>
+                </NavLink>                                
 
                 {/* Subscription Plans */}
                 <NavLink to="/dashboard/subscriptions" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
