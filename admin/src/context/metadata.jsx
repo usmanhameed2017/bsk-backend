@@ -6,7 +6,7 @@ const MetadataContext = createContext();
 function MetadataProvider({ children })
 {
     // Global states
-  
+    
 
     return(
         <MetadataContext.Provider value={{  }}>
