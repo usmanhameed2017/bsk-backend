@@ -10,6 +10,7 @@ function MetadataProvider({ children })
     const [categories, setCategories] = useState([]);
     const [genres, setGenres] = useState([]);
     const [reloadCategory, setReloadCategory] = useState(false);
+    const [reloadGenres, setReloadGenres] = useState(false);
 
     // Fetch categories
     const fetchCategories = useCallback(async () => {
@@ -47,7 +48,8 @@ function MetadataProvider({ children })
     },[reloadCategory]);
 
     return(
-        <MetadataContext.Provider value={{ categories, setCategories, genres, setGenres, reloadCategory, setReloadCategory }}>
+        <MetadataContext.Provider value={{ categories, setCategories, genres, setGenres, 
+        reloadCategory, setReloadCategory, reloadGenres, setReloadGenres }}>
             { children }
         </MetadataContext.Provider>
     );
