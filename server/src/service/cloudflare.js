@@ -6,7 +6,7 @@ const axios = require("axios");
 class CloudFlareService 
 {
     // Generate direct upload
-    async generateDirectUploadURL()
+    async generateVideoDirectUploadURL()
     {
         try 
         {
@@ -33,7 +33,7 @@ class CloudFlareService
     }
 
     // Delete from cloudflare
-    async deleteFromCloudflare(fileId)
+    async deleteVideoFromCloudflare(fileId)
     {
         try 
         {

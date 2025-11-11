@@ -8,7 +8,7 @@ const generateDirectUploadURL = async (request, response) => {
     try 
     {
         // Get upload URL
-        const result = await cloudflare.generateDirectUploadURL();
+        const result = await cloudflare.generateVideoDirectUploadURL();
         if(!result) throw new ApiError(400, "Failed to generate upload URL from cloudflare");
 
         // Response
