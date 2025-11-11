@@ -84,7 +84,7 @@ const updateCategory = async (request, response) => {
         if(!name) throw new ApiError(400, "Category name is required");
 
         // Prepare payload
-        const payload = { name, createdBy:request.user._id };
+        const payload = { name };
 
         // Update
         const category = await Category.findByIdAndUpdate(id, payload, { new:true }).select("name createdBy").lean();
