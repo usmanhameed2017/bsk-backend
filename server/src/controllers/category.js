@@ -52,6 +52,11 @@ const fetchCategories = async (request, response) => {
                 }
             },
             { $unwind:"$createdBy" },
+            {
+                $addFields:{
+                    createdBy:"$createdBy.username"
+                }
+            },
             { $sort:{ createdAt:-1 } },
             { $project:{ name:1, createdBy:1, createdAt:1 } }
         ]);
