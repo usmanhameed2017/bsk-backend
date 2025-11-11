@@ -1,4 +1,4 @@
-const { categories } = require("../constants");
+const Category = require("../models/category");
 const Video = require("../models/video");
 const { cloudflare } = require("../service/cloudflare");
 const ApiError = require("../utils/ApiError");
@@ -40,9 +40,6 @@ const fetchVideos = async (request, response) => {
         // Get category
         const category = request.params?.categoryName?.trim() || "All";
 
-        // Validate category
-        if(!categories.includes(category)) throw new ApiError(400, "Invalid category name");
-
         // Pagination options
         const { page, limit, search } = request.paginate;
 
@@ -60,6 +57,20 @@ const fetchVideos = async (request, response) => {
         // Aggregation
         const aggregation = Video.aggregate([
             { $match:{ ...searchFilter, isPublished:true } },
+            {
+                $lookup:{
+                    from:"categories",
+                    localField:"category",
+                    foreignField:"_id",
+                    as:"category",
+                }
+            },
+            { $unwind:"$category" },
+            {
+                $addFields:{
+                    category:"$category.name"
+                }
+            },
             { $sort:{ createdAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } },
         ]);
@@ -93,6 +104,20 @@ const fetchFeaturedVideos = async (request, response) => {
         // Aggregation
         const aggregation = Video.aggregate([
             { $match:{ ...searchFilter, isPublished:true, isFeatured:true } },
+            {
+                $lookup:{
+                    from:"categories",
+                    localField:"category",
+                    foreignField:"_id",
+                    as:"category",
+                }
+            },
+            { $unwind:"$category" },
+            {
+                $addFields:{
+                    category:"$category.name"
+                }
+            },            
             { $sort:{ createdAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } },
         ]);
@@ -130,6 +155,20 @@ const fetchTopTrendingVideos = async (request, response) => {
         // Aggregation
         const aggregation = Video.aggregate([
             { $match:{ ...searchFilter, viewsCount:{ $gte:10 }, likesCount:{ $gte:10 }, isPublished:true } },
+            {
+                $lookup:{
+                    from:"categories",
+                    localField:"category",
+                    foreignField:"_id",
+                    as:"category",
+                }
+            },
+            { $unwind:"$category" },
+            {
+                $addFields:{
+                    category:"$category.name"
+                }
+            },            
             { $sort:{ viewsCount:-1, likesCount:-1, createdAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } },
         ]);
@@ -160,8 +199,27 @@ const fetchSingleVideo = async (request, response) => {
         if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Find video
-        const video = await Video.findOne({ _id:id, isPublished:true }).select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured").lean();
-        if(!video) throw new ApiError(404, "Video not found");
+        const video = await Video.aggregate([
+            { $match:{ _id:_id, isPublished:true } },
+            {
+                $lookup:{
+                    from:"categories",
+                    localField:"category",
+                    foreignField:"_id",
+                    as:"category",
+                }
+            },
+            { $unwind:"$category" },
+            {
+                $addFields:{
+                    category:"$category.name"
+                }
+            },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0 } }        
+        ]);
+
+        // If not found
+        if(!video.length) throw new ApiError(404, "Video not found");
 
         // Response
         return response.status(200).json(new ApiResponse(200, video, "A video has been fetched")); 

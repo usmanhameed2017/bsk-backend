@@ -176,6 +176,20 @@ const fetchWatchList = async (request, response) => {
         const aggregation = Video.aggregate([
             { $match: { _id: { $in: videoIds }, isPublished:true } },
             {
+                $lookup:{
+                    from:"categories",
+                    localField:"category",
+                    foreignField:"_id",
+                    as:"category",
+                }
+            },
+            { $unwind:"$category" },
+            {
+                $addFields:{
+                    category:"$category.name"
+                }
+            },            
+            {
                 $addFields: {
                     sortIndex: {
                         $indexOfArray:[videoIds, "$_id"]
@@ -226,6 +240,20 @@ const fetchWatchHistory = async (request, response) => {
         // Fetch all videos that match these IDs
         const aggregation = Video.aggregate([
             { $match: { _id: { $in: videoIds }, isPublished:true } },
+            {
+                $lookup:{
+                    from:"categories",
+                    localField:"category",
+                    foreignField:"_id",
+                    as:"category",
+                }
+            },
+            { $unwind:"$category" },
+            {
+                $addFields:{
+                    category:"$category.name"
+                }
+            },            
             {
                 $addFields: {
                     sortIndex: {
@@ -381,6 +409,20 @@ const fetchLikedVideos = async (request, response) => {
         // Aggregation
         const aggregation = Video.aggregate([
             { $match:{ likedBy:{ $in:[profileId] }, isPublished:true } },
+            {
+                $lookup:{
+                    from:"categories",
+                    localField:"category",
+                    foreignField:"_id",
+                    as:"category",
+                }
+            },
+            { $unwind:"$category" },
+            {
+                $addFields:{
+                    category:"$category.name"
+                }
+            },            
             { $sort:{ updatedAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, isPublished:0, isFeatured:0 } }
         ]);
@@ -434,6 +476,20 @@ const fetchRecommendedVideos = async (request, response) => {
                     { genres:{ $in:preferredGenres }, likedBy:{ $nin:[profileId] }, _id:{ $nin:videoIds }, isPublished:true }
                 ]}
             },
+            {
+                $lookup:{
+                    from:"categories",
+                    localField:"category",
+                    foreignField:"_id",
+                    as:"category",
+                }
+            },
+            { $unwind:"$category" },
+            {
+                $addFields:{
+                    category:"$category.name"
+                }
+            },            
             {
                 $addFields:{
                     randomOrder:{ $rand:{} }
