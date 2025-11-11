@@ -1,16 +1,19 @@
 const { Schema, model } = require("mongoose");
+const aggregatePaginate = require("mongoose-aggregate-paginate-v2");
 
-// Subscription Schema
+// Schema
 const subscriptionSchema = new Schema({
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    gateway: { type: String, enum: ["stripe", "paypal"], required: true },
-    subscriptionId: { type: String, required: true }, // Unique subscription ID from gateway
-    plan: { type: String, required: true,  enum: ["Monthly", "Yearly"], default: "Monthly" },
-    startDate: { type: Date, required: true },
-    endDate: { type: Date, required: true },
-    isActive: { type: Boolean, default: true },
-    status: { type: String, enum: ["active", "canceled", "expired"], default: "active" }
+    // Basic Info
+    name: { type:String, required:true, trim:true, unique:true },
+    description: { type:String, trim:true, default:"-" },
+    price: { type:Number, required:true },
+
+    // Subscription creator
+    createdBy: { type:Schema.Types.ObjectId, ref:"Admin" }
 }, { timestamps: true });
+
+// Inject plugin
+subscriptionSchema.plugin(aggregatePaginate);
 
 // Model
 const Subscription = model("Subscription", subscriptionSchema);
