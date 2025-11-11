@@ -72,7 +72,7 @@ const fetchVideos = async (request, response) => {
                 }
             },
             { $sort:{ createdAt:-1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
 
         // Execute query
@@ -119,7 +119,7 @@ const fetchFeaturedVideos = async (request, response) => {
                 }
             },            
             { $sort:{ createdAt:-1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
 
         // Execute query
@@ -170,7 +170,7 @@ const fetchTopTrendingVideos = async (request, response) => {
                 }
             },            
             { $sort:{ viewsCount:-1, likesCount:-1, createdAt:-1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0 } },
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
 
         // Execute query
@@ -194,13 +194,13 @@ const fetchSingleVideo = async (request, response) => {
     try 
     {
         // Sanitize ID
-        const id = request.params.videoId || null;
+        const id = new Types.ObjectId(String(request.params.videoId)) || null;
         if(!id) throw new ApiError(404, "Video ID is missing");
         if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Find video
         const video = await Video.aggregate([
-            { $match:{ _id:_id, isPublished:true } },
+            { $match:{ _id:id, isPublished:true } },
             {
                 $lookup:{
                     from:"categories",
@@ -215,7 +215,7 @@ const fetchSingleVideo = async (request, response) => {
                     category:"$category.name"
                 }
             },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0 } }        
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
 
         // If not found
