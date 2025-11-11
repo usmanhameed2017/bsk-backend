@@ -18,9 +18,8 @@ const videoSchema = new Schema({
 
     // Classification
     category: { 
-        type: String, 
-        enum: ["Movie", "TV-Show", "Documentary", "Short-Film"], 
-        default: "Movie"
+        type: Schema.Types.ObjectId,
+        ref:"Category" 
     },
     genres: [{ 
         type: String, 
