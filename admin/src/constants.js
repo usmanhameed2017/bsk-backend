@@ -18,5 +18,8 @@ export const categories = ["Movie", "TV-Show", "Documentary", "Short-Film"];
 // Video genres
 export const genres = ["Action", "Comedy", "Drama", "Romance", "Thriller", "Crime", "Horror", "Sci-Fi", "Animation", "Adventure", "Fantasy", "Mystery"];
 
+// Month counts
+export const monthCounts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
 // Video age ratings
 export const ageRatings = ["G", "PG", "PG-13", "R", "18+"];
