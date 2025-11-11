@@ -155,7 +155,7 @@ function Genres()
             <Row>
                 <Col>
                     <ReactDataTable 
-                    title={`🎬 Genres`}
+                    title={`🎭 Genres`}
                     columns={columns}
                     docs={genres.docs}
                     totalDocs={genres.totalDocs}
