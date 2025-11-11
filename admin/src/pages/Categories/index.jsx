@@ -1,18 +1,17 @@
 import ReactDataTable from "../../components/DataTable";
-import { FaEdit, FaEye, FaPlus, FaTrash } from "react-icons/fa";
+import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
 import { Row, Col } from 'react-bootstrap';
 import Animation from "../../components/Animation";
 import { useCallback, useEffect, useState } from "react";
 import ModalBS from "../../components/Modal";
 import FormBS from "../../components/Form";
-import Loader from "../../components/Loader";
 import { useAuth } from "../../context/auth";
 import * as Yup from "yup";
 import sweetAlert from "../../utils/sweetAlert2";
 import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
-import { monthCounts } from "../../constants";
+import { useMetadata } from "../../context/metadata";
 
 function Categories() 
 {    
@@ -28,7 +27,10 @@ function Categories()
     const [showModal, setShowModal] = useState(false);
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
-    const [reload, setReload] = useState(0);
+    const [reload, setReload] = useState(false);
+
+    // Context
+    const { setReloadCategory } = useMetadata();
 
     // Debounce technique
     useEffect(() => {
@@ -80,7 +82,8 @@ function Categories()
             {
                 await api.put({ url:`/category/${payload?._id}`, payload });
             }
-            setReload(prev => prev + 1);
+            setReloadCategory(prev => !prev);
+            setReload(prev => !prev);
             setShowModal(false);
         }
         catch(error)
@@ -95,7 +98,8 @@ function Categories()
             try 
             {
                 await api.delete({ url: `/category/${id}` });
-                setReload(prev => prev + 1);
+                setReloadCategory(prev => !prev);
+                setReload(prev => !prev);
             } 
             catch (error) 
             {
