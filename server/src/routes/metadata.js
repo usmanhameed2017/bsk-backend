@@ -1,4 +1,4 @@
-const { getSubscriptions, getCategories } = require("../controllers/metadata");
+const { getSubscriptions, getCategories, getGenres } = require("../controllers/metadata");
 
 // Router instance
 const metadataRouter = require("express").Router();
@@ -8,5 +8,8 @@ metadataRouter.route("/subscription").get(getSubscriptions);
 
 // Get categories
 metadataRouter.route("/category").get(getCategories);
+
+// Get genres
+metadataRouter.route("/genre").get(getGenres);
 
 module.exports = metadataRouter;

@@ -1,5 +1,6 @@
 const { emptyArray } = require("../constants");
 const Category = require("../models/category");
+const Genre = require("../models/genre");
 const Subscription = require("../models/subscription");
 const ApiResponse = require("../utils/ApiResponse");
 
@@ -37,4 +38,21 @@ const getCategories = async (request, response) => {
     }
 };
 
-module.exports = { getSubscriptions, getCategories };
+// Get genres
+const getGenres = async (request, response) => {
+    try 
+    {
+        // Fetch
+        const genres = await Genre.find().select("-_id name").lean();
+        if(!genres.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No genres avaialble"));
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, genres, "Genres have been fetched"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { getSubscriptions, getCategories, getGenres };
