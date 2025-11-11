@@ -1,23 +1,23 @@
 import ReactDataTable from "../../components/DataTable";
-import { FaEdit, FaEye, FaPlus, FaTrash } from "react-icons/fa";
+import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
 import { Row, Col } from 'react-bootstrap';
 import Animation from "../../components/Animation";
 import { useCallback, useEffect, useState } from "react";
 import ModalBS from "../../components/Modal";
 import FormBS from "../../components/Form";
-import Loader from "../../components/Loader";
 import { useAuth } from "../../context/auth";
 import * as Yup from "yup";
 import sweetAlert from "../../utils/sweetAlert2";
 import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
-import { monthCounts } from "../../constants";
+import { useMetadata } from "../../context/metadata";
 
 function Genres() 
 {    
     // Context
     const { savingChanges } = useAuth();
+    const { setReloadGenres } = useMetadata();
 
     // States
     const [genres, setGenres] = useState({ docs:[] });
@@ -28,7 +28,7 @@ function Genres()
     const [showModal, setShowModal] = useState(false);
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
-    const [reload, setReload] = useState(0);
+    const [reload, setReload] = useState(false);
 
     // Debounce technique
     useEffect(() => {
@@ -80,7 +80,8 @@ function Genres()
             {
                 await api.put({ url:`/genre/${payload?._id}`, payload });
             }
-            setReload(prev => prev + 1);
+            setReloadGenres(prev => !prev);
+            setReload(prev => !prev);
             setShowModal(false);
         }
         catch(error)
@@ -95,7 +96,8 @@ function Genres()
             try 
             {
                 await api.delete({ url: `/genre/${id}` });
-                setReload(prev => prev + 1);
+                setReloadGenres(prev => !prev);
+                setReload(prev => !prev);
             } 
             catch (error) 
             {
