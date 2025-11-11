@@ -32,8 +32,8 @@ class CloudFlareService
         }
     }
 
-    // Delete from cloudflare
-    async deleteVideoFromCloudflare(fileId)
+    // Delete video from cloudflare
+    async deleteVideo(fileId)
     {
         try 
         {

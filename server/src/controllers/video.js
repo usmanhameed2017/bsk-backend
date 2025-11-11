@@ -219,7 +219,7 @@ const deleteVideo = async (request, response) => {
         if(!video) throw new ApiError(404, "Video not found");
 
         // Delete video from cloudflare
-        const isDeleted = await cloudflare.deleteVideoFromCloudflare(video.video?.uid);
+        const isDeleted = await cloudflare.deleteVideo(video.video?.uid);
         if(!isDeleted) throw new ApiError(400, "Failed to delete file from cloudflare");
 
         // Delete from DB
