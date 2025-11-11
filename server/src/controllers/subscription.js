@@ -13,7 +13,7 @@ const createSubscription = async (request, response) => {
         if(!price) throw new ApiError(400, "Subscription price is required");
 
         // Prepare payload
-        const payload = { name, description, monthCount:Number(monthCount), price:Number(price) };
+        const payload = { name, description, monthCount:Number(monthCount), price:Number(price), createdBy:request.user._id };
 
         // Create in DB
         const subscription = await Subscription.create(payload);
