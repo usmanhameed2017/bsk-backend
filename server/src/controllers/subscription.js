@@ -73,4 +73,24 @@ const updateSubscription = async (request, response) => {
     }
 };
 
-module.exports = { createSubscription, fetchSubscriptions, updateSubscription };
+// Delete subscription plan
+const deleteSubscription = async (request, response) => {
+    try 
+    {
+        // Get ID
+        const id = request.params.id;
+
+        // Delete
+        const subscription = await Subscription.findByIdAndDelete(id).select("name description monthCount price").lean();
+        if(!subscription) throw new ApiError(404, "Subscription not found");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, subscription, "Subscription plans has been deleted"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createSubscription, fetchSubscriptions, updateSubscription, deleteSubscription };
