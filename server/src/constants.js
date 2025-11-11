@@ -20,6 +20,9 @@ const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
 // Flag For Node Environment
 const isProduction = process.env.NODE_ENV === "production";
 
+// Empty array
+const emptyArray = { docs:[], totalPages:0, totalDocs:0 };
+
 // Video categories
 const categories = ["All", "Movie", "TV-Show", "Documentary", "Short-Film"];
 
@@ -34,5 +37,6 @@ module.exports = {
     gmail,
     gmailAppPassword,
     isProduction,
-    categories
+    categories,
+    emptyArray
 };
