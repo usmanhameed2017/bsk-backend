@@ -38,14 +38,15 @@ function MetadataProvider({ children })
         }
     },[]);
 
-    console.log("My categories:", categories);
-    console.log("My genres:", genres);
-
-    // Fetch once
+    // Fetch categories once
     useEffect(() => {
         fetchCategories();
-        fetchGenres();
     },[reloadCategory]);
+
+    // Fetch genres once
+    useEffect(() => {
+        fetchGenres();
+    },[reloadGenres]);
 
     return(
         <MetadataContext.Provider value={{ categories, setCategories, genres, setGenres, 
