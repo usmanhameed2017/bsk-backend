@@ -16,6 +16,7 @@ import { showError } from "../../utils/toasterMessage";
 import UploadProgress from "../../components/UploadProgress";
 import { cloudflare } from "../../service/cloudflare";
 import { useMetadata } from "../../context/metadata";
+import * as tus from "tus-js-client";
 
 function Videos() 
 {    
@@ -32,6 +33,7 @@ function Videos()
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
     const [reload, setReload] = useState(false);
+    const [preparingUrl, setPreparingUrl] = useState(false);
     const [isUploading, setUploading] = useState(null);
     const [progress, setProgress] = useState(0);
 
@@ -75,44 +77,102 @@ function Videos()
     },[]); 
 
     // Close modal
-    const handleCloseModal = useCallback(() => setShowModal(false), []);    
+    const handleCloseModal = useCallback(() => setShowModal(false), []);   
     
     // Add & Edit
     const handleSubmit = useCallback(async (payload, action) => {
-        setUploading(true);
-        try
+        try 
         {
-            if(formType === "create")
+            if(formType === "create") 
             {
-                // Get upload url
-                const { uploadURL, uid } = await cloudflare.getVideoDirectUploadURL();                                   
+                // Validate file
+                const file = fileInputRef.current?.files[0];
+                if (!file) throw new Error("No file selected");
 
-                // Upload to cloudflare stream
-                const { status } = await cloudflare.uploadVideo(payload.url, uploadURL, (percent) => setProgress(percent));
-                if(status > 399) return showError("Failed to upload video to cloudflare. Please try again!");
-                setUploading(false);
+                // Get url
+                setPreparingUrl(true);
+                const response = await api.post({ url: "/cloudflare/video/generate-upload-url", payload:{ fileSize:file.size, fileName:file.name }, enableSuccessMessage:false });
+                const { uploadURL, uid } = response.data;
+                if(!uploadURL) throw new Error("Failed to get Cloudflare upload URL");                
 
-                // Video data
-                const video = { url:`https://iframe.videodelivery.net/${uid}`, uid:uid, thumbnailUrl:"" };
-                          
-                delete payload?._id;
-                await api.post({ url:"/video", payload: { ...payload, video } });
+                // Start new upload
+                const upload = new tus.Upload(file, {
+                    endpoint: uploadURL,
+                    chunkSize: 5 * 1024 * 1024,
+                    retryDelays: [0, 3000, 5000, 10000, 20000],
+                    metadata: {
+                        filename: file.name,
+                        filetype: file.type,
+                    },
+                    uploadSize: file.size,                  
+                    onProgress: (uploaded, total) => {
+                        setPreparingUrl(false);
+                        setUploading(true);
+                        setProgress(Math.round((uploaded / total) * 100));
+                    },
+                    onError: () => setUploading(null),                    
+                    onSuccess: () => setUploading(false),
+                });
+
+                // Start upload
+                upload.start();         
+
+                // Prepare video object
+                const video = { url: `https://iframe.videodelivery.net/${uid}`, uid, thumbnailUrl:"" };
+                delete payload._id;
+                await api.post({ url: "/video", payload: { ...payload, video } });
                 action.resetForm();
-            }
-            else
+            } 
+            else 
             {
-                await api.patch({ url:`/video/${payload?._id}`, payload });
+                await api.patch({ url: `/video/${payload._id}`, payload });
             }
-            setReload(prev => !prev);
-            setProgress(null);
-            setShowModal(false);
-        }
-        catch(error)
-        {
-            console.log(error.message);
-            setUploading(null);
+            // setReload(prev => !prev);
+            // setShowModal(false);
         } 
-    },[formType]);  
+        catch (error) 
+        {
+            console.error(error);
+            showError(error.message || "Upload failed");
+        } 
+    }, [formType]);
+    
+    // // Add & Edit
+    // const handleSubmit = useCallback(async (payload, action) => {
+    //     setUploading(true);
+    //     try
+    //     {
+    //         if(formType === "create")
+    //         {
+    //             // Get upload url
+    //             const { uploadURL, uid } = await cloudflare.getVideoDirectUploadURL();                                   
+
+    //             // Upload to cloudflare stream
+    //             const { status } = await cloudflare.uploadVideo(payload.url, uploadURL, (percent) => setProgress(percent));
+    //             if(status > 399) return showError("Failed to upload video to cloudflare. Please try again!");
+    //             setUploading(false);
+
+    //             // Video data
+    //             const video = { url:`https://iframe.videodelivery.net/${uid}`, uid:uid, thumbnailUrl:"" };
+                          
+    //             delete payload?._id;
+    //             await api.post({ url:"/video", payload: { ...payload, video } });
+    //             action.resetForm(); 
+    //         }
+    //         else
+    //         {
+    //             await api.patch({ url:`/video/${payload?._id}`, payload });
+    //         }
+    //         setReload(prev => !prev);
+    //         setProgress(null);
+    //         setShowModal(false);
+    //     }
+    //     catch(error)
+    //     {
+    //         console.log(error.message);
+    //         setUploading(null);
+    //     } 
+    // },[formType]);  
     
     // Delete
     const drop = useCallback(async (id) => {
@@ -304,7 +364,13 @@ function Videos()
                         onClick={ () => fileInputRef.current.click() }>
                            <FaCloudUploadAlt /> Upload Video
                         </ButtonSecondary>
-                    </div>                     
+                    </div>     
+
+                    {preparingUrl && (
+                    <div>
+                        <label htmlFor=""> Preparing your upload... </label>
+                    </div>                          
+                    )}
 
                     {/* Progress Bar */}
                     <UploadProgress isUploading={isUploading} setUploading={setUploading} progress={progress} />                                                                
