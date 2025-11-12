@@ -20,13 +20,14 @@ const createStripeCheckoutSession = async (request, response) => {
         if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
         if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
 
-        // Validate user and subscription
+        // Validate user and subscription name
         const [user, subscriptions] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
-            Subscription.find({}).select("name").lean()
+            Subscription.find({}).select("-_id name").lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
-        if(!subscriptions.includes(plan)) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        const isValidSubscriptionName = subscriptions.some(sub => sub?.name === plan);
+        if(!isValidSubscriptionName) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
 
         // Stripe instance
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -139,13 +140,14 @@ const createPayPalOrder = async (request, response) => {
         if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
         if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
 
-        // Validate user and subscription
+        // Validate user and subscription name
         const [user, subscriptions] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
-            Subscription.find({}).select("name").lean()
+            Subscription.find({}).select("-_id name").lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
-        if(!subscriptions.includes(plan)) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        const isValidSubscriptionName = subscriptions.some(sub => sub?.name === plan);
+        if(!isValidSubscriptionName) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
 
         // Create order request
         const orderRequest = new paypal.orders.OrdersCreateRequest();
