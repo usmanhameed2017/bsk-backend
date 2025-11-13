@@ -99,8 +99,8 @@ function Videos()
                 // Start new upload
                 const upload = new tus.Upload(file, {
                     endpoint: uploadURL,
-                    chunkSize: 5 * 1024 * 1024,
-                    retryDelays: [0, 3000, 5000, 10000, 20000],
+                    chunkSize: 20 * 1024 * 1024,
+                    retryDelays: [0, 1000, 3000, 5000],
                     metadata: {
                         filename: file.name,
                         filetype: file.type,
