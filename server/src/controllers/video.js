@@ -68,9 +68,14 @@ const fetchVideos = async (request, response) => {
             { $unwind:"$category" },
             {
                 $addFields:{
+                    categoryId:"$category._id"
+                }
+            },            
+            {
+                $addFields:{
                     category:"$category.name"
                 }
-            },
+            },        
             { $sort:{ createdAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
