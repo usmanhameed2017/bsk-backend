@@ -231,8 +231,7 @@ function Videos()
         ageRating: editFormValues?.ageRating || "",
         cast: editFormValues?.cast || "",
         director: editFormValues?.director || "",
-        writers: editFormValues?.writers || "",
-        isFeatured: editFormValues?.isFeatured || ""
+        writers: editFormValues?.writers || ""
     };
 
     // Validation schema
