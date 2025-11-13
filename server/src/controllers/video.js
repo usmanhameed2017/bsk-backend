@@ -260,7 +260,7 @@ const updateVideo = async (request, response) => {
         if(!result) throw new ApiError(404, "Video not found");
 
         // Response
-        return response.status(200).json(new ApiResponse(200, result, "Video has been updated")); 
+        return response.status(200).json(new ApiResponse(200, result, "Video details has been updated")); 
     } 
     catch(error) 
     {
