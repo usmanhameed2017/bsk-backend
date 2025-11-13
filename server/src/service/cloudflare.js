@@ -6,24 +6,35 @@ const axios = require("axios");
 class CloudFlareService 
 {
     // Generate direct upload
-    async generateVideoDirectUploadURL()
+    async generateVideoDirectUploadURL(fileName, fileSize)
     {
         try 
         {
-            // Validate cloudflare credentials
+            // Validate env configuration
             if(!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_TOKEN) throw new ApiError(500, "Cloudflare credentials not configured");
 
-            // Base url
-            const baseUrl = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/stream/direct_upload`;
+            // Cloudflare Tus endpoint
+            const baseURL = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/stream?direct_user=true`;
+
+            // Metadata must be base64 encoded
+            const metadata = `name ${Buffer.from(fileName).toString("base64")},creator ${Buffer.from("Usman Hameed").toString("base64")}`;
 
             // Header configuration
-            const headers = { Authorization:`Bearer ${CLOUDFLARE_TOKEN}` };
+            const headers = {
+                Authorization: `Bearer ${CLOUDFLARE_TOKEN}`,
+                "Tus-Resumable": "1.0.0",
+                "Upload-Length": fileSize,
+                "Upload-Metadata": metadata,
+            };
 
-            // Get direct upload url
-            const response = await axios.post(baseUrl, { maxDurationSeconds:7200 }, { headers:headers });
-            
+            // Initiate Tus upload session
+            const response = await axios.post(baseURL, null, { headers:headers, validateStatus:null });
+
+            // Validate tus upload session creation
+            if(response.status !== 201 || !response.headers.location) throw new ApiError(500, "Failed to initiate Tus upload session");
+
             // Response
-            return response?.data?.result;            
+            return { uploadURL:response.headers["location"], uid:response.headers["stream-media-id"] };         
         } 
         catch(error) 
         {
