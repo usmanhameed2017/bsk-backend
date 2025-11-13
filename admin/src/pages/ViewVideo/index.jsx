@@ -8,7 +8,7 @@ function ViewVideo()
     const payload = useLocation().state;
 
     // Video data
-    const { video } = payload;
+    const { video } = payload || {};
     if(!video || !video.uid) return <Navigate to={`/dashboard/videos`} />
     return (
         <div className={styles.videoContainer}>
