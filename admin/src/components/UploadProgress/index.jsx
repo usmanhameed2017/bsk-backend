@@ -1,15 +1,15 @@
 import { useEffect } from "react";
 
-function UploadProgress({ isUploading, setUploading, progress }) 
+function UploadProgress({ uploadingStatus, setUploadingStatus, progress }) 
 {
     // Reset uploading status on mount
     useEffect(() => {
-        setUploading(null);
+        setUploadingStatus("none");
     },[]);
     
     return (
         <>
-            {isUploading === true ? (
+            {uploadingStatus === "uploading" ? (
                 <div className="mt-3 mb-2">
                     <div className="d-flex justify-content-between align-items-center mb-1">
                         <small className="fw-semibold" style={{ color:"#e5e7eb" }}>Uploading...</small>
@@ -23,7 +23,7 @@ function UploadProgress({ isUploading, setUploading, progress })
                 </div>
             )
             :
-            isUploading === false && (
+            uploadingStatus === "completed" && (
             <div className="mt-3 d-flex align-items-center gap-2">
                 <div className="d-flex align-items-center justify-content-center rounded-circle"
                 style={{ width: "24px", height: "24px", backgroundColor: "#004d25", color: "white", 

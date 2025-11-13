@@ -33,8 +33,7 @@ function Videos()
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
     const [reload, setReload] = useState(false);
-    const [preparingUrl, setPreparingUrl] = useState(false);
-    const [isUploading, setUploading] = useState(null);
+    const [uploadingStatus, setUploadingStatus] = useState("none");
     const [progress, setProgress] = useState(0);
 
     // Context
@@ -72,7 +71,7 @@ function Videos()
     // Launch modal for edit
     const edit = useCallback((payload) => {
         setFormType("edit")
-        setEditFormValues(payload);
+        setEditFormValues({ ...payload, category:payload.categoryId });
         setShowModal(true);
     },[]); 
 
@@ -86,14 +85,12 @@ function Videos()
             if(formType === "create") 
             {
                 // Validate file
-                const file = fileInputRef.current?.files[0];
-                if (!file) throw new Error("No file selected");
+                const file = payload.url;
+                if (!file) return showError("No file selected");
 
                 // Get url
-                setPreparingUrl(true);
-                const response = await api.post({ url: "/cloudflare/video/generate-upload-url", payload:{ fileSize:file.size, fileName:file.name }, enableSuccessMessage:false });
-                const { uploadURL, uid } = response.data;
-                if(!uploadURL) throw new Error("Failed to get Cloudflare upload URL");                
+                setUploadingStatus("preparing");
+                const { uploadURL, uid } = await cloudflare.getVideoDirectUploadURL(file);
 
                 // Start new upload
                 const upload = new tus.Upload(file, {
@@ -106,73 +103,40 @@ function Videos()
                     },
                     uploadSize: file.size,                  
                     onProgress: (uploaded, total) => {
-                        setPreparingUrl(false);
-                        setUploading(true);
+                        setUploadingStatus("uploading");
                         setProgress(Math.round((uploaded / total) * 100));
                     },
-                    onError: () => setUploading(null),                    
-                    onSuccess: () => setUploading(false),
+                    onError: () => setUploadingStatus("none"),                    
+                    onSuccess: async () => {
+                        setUploadingStatus("completed");
+                        // Prepare video object
+                        const video = { url: `https://iframe.videodelivery.net/${uid}`, uid, thumbnailUrl:"" };
+                        delete payload._id;
+                        await api.post({ url: "/video", payload: { ...payload, video } });
+                        setUploadingStatus("none");
+                        action.resetForm();
+                        setReload(prev => !prev);
+                        setShowModal(false);                   
+                    }
                 });
 
                 // Start upload
-                upload.start();         
-
-                // Prepare video object
-                const video = { url: `https://iframe.videodelivery.net/${uid}`, uid, thumbnailUrl:"" };
-                delete payload._id;
-                await api.post({ url: "/video", payload: { ...payload, video } });
-                action.resetForm();
+                upload.start();           
             } 
             else 
             {
+                delete payload.video;
                 await api.patch({ url: `/video/${payload._id}`, payload });
+                setReload(prev => !prev);
+                setShowModal(false);             
             }
-            // setReload(prev => !prev);
-            // setShowModal(false);
         } 
         catch (error) 
         {
             console.error(error);
             showError(error.message || "Upload failed");
         } 
-    }, [formType]);
-    
-    // // Add & Edit
-    // const handleSubmit = useCallback(async (payload, action) => {
-    //     setUploading(true);
-    //     try
-    //     {
-    //         if(formType === "create")
-    //         {
-    //             // Get upload url
-    //             const { uploadURL, uid } = await cloudflare.getVideoDirectUploadURL();                                   
-
-    //             // Upload to cloudflare stream
-    //             const { status } = await cloudflare.uploadVideo(payload.url, uploadURL, (percent) => setProgress(percent));
-    //             if(status > 399) return showError("Failed to upload video to cloudflare. Please try again!");
-    //             setUploading(false);
-
-    //             // Video data
-    //             const video = { url:`https://iframe.videodelivery.net/${uid}`, uid:uid, thumbnailUrl:"" };
-                          
-    //             delete payload?._id;
-    //             await api.post({ url:"/video", payload: { ...payload, video } });
-    //             action.resetForm(); 
-    //         }
-    //         else
-    //         {
-    //             await api.patch({ url:`/video/${payload?._id}`, payload });
-    //         }
-    //         setReload(prev => !prev);
-    //         setProgress(null);
-    //         setShowModal(false);
-    //     }
-    //     catch(error)
-    //     {
-    //         console.log(error.message);
-    //         setUploading(null);
-    //     } 
-    // },[formType]);  
+    }, [formType]); 
     
     // Delete
     const drop = useCallback(async (id) => {
@@ -232,7 +196,7 @@ function Videos()
         // Title
         title: Yup.string()
         .min(3, "Title must be at least 3 characters long")
-        .max(30, "Title must not be longer than 30 characters")
+        .max(50, "Title must not be longer than 50 characters")
         .required("Title is required"),
 
         // Genres
@@ -359,25 +323,27 @@ function Videos()
                     </div>
 
                     {/* Upload Video Button */}
+                    {formType === "create" && (
                     <div className="form-group mt-3 mb-3 d-flex">
-                        <ButtonSecondary type="button" disabled={isUploading === true || savingChanges === true}
+                        <ButtonSecondary type="button" disabled
                         onClick={ () => fileInputRef.current.click() }>
-                           <FaCloudUploadAlt /> Upload Video
+                           <FaCloudUploadAlt size={25} /> Upload Video
                         </ButtonSecondary>
-                    </div>     
+                    </div>                         
+                    )}
 
-                    {preparingUrl && (
+                    {uploadingStatus === "preparing" && (
                     <div>
                         <label htmlFor=""> Preparing your upload... </label>
                     </div>                          
                     )}
 
                     {/* Progress Bar */}
-                    <UploadProgress isUploading={isUploading} setUploading={setUploading} progress={progress} />                                                                
+                    <UploadProgress uploadingStatus={uploadingStatus} setUploadingStatus={setUploadingStatus} progress={progress} />                                                                
 
                     {/* Buttons */}
                     <div className="form-group mt-3 d-flex align-items-center gap-2">
-                        <ButtonSecondary type="submit" disabled={isUploading === true || savingChanges === true}> Save Changes </ButtonSecondary>
+                        <ButtonSecondary type="submit" disabled={uploadingStatus !== "none" || savingChanges === true}> Save Changes </ButtonSecondary>
                         <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
                     </div>
                 </FormBS>
