@@ -27,7 +27,7 @@ function Sidebar()
             {/* Sections */}
             <nav className={styles.nav}>
                 {/* Dashboard */}
-                <NavLink to="/" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
+                <NavLink to="/dashboard" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`} end>
                     <FaTachometerAlt size={25} /> <span> Dashboard </span>
                 </NavLink>
 
