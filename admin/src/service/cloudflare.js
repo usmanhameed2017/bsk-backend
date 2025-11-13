@@ -5,9 +5,10 @@ import api from "./axios";
 class CloudflareService
 {
     // Get video direct upload url
-    getVideoDirectUploadURL = async () => {
+    getVideoDirectUploadURL = async (file) => {
         // Get upload url
-        const response = await api.get({ url:"/cloudflare/video/generate-upload-url" });
+        const metadataPayload = { fileName:file.name, fileSize:file.size };
+        const response = await api.post({ url: "/cloudflare/video/generate-upload-url", payload:metadataPayload, enableSuccessMessage:false });
         const { uploadURL, uid } = response.data;
         return { uploadURL, uid };
     };
