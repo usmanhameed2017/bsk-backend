@@ -77,7 +77,7 @@ const fetchVideos = async (request, response) => {
                 }
             },        
             { $sort:{ createdAt:-1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
+            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
 
         // Execute query
