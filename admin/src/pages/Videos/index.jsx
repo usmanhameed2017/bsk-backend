@@ -17,6 +17,7 @@ import UploadProgress from "../../components/UploadProgress";
 import { cloudflare } from "../../service/cloudflare";
 import { useMetadata } from "../../context/metadata";
 import * as tus from "tus-js-client";
+import { useNavigate } from "react-router-dom";
 
 function Videos() 
 {    
@@ -35,6 +36,9 @@ function Videos()
     const [reload, setReload] = useState(false);
     const [uploadingStatus, setUploadingStatus] = useState("none");
     const [progress, setProgress] = useState(0);
+
+    // Navigator
+    const navigate = useNavigate();
 
     // Context
     const { categories, genres } = useMetadata();
@@ -152,6 +156,11 @@ function Videos()
             } 
         } });
     },[]);
+
+    // View video details
+    const view = useCallback((payload) => {
+        navigate("/dashboard/videos/view", { state:payload });
+    },[]);
     
     // Handle toggle featured
     const handleToggleFeatured = useCallback(async ({ _id, isFeatured }) => {
@@ -186,10 +195,10 @@ function Videos()
         { name: "Age Rating", selector: row => row?.ageRating, width:"150px" },
         { name: "Views", selector: row => row?.viewsCount || 0 },
         { name: "Likes", selector: row => row?.likesCount || 0 },
-        { name: "Dislikes", selector: row => row?.dislikesCount || 0 },
+        { name: "Dislikes", selector: row => row?.dislikesCount || 0, width:"120px" },
         {
             name: "Featured",
-            width: "150px",
+            width: "120px",
             cell: row => (
                 <label className="switch">
                     <input type="checkbox" checked={row?.isFeatured} onChange={() => handleToggleFeatured(row)} />
@@ -199,9 +208,10 @@ function Videos()
         },
         { 
             name: "Operations",
-            width:"280px",
+            width:"400px",
             cell: row =>  ( 
                 <div style={{ display:"flex", gap:"8px" }}>
+                    <ButtonSecondary onClick={() => view(row)}> <FaEye /> View </ButtonSecondary>
                     <ButtonSecondary onClick={() => edit(row)}> <FaEdit /> Edit </ButtonSecondary>
                     <ButtonSecondary onClick={() => drop(row?._id)}> <FaTrash /> Delete </ButtonSecondary>
                 </div>
