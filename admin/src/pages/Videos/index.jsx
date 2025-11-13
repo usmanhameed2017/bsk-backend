@@ -325,7 +325,7 @@ function Videos()
                     {/* Upload Video Button */}
                     {formType === "create" && (
                     <div className="form-group mt-3 mb-3 d-flex">
-                        <ButtonSecondary type="button" disabled
+                        <ButtonSecondary type="button" disabled={uploadingStatus !== "none"}
                         onClick={ () => fileInputRef.current.click() }>
                            <FaCloudUploadAlt size={25} /> Upload Video
                         </ButtonSecondary>
