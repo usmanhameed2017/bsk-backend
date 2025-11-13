@@ -151,7 +151,30 @@ function Videos()
                 console.log(error.message);
             } 
         } });
-    },[]);    
+    },[]);
+    
+    // Handle toggle featured
+    const handleToggleFeatured = useCallback(async ({ _id, isFeatured }) => {
+        try 
+        {
+            const updatedStatus = !isFeatured;
+            setEditFormValues({ ...editFormValues, isFeatured:updatedStatus });
+            // Update optimistically
+            setVideos(prev => ({
+                ...prev,
+                docs: prev.docs.map(video =>
+                    video._id === _id ? { ...video, isFeatured: updatedStatus } : video
+                )
+            }));
+
+            await api.patch({ url:`video/featured/add/${_id}`, payload:{ isFeatured:updatedStatus } });
+            setReload(prev => !prev);
+        } 
+        catch(error) 
+        {
+            console.log("Failed to set video to featured:", error.message);
+        }
+    },[]);
 
     // Columns
     const columns = [
@@ -164,6 +187,16 @@ function Videos()
         { name: "Views", selector: row => row?.viewsCount || 0 },
         { name: "Likes", selector: row => row?.likesCount || 0 },
         { name: "Dislikes", selector: row => row?.dislikesCount || 0 },
+        {
+            name: "Featured",
+            width: "150px",
+            cell: row => (
+                <label className="switch">
+                    <input type="checkbox" checked={row?.isFeatured} onChange={() => handleToggleFeatured(row)} />
+                    <span className="slider round"></span>
+                </label>
+            ),
+        },
         { 
             name: "Operations",
             width:"280px",
@@ -188,7 +221,8 @@ function Videos()
         ageRating: editFormValues?.ageRating || "",
         cast: editFormValues?.cast || "",
         director: editFormValues?.director || "",
-        writers: editFormValues?.writers || ""
+        writers: editFormValues?.writers || "",
+        isFeatured: editFormValues?.isFeatured || ""
     };
 
     // Validation schema

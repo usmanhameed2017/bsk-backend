@@ -113,7 +113,7 @@ const addVideoToFeatured = async (request, response) => {
         const message = video.isFeatured ? "Video has added to featured" : "Video has removed from featured";
 
         // Response
-        return response.status(200).json(new ApiResponse(200, { isFeatured:video.isFeatured }, message));
+        return response.status(200).json(new ApiResponse(200, { _id:videoId, isFeatured:video.isFeatured }, message));
     }
     catch(error) 
     {
