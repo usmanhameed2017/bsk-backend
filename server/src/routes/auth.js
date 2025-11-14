@@ -1,9 +1,6 @@
-const { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, 
-adminLogin, adminLogout, isAuthenticated, fetchAccountDetails, 
-forgotPassword,
-isAuthenticatedProfile,
-isAuthenticatedAdmin} = require("../controllers/auth");
-const { authentication, authorization } = require("../middlewares/auth");
+const { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout, 
+fetchAccountDetails, forgotPassword,isAuthenticatedProfile, isAuthenticatedAdmin} = require("../controllers/auth");
+const { authentication } = require("../middlewares/auth");
 const limitRequest = require("../middlewares/rateLimit");
 
 // Router instance
