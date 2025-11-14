@@ -6,13 +6,15 @@ const paypal = require('@paypal/checkout-server-sdk');
 const { getSubscriptionDates } = require("../utils/getSubscriptionDates");
 const { isProduction } = require("../constants");
 const Subscription = require("../models/subscription");
+const Payment = require("../models/payment");
+const { isValidObjectId } = require("mongoose");
 
 // Create stripe checkout session
 const createStripeCheckoutSession = async (request, response) => {
     try 
     {
         // Get data from frontend
-        const { uid, plan, monthCount, amount } = request.body;
+        const { uid, plan, description = "-", monthCount, amount } = request.body;
 
         // Sanitize data
         if(!uid) throw new ApiError(404, "Firebase ID is required");
@@ -23,11 +25,11 @@ const createStripeCheckoutSession = async (request, response) => {
         // Validate user and subscription name
         const [user, subscriptions] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
-            Subscription.find({}).select("-_id name").lean()
+            Subscription.findOne({ name:plan }).select("-_id name price").lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
-        const isValidSubscriptionName = subscriptions.some(sub => sub?.name === plan);
-        if(!isValidSubscriptionName) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        if(!subscriptions) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        if(Number(amount) !== Number(subscriptions.price)) throw new ApiError(400, "Amount mismatch");
 
         // Stripe instance
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -52,7 +54,7 @@ const createStripeCheckoutSession = async (request, response) => {
                 },
                 quantity: 1,
             }],
-            metadata: { uid, plan, monthCount },
+            metadata: { _id:user._id, plan, description, monthCount, amount:Number(amount) },
             success_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/cancel`
         });
@@ -84,23 +86,33 @@ const verifyStripePayment = async (request, response) => {
         const session = await stripe.checkout.sessions.retrieve(session_id);
 
         // Validate session
-        if(!session) throw new ApiError(404, "Session not found");
+        if(!session || !session.id) throw new ApiError(404, "Session not found");
+
+        // Prevent dual payment
+        const existing = await Payment.findOne({ subscriptionId: session.id });
+        if(existing) return response.status(200).json(new ApiResponse(200, null, "Payment already processed"));
 
         // Check payment status
         if(session.payment_status === "paid") 
         {
             // Get metadata
-            const { uid, plan, monthCount } = session.metadata;
+            const { _id, plan, description, monthCount, amount } = session.metadata;
+            if(!isValidObjectId(_id)) throw new ApiError(400, "Invalid Mongodb ID inside metadata");
 
             // Get subscription dates
             const { startDate, endDate } = getSubscriptionDates(monthCount);
 
-            // Prepare payload
-            const payload = { gateway:"stripe", subscriptionId:session.id, plan, startDate, endDate, isActive:true, status:"active" };
+            // Prepare payloads
+            const paymentPayload = { user:_id, gateway:"stripe", subscriptionId:session.id, plan, description, amount, currency:"USD", metadata:session.metadata };
+            const subscriptionPayload = { gateway:"stripe", subscriptionId:session.id, plan, description, amount, startDate, endDate, isActive:true, status:"active" };
             
-            // Create subscription
-            const user = await User.findOneAndUpdate({ uid:uid }, { subscription:payload }, { new:true });
-            if(!user) throw new ApiError(400, "Failed to create subscription in DB");
+            // Save parallel
+            const [payment, user] = await Promise.all([
+                Payment.create(paymentPayload),
+                User.findByIdAndUpdate(_id, { subscription:subscriptionPayload }, { new:true }),
+            ]);
+            if(!payment) throw new ApiError(400, "Failed to add payment in DB")
+            if(!user) throw new ApiError(400, "Failed to save subscription in DB");
             return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
         } 
         else 
@@ -132,7 +144,7 @@ const createPayPalOrder = async (request, response) => {
     try 
     {
         // Get data from frontend
-        const { uid, plan, monthCount, amount } = request.body;
+        const { uid, plan, description = "-", monthCount, amount } = request.body;
 
         // Sanitize data
         if(!uid) throw new ApiError(404, "Firebase ID is required");
@@ -143,11 +155,11 @@ const createPayPalOrder = async (request, response) => {
         // Validate user and subscription name
         const [user, subscriptions] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
-            Subscription.find({}).select("-_id name").lean()
+            Subscription.findOne({ name:plan }).select("-_id name price").lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
-        const isValidSubscriptionName = subscriptions.some(sub => sub?.name === plan);
-        if(!isValidSubscriptionName) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        if(!subscriptions) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        if(Number(amount) !== Number(subscriptions.price)) throw new ApiError(400, "Amount mismatch");
 
         // Create order request
         const orderRequest = new paypal.orders.OrdersCreateRequest();
@@ -163,7 +175,7 @@ const createPayPalOrder = async (request, response) => {
             }],
             application_context: {
                 brand_name: "BSK-TV",
-                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?uid=${uid}&plan=${plan}&monthCount=${monthCount}`,
+                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?_id=${user._id}&plan=${plan}&description=${description}&monthCount=${monthCount}&amount=${amount}`,
                 cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/cancel`,
             },
         });
@@ -183,14 +195,14 @@ const createPayPalOrder = async (request, response) => {
     }
 };
 
-
 // Capture PayPal Order
 const capturePayPalOrder = async (request, response) => {
     try 
     {
         // Get token from query string
-        const { token, uid, plan, monthCount } = request.query;
-        if(!token || !uid || !plan) throw new ApiError(400, "Missing required fields");
+        const { token, _id, plan, description, monthCount, amount } = request.query;
+        if(!token || !_id || !plan) throw new ApiError(400, "Missing required fields");
+        if(!isValidObjectId(_id)) throw new ApiError(400, "Invalid Mongodb ID inside query paramter");
 
         // Create capture request
         const captureRequest = new paypal.orders.OrdersCaptureRequest(token);
@@ -199,11 +211,26 @@ const capturePayPalOrder = async (request, response) => {
         // Execute capture request
         const capture = await paypalClient.execute(captureRequest);
 
+        // Prevent dual payment
+        const existing = await Payment.findOne({ subscriptionId: token });
+        if(existing) return response.status(200).json(new ApiResponse(200, null, "Payment already processed"));        
+
         if(capture.result.status === "COMPLETED") 
         {
+            // Get subscription dates
             const { startDate, endDate } = getSubscriptionDates(monthCount);
-            const payload = { gateway:"paypal", subscriptionId:token, plan, startDate, endDate, isActive:true, status:"active" };
-            await User.findOneAndUpdate({ uid }, { subscription: payload }, { new: true });
+
+            // Prepare payloads
+            const paymentPayload = { user:_id, gateway:"paypal", subscriptionId:token, plan, description, amount:Number(amount), currency:"USD", metadata:{} };
+            const subscriptionPayload = { gateway:"paypal", subscriptionId:token, plan, description, amount:Number(amount), startDate, endDate, isActive:true, status:"active" };
+            
+            // Save parallel
+            const [payment, user] = await Promise.all([
+                Payment.create(paymentPayload),
+                User.findByIdAndUpdate(_id, { subscription:subscriptionPayload }, { new:true }),
+            ]);
+            if(!payment) throw new ApiError(400, "Failed to add payment in DB")
+            if(!user) throw new ApiError(400, "Failed to save subscription in DB");
             return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
         } 
         else 
