@@ -12,6 +12,7 @@ const Otp = require("../models/otp");
 const fs = require("fs");
 const path = require("path");
 const sendEmail = require("../service/mailer");
+const { getAccessToken } = require("../utils/getAccessToken");
 
 // Signup with email
 const signupWithEmail = async (request, response) => {
@@ -184,7 +185,10 @@ const profileLogin = async (request, response) => {
 const profileLogout = async (request, response) => {
     try 
     {
-        if(!request.user) throw new ApiError(400, "You are already logged out of this profile");
+        // Get access token
+        const accessToken = getAccessToken(request);
+        if(!accessToken) throw new ApiError(400, "You are already logged out of this profile");  
+
         request.user = null;
         return response.status(200)
         .clearCookie("accessToken", cookieOptions)
@@ -235,7 +239,10 @@ const adminLogin = async (request, response) => {
 const adminLogout = async (request, response) => {
     try 
     {
-        if(!request.user) throw new ApiError(400, "You are already logged out");
+        // Get access token
+        const accessToken = getAccessToken(request);
+        if(!accessToken) throw new ApiError(400, "You are already logged out of admin account");
+        
         request.user = null;
         return response.status(200)
         .clearCookie("accessToken", cookieOptions)
@@ -247,10 +254,32 @@ const adminLogout = async (request, response) => {
     }    
 };
 
-// Verify Authentication
-const isAuthenticated = async (request, response) => {
-    if(!request.user) throw new ApiError(401, "Unauthenticated");
-    return response.status(200).json(new ApiResponse(200, { user:request.user, accessToken:request.accessToken }, "Authenticated"));
+// Verify Profile Authentication
+const isAuthenticatedProfile = async (request, response) => {
+    // Get access token
+    const accessToken = getAccessToken(request);
+    if(!accessToken) return response.status(200).json(new ApiResponse(200, null, "Not logged-in"));
+
+    // Verify access token
+    const user = jwt.verifyAccessToken(accessToken, ACCESS_TOKEN_SECRET1);
+    if(!user) throw new ApiError(401, "Invalid or expired token");
+
+    // Response
+    return response.status(200).json(new ApiResponse(200, { user, accessToken }, "Authenticated"));
+};
+
+// Verify Admin Authentication
+const isAuthenticatedAdmin = async (request, response) => {
+    // Get access token
+    const accessToken = getAccessToken(request);
+    if(!accessToken) return response.status(200).json(new ApiResponse(200, null, "Not logged-in"));
+
+    // Verify access token
+    const user = jwt.verifyAccessToken(accessToken, ACCESS_TOKEN_SECRET2);
+    if(!user) throw new ApiError(401, "Invalid or expired token");
+
+    // Response
+    return response.status(200).json(new ApiResponse(200, { user, accessToken }, "Authenticated"));
 };
 
 // Forgot Password
@@ -298,5 +327,5 @@ const forgotPassword = async (request, response) => {
     }
 };
 
-module.exports = { signupWithEmail, signupWithPhone, userLogin, fetchAccountDetails, 
-profileLogin, profileLogout, adminLogin, adminLogout, isAuthenticated, forgotPassword };
+module.exports = { signupWithEmail, signupWithPhone, userLogin, fetchAccountDetails, profileLogin, 
+profileLogout, adminLogin, adminLogout, isAuthenticatedProfile, isAuthenticatedAdmin, forgotPassword };

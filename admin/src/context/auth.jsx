@@ -56,7 +56,15 @@ function AuthProvider({ children })
     const isAuthenticated = useCallback(async () => {
         try 
         {
-            const response = await api.get({ url:"/auth/admin/isAuthenticated", enableErrorMessage:false });
+            const response = await api.get({ url:"/auth/admin/isAuthenticated" });
+            if(!response.data)
+            {
+                setUser(null);
+                setLoggedIn(false);
+                removeFromLocalStorage("user");
+                if(error.message === "Too many requests, please try again later") return showError(error.message);
+                return;             
+            }
             setUser(response.data.user);
             setLoggedIn(response.success);
             setToLocalStorage("user", response.data.user);
@@ -66,7 +74,7 @@ function AuthProvider({ children })
             setUser(null);
             setLoggedIn(false);
             removeFromLocalStorage("user");
-            if(error.message === "Too many requests, please try again later") return showError(error.message); // Rate limit
+            if(error.message === "Too many requests, please try again later") return showError(error.message);
             return error;
         }
     },[]);
