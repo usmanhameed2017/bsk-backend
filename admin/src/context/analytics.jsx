@@ -13,7 +13,7 @@ function AnalyticsProvider({ children })
     const fetchAnalytics = useCallback(async () => {
         try 
         {
-            const response = await api.get({ url:"/metadata/category" });
+            const response = await api.get({ url:"/analytics" });
             setAnalytics(response.data);
         } 
         catch(error) 
