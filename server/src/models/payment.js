@@ -1,4 +1,5 @@
 const { Schema, model } = require("mongoose");
+const aggregatePaginate = require("mongoose-aggregate-paginate-v2");
 
 // Payment Schema
 const paymentSchema = new Schema({
@@ -12,6 +13,9 @@ const paymentSchema = new Schema({
     metadata: { type: Object },
     date: { type: Date, default: Date.now }
 }, { timestamps: true });
+
+// Inject plugin
+paymentSchema.plugin(aggregatePaginate);
 
 // Model
 const Payment = model("Payment", paymentSchema);
