@@ -8,6 +8,7 @@ import AuthProvider from "./context/auth";
 import AuthLayout from "./layouts/AuthLayout";
 import Loader from "./components/Loader";
 import MetadataProvider from "./context/metadata";
+import AnalyticsProvider from "./context/analytics";
 
 // Lazy load pages
 const Login = lazy(() => import("./pages/Login"));
@@ -26,31 +27,33 @@ function App()
       {/* Auth Provider */}
       <AuthProvider>
         <MetadataProvider>
-          {/* Lazy Load */}
-          <Suspense fallback={<div className="loaderWrapper"> <Loader size="medium" /> </div>}>
-            {/* Routes */}
-            <Routes>
+          <AnalyticsProvider>
+            {/* Lazy Load */}
+            <Suspense fallback={<div className="loaderWrapper"> <Loader size="medium" /> </div>}>
+              {/* Routes */}
+              <Routes>
 
-              {/* Auth Layout */}
-              <Route path="/" element={ <AuthLayout /> }>
-                <Route index element={ <Login /> } />
-              </Route> 
+                {/* Auth Layout */}
+                <Route path="/" element={ <AuthLayout /> }>
+                  <Route index element={ <Login /> } />
+                </Route> 
 
-              {/* Protected Routes */}
-              <Route element={ <ProtectedRoute roles={["admin"]} /> }>
-                {/* Admin Layout */}
-                <Route path="/dashboard" element={ <DashboardLayout /> }>
-                  <Route index element={ <Dashboard /> } />
-                  <Route path="videos" element={ <Videos /> } />
-                  <Route path="videos/view" element={ <ViewVideo /> } />
-                  <Route path="users" element={ <Users /> } />
-                  <Route path="subscriptions" element={ <Subscriptions /> } />
-                  <Route path="categories" element={ <Categories /> } />
-                  <Route path="genres" element={ <Genres /> } />
-                </Route>
-              </Route>           
-            </Routes>
-          </Suspense>
+                {/* Protected Routes */}
+                <Route element={ <ProtectedRoute roles={["admin"]} /> }>
+                  {/* Admin Layout */}
+                  <Route path="/dashboard" element={ <DashboardLayout /> }>
+                    <Route index element={ <Dashboard /> } />
+                    <Route path="videos" element={ <Videos /> } />
+                    <Route path="videos/view" element={ <ViewVideo /> } />
+                    <Route path="users" element={ <Users /> } />
+                    <Route path="subscriptions" element={ <Subscriptions /> } />
+                    <Route path="categories" element={ <Categories /> } />
+                    <Route path="genres" element={ <Genres /> } />
+                  </Route>
+                </Route>           
+              </Routes>
+            </Suspense>
+          </AnalyticsProvider>
         </MetadataProvider>
       </AuthProvider>
       <ToastContainer />
