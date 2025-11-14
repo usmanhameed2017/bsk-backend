@@ -11,7 +11,7 @@ const fetchAnalytics = async (request, response) => {
     try 
     {
         const [activeUsers, videosUploaded, mostLikedVideo, mostViewedVideo, totalRevenue, 
-        totalCategories, totalGenres, activeSubscriptions, newSignups] = await Promise.all([
+        totalCategories, totalGenres, activeSubscriptions, newSignups, monthlyRevenue] = await Promise.all([
             // Active users
             User.find({ $or:[{ "isVerified.email":true }, { "isVerified.phone":true }] }).countDocuments(),
 
@@ -49,7 +49,26 @@ const fetchAnalytics = async (request, response) => {
                         { $eq: [ { $month: "$createdAt" }, new Date().getMonth() + 1 ] }
                     ]
                 }
-            }).countDocuments(),           
+            }).countDocuments(),
+            
+            // Monthly revenue
+            Payment.aggregate([
+                {
+                    $match: {
+                        createdAt: {
+                            $gte: new Date(new Date().getFullYear(), 0, 1),
+                            $lte: new Date()
+                        }
+                    }
+                },
+                {
+                    $group: {
+                        _id: { month: { $month: "$createdAt" } },
+                        revenue: { $sum: "$amount" }
+                    }
+                },
+                { $sort: { "_id.month": 1 } }
+            ])          
         ]);
 
         // Prepare payload
@@ -63,6 +82,7 @@ const fetchAnalytics = async (request, response) => {
             totalGenres: totalGenres || 0,
             activeSubscriptions: activeSubscriptions || 0,
             newSignups:newSignups || 0,
+            monthlyRevenue: monthlyRevenue.map(m => m.revenue || 0)
         };
 
         // Response
