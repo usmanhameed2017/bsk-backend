@@ -25,10 +25,11 @@ const createStripeCheckoutSession = async (request, response) => {
         // Validate user and subscription data through server
         const [user, subscription] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
-            Subscription.findOne({ name:plan }).select("-_id name price").lean()
+            Subscription.findOne({ name:plan }).select("-_id name monthCount price").lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
         if(!subscription) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        if(Number(monthCount) !== Number(subscription.monthCount)) throw new ApiError(400, "Month count mismatch");
         if(Number(amount) !== Number(subscription.price)) throw new ApiError(400, "Amount mismatch");
 
         // Stripe instance
@@ -54,7 +55,7 @@ const createStripeCheckoutSession = async (request, response) => {
                 },
                 quantity: 1,
             }],
-            metadata: { _id:user._id, plan, description, monthCount, amount:Number(amount) },
+            metadata: { _id:String(user._id), plan, description, monthCount, amount:amount },
             success_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/cancel`
         });
@@ -103,8 +104,8 @@ const verifyStripePayment = async (request, response) => {
             const { startDate, endDate } = getSubscriptionDates(monthCount);
 
             // Prepare payloads
-            const paymentPayload = { user:_id, gateway:"stripe", subscriptionId:session.id, plan, description, amount, currency:"USD", metadata:session.metadata };
-            const subscriptionPayload = { gateway:"stripe", subscriptionId:session.id, plan, description, amount, startDate, endDate, isActive:true, status:"active" };
+            const paymentPayload = { user:_id, gateway:"stripe", subscriptionId:session.id, plan, description, amount:Number(amount), currency:"USD", metadata:session.metadata };
+            const subscriptionPayload = { gateway:"stripe", subscriptionId:session.id, plan, description, amount:Number(amount), startDate, endDate, isActive:true, status:"active" };
             
             // Save parallel
             const [payment, user] = await Promise.all([
@@ -159,10 +160,11 @@ const createPayPalOrder = async (request, response) => {
         // Validate user and subscription data through server
         const [user, subscription] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
-            Subscription.findOne({ name:plan }).select("-_id name price").lean()
+            Subscription.findOne({ name:plan }).select("-_id name monthCount price").lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
         if(!subscription) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        if(Number(monthCount) !== Number(subscription.monthCount)) throw new ApiError(400, "Month count mismatch");
         if(Number(amount) !== Number(subscription.price)) throw new ApiError(400, "Amount mismatch");
 
         // Create order request
