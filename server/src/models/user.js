@@ -13,7 +13,7 @@ const userSchema = new Schema({
 
     // Subscription / Plan
     subscription: {
-        gateway: { type: String, enum:["stripe", "paypal"] },
+        gateway: { type: String, enum:["Stripe", "PayPal"] },
         subscriptionId: { type: String },
         plan: { type: String, default: "Monthly" },
         description: { type: String, default:"-" },
