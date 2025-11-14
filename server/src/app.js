@@ -30,6 +30,7 @@ const genreRouter = require("./routes/genre");
 const paymentRouter = require("./routes/payment");
 const cloudflareRouter = require("./routes/cloudflare");
 const metadataRouter = require("./routes/metadata");
+const analyticsRouter = require("./routes/analytics");
 
 // Registered routes
 app.use("/api/v1/auth", authRouter);
@@ -43,6 +44,7 @@ app.use("/api/v1/genre", genreRouter);
 app.use("/api/v1/payment", paymentRouter);
 app.use("/api/v1/cloudflare", cloudflareRouter);
 app.use("/api/v1/metadata", metadataRouter);
+app.use("/api/v1/analytics", analyticsRouter);
 
 // Error handling middleware
 app.use(errorHandler);
