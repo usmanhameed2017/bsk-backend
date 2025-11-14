@@ -17,6 +17,7 @@ const Videos = lazy(() => import("./pages/Videos"));
 const ViewVideo = lazy(() => import("./pages/ViewVideo"));
 const Users = lazy(() => import("./pages/Users"));
 const Subscriptions = lazy(() => import("./pages/Subscriptions"));
+const Payments = lazy(() => import("./pages/Payments"));
 const Categories = lazy(() => import("./pages/Categories"));
 const Genres = lazy(() => import("./pages/Genres"));
 
@@ -47,6 +48,7 @@ function App()
                     <Route path="videos/view" element={ <ViewVideo /> } />
                     <Route path="users" element={ <Users /> } />
                     <Route path="subscriptions" element={ <Subscriptions /> } />
+                    <Route path="payments" element={ <Payments /> } />
                     <Route path="categories" element={ <Categories /> } />
                     <Route path="genres" element={ <Genres /> } />
                   </Route>
