@@ -1,8 +1,13 @@
 const { createStripeCheckoutSession, verifyStripePayment, cancelStripePayment, 
-createPayPalOrder, capturePayPalOrder, cancelPayPalPayment } = require("../controllers/payment");
+createPayPalOrder, capturePayPalOrder, cancelPayPalPayment, fetchAllPayments } = require("../controllers/payment");
+const { authentication, authorization } = require("../middlewares/auth");
+const { pagination } = require("../middlewares/pagination");
 
 // Router instance
 const paymentRouter = require("express").Router();
+
+// Fetch all payments
+paymentRouter.route("/").get(authentication("admin"), authorization("admin"), pagination, fetchAllPayments);
 
 // Stripe payment
 paymentRouter.route("/stripe").post(createStripeCheckoutSession);

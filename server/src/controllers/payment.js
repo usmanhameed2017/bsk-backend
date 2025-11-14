@@ -4,10 +4,53 @@ const User = require("../models/user");
 const Stripe = require("stripe");
 const paypal = require('@paypal/checkout-server-sdk');
 const { getSubscriptionDates } = require("../utils/getSubscriptionDates");
-const { isProduction } = require("../constants");
+const { isProduction, emptyArray } = require("../constants");
 const Subscription = require("../models/subscription");
 const Payment = require("../models/payment");
 const { isValidObjectId } = require("mongoose");
+
+// Fetch all payments
+const fetchAllPayments = async (request, response) => {
+        // Pagination options
+        const { page, limit, search } = request.paginate;
+
+        // Search filter
+        const searchFilter = search ? { plan:{ $regex:search, $options:"i" } } : {};
+
+        // Aggregation
+        const aggregation = Payment.aggregate([
+            { $match:searchFilter },
+            {
+                $lookup:{
+                    from:"users",
+                    localField:"user",
+                    foreignField:"_id",
+                    as:"user",
+                    pipeline:[
+                        { $project:{ email:1, contact:1 } }
+                    ]
+                }
+            },
+            { $unwind:"$user" },
+            {
+                $addFields:{
+                    userEmail:"$user.email",
+                    userPhone:"$user.contact"
+                }
+            },
+            { $sort:{ createdAt:-1 } },
+            { $project:{ subscriptionId:0, metadata:0, date:0, updatedAt:0, __v:0, user:0 } }
+        ]);
+
+        // Execute query
+        const payments = await Payment.aggregatePaginate(aggregation, { page, limit });
+
+        // If not found
+        if(!payments.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No payments found"));
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, payments, "Payments have been fetched"));
+};
 
 // Create stripe checkout session
 const createStripeCheckoutSession = async (request, response) => {
@@ -259,4 +302,5 @@ const cancelPayPalPayment = async (request, response) => {
     throw new ApiError(400, "PayPal payment failed");
 };
 
-module.exports = { createStripeCheckoutSession, verifyStripePayment, cancelStripePayment, createPayPalOrder, capturePayPalOrder, cancelPayPalPayment };
+module.exports = { fetchAllPayments, createStripeCheckoutSession, verifyStripePayment, cancelStripePayment, 
+createPayPalOrder, capturePayPalOrder, cancelPayPalPayment };
