@@ -10,7 +10,8 @@ const ApiResponse = require("../utils/ApiResponse");
 const fetchAnalytics = async (request, response) => {
     try 
     {
-        const [activeUsers, videosUploaded, mostLikedVideo, mostViewedVideo, totalRevenue, totalCategories, totalGenres] = await Promise.all([
+        const [activeUsers, videosUploaded, mostLikedVideo, mostViewedVideo, totalRevenue, 
+        totalCategories, totalGenres, activeSubscriptions, newSignups] = await Promise.all([
             // Active users
             User.find({ $or:[{ "isVerified.email":true }, { "isVerified.phone":true }] }).countDocuments(),
 
@@ -35,7 +36,20 @@ const fetchAnalytics = async (request, response) => {
             Category.find({}).countDocuments(),
 
             // Total genres
-            Genre.find({}).countDocuments(),            
+            Genre.find({}).countDocuments(),
+            
+            // Total active subscriptions
+            User.find({ "subscription.isActive":true, "subscription.status":"active" }).countDocuments(),
+
+            // New signups
+            User.find({
+                $expr: {
+                    $and: [
+                        { $eq: [ { $year: "$createdAt" }, new Date().getFullYear() ] },
+                        { $eq: [ { $month: "$createdAt" }, new Date().getMonth() + 1 ] }
+                    ]
+                }
+            }).countDocuments(),           
         ]);
 
         // Prepare payload
@@ -46,7 +60,9 @@ const fetchAnalytics = async (request, response) => {
             mostViewedVideo: mostViewedVideo ? { title:mostViewedVideo.title, viewsCount:mostViewedVideo.viewsCount } : null,
             totalRevenue: totalRevenue?.[0]?.totalRevenue || 0,
             totalCategories: totalCategories || 0,
-            totalGenres: totalGenres || 0
+            totalGenres: totalGenres || 0,
+            activeSubscriptions: activeSubscriptions || 0,
+            newSignups:newSignups || 0,
         };
 
         // Response
