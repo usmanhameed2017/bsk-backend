@@ -1,10 +1,15 @@
 import React from "react";
 import styles from "./style.module.css";
-import { FaUsers, FaVideo, FaDollarSign, FaChartLine, FaUserSecret, FaRegEye, FaThumbsUp, FaFolderOpen, FaTheaterMasks } from "react-icons/fa";
+import { FaUsers, FaVideo, FaDollarSign, FaChartLine, FaRegEye, FaThumbsUp, FaFolderOpen, FaTheaterMasks, FaMoneyCheck } from "react-icons/fa";
 import Animation from "../../components/Animation";
+import { useAnalytics } from "../../context/analytics";
 
 function Dashboard() 
 {
+    // Get analytics
+    const { analytics } = useAnalytics();
+    const { activeUsers, videosUploaded, mostLikedVideo, mostViewedVideo, totalCategories, totalGenres, 
+    totalRevenue, activeSubscriptions, newSignups } = analytics;
     return (
         <Animation type="page">
             <div className={styles.dashboardContainer}>
@@ -14,7 +19,7 @@ function Dashboard()
                     <div className={styles.widget}>
                         <FaUsers className={styles.icon} />
                         <div>
-                            <h3>1200</h3>
+                            <h3> { activeUsers } </h3>
                             <p>Active Users</p>
                         </div>
                     </div>
@@ -23,7 +28,7 @@ function Dashboard()
                     <div className={styles.widget}>
                         <FaVideo className={styles.icon} />
                         <div>
-                            <h3>340</h3>
+                            <h3> { videosUploaded } </h3>
                             <p>Videos Uploaded</p>
                         </div>
                     </div>
@@ -32,7 +37,7 @@ function Dashboard()
                     <div className={styles.widget}>
                         <FaDollarSign className={styles.icon} />
                         <div>
-                            <h3>$5,400</h3>
+                            <h3> ${ totalRevenue } </h3>
                             <p>Total Revenue</p>
                         </div>
                     </div>
@@ -53,9 +58,8 @@ function Dashboard()
                         <div className={styles.widget}>
                             <FaRegEye className={styles.icon} />
                             <div>
-                                <h3> The Witcher </h3>
-                                <p> Most Viewed </p>
-                                <p> 237 </p>
+                                <h3> { mostViewedVideo?.title } </h3>
+                                <p> Most Viewed { mostViewedVideo?.viewsCount } </p>
                             </div>
                         </div>
 
@@ -63,9 +67,8 @@ function Dashboard()
                         <div className={styles.widget}>
                             <FaThumbsUp className={styles.icon} />
                             <div>
-                                <h3> Mission Impossible </h3>
-                                <p> Most Liked </p>
-                                <p> 244 </p>
+                                <h3> { mostLikedVideo?.title } </h3>
+                                <p> Most Liked { mostLikedVideo?.likesCount } </p>
                             </div>
                         </div>
                     </div>
@@ -77,7 +80,7 @@ function Dashboard()
                     <div className={styles.widget}>
                         <FaFolderOpen className={styles.icon} />
                         <div>
-                            <h3> 4 </h3>
+                            <h3> { totalCategories } </h3>
                             <p> Total Categories </p>
                         </div>
                     </div>
@@ -86,7 +89,7 @@ function Dashboard()
                     <div className={styles.widget}>
                         <FaTheaterMasks className={styles.icon} />
                         <div>
-                            <h3> 12 </h3>
+                            <h3> { totalGenres } </h3>
                             <p> Total Genres </p>
                         </div>
                     </div>
@@ -98,17 +101,17 @@ function Dashboard()
                     <div className={styles.widget}>
                         <FaUsers className={styles.icon} />
                         <div>
-                            <h3> 78 </h3>
-                            <p> New Signups </p>
+                            <h3> { newSignups } </h3>
+                            <p> New signups this month </p>
                         </div>
                     </div>
 
-                    {/* Currently logged-in users */}
+                    {/* Active subscriptions */}
                     <div className={styles.widget}>
-                        <FaUserSecret className={styles.icon} />
+                        <FaMoneyCheck className={styles.icon} />
                         <div>
-                            <h3> 105 </h3>
-                            <p> Current Online Users </p>
+                            <h3> { activeSubscriptions } </h3>
+                            <p> Active Subscriptions </p>
                         </div>
                     </div>
                 </div>
