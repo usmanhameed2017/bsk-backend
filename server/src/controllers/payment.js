@@ -22,14 +22,14 @@ const createStripeCheckoutSession = async (request, response) => {
         if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
         if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
 
-        // Validate user and subscription name
-        const [user, subscriptions] = await Promise.all([
+        // Validate user and subscription data through server
+        const [user, subscription] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
             Subscription.findOne({ name:plan }).select("-_id name price").lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
-        if(!subscriptions) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
-        if(Number(amount) !== Number(subscriptions.price)) throw new ApiError(400, "Amount mismatch");
+        if(!subscription) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        if(Number(amount) !== Number(subscription.price)) throw new ApiError(400, "Amount mismatch");
 
         // Stripe instance
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -111,8 +111,12 @@ const verifyStripePayment = async (request, response) => {
                 Payment.create(paymentPayload),
                 User.findByIdAndUpdate(_id, { subscription:subscriptionPayload }, { new:true }),
             ]);
+
+            // Validate payment and user
             if(!payment) throw new ApiError(400, "Failed to add payment in DB")
             if(!user) throw new ApiError(400, "Failed to save subscription in DB");
+
+            // Response
             return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
         } 
         else 
@@ -152,14 +156,14 @@ const createPayPalOrder = async (request, response) => {
         if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
         if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
 
-        // Validate user and subscription name
-        const [user, subscriptions] = await Promise.all([
+        // Validate user and subscription data through server
+        const [user, subscription] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
             Subscription.findOne({ name:plan }).select("-_id name price").lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
-        if(!subscriptions) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
-        if(Number(amount) !== Number(subscriptions.price)) throw new ApiError(400, "Amount mismatch");
+        if(!subscription) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
+        if(Number(amount) !== Number(subscription.price)) throw new ApiError(400, "Amount mismatch");
 
         // Create order request
         const orderRequest = new paypal.orders.OrdersCreateRequest();
@@ -229,8 +233,12 @@ const capturePayPalOrder = async (request, response) => {
                 Payment.create(paymentPayload),
                 User.findByIdAndUpdate(_id, { subscription:subscriptionPayload }, { new:true }),
             ]);
+
+            // Validate payment and user
             if(!payment) throw new ApiError(400, "Failed to add payment in DB")
             if(!user) throw new ApiError(400, "Failed to save subscription in DB");
+
+            // Response
             return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
         } 
         else 
