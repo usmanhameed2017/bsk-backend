@@ -2,14 +2,14 @@ const { Schema, model } = require("mongoose");
 
 // Payment Schema
 const paymentSchema = new Schema({
-    userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
     gateway: { type: String, enum: ["stripe", "paypal"], required: true },
-    transactionId: {  type: String, required: true }, // Unique ID from Stripe/PayPal
+    subscriptionId: { type: String, required: true },
+    plan: { type: String, default: "Monthly" },
+    description: { type: String, default:"-" },
     amount: { type: Number, required: true },
     currency: { type: String, default: "USD" },
-    status: { type: String, enum: ["pending", "succeeded", "failed", "refunded"], default: "pending" },
-    method: { type: String }, // e.g: "card", "paypal_balance"
-    metadata: { type: Object }, // Additional info if returned
+    metadata: { type: Object },
     date: { type: Date, default: Date.now }
 }, { timestamps: true });
 

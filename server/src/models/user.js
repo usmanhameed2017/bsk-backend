@@ -14,8 +14,10 @@ const userSchema = new Schema({
     // Subscription / Plan
     subscription: {
         gateway: { type: String, enum:["stripe", "paypal"] },
-        subscriptionId: { type: String }, // Unique subscription ID from gateway
-        plan: { type: String,  enum: ["Monthly", "Yearly"], default: "Monthly" },
+        subscriptionId: { type: String },
+        plan: { type: String, default: "Monthly" },
+        description: { type: String, default:"-" },
+        amount: { type: Number },
         startDate: { type:Date },
         endDate: { type: Date },
         isActive: { type: Boolean, default:false }, 
