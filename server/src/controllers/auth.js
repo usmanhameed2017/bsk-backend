@@ -58,6 +58,28 @@ const signupWithPhone = async (request, response) => {
     }
 };
 
+// Verify email
+const verifyEmail = async (request, response) => {
+    try 
+    {
+        const { uid, email } = request.params;
+
+        // Validate and update
+        const user = await User.findOneAndUpdate({ uid:uid, email:email }, { $set:{ "isVerified.email":true } }, { new:true });
+        if(!user) throw new ApiError(400, "Invalid firebase ID or email address");
+
+        // Prepare payload
+        const payload = { uid, email, isVerified:user.isVerified };
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, payload, "Email has been verified"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
 // User login
 const userLogin = async (request, response) => {
     const { uid } = request.body;
@@ -327,5 +349,5 @@ const forgotPassword = async (request, response) => {
     }
 };
 
-module.exports = { signupWithEmail, signupWithPhone, userLogin, fetchAccountDetails, profileLogin, 
+module.exports = { signupWithEmail, signupWithPhone, verifyEmail, userLogin, fetchAccountDetails, profileLogin, 
 profileLogout, adminLogin, adminLogout, isAuthenticatedProfile, isAuthenticatedAdmin, forgotPassword };
