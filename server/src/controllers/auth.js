@@ -36,6 +36,28 @@ const signupWithEmail = async (request, response) => {
     }
 };
 
+// Verify email
+const verifyEmail = async (request, response) => {
+    try 
+    {
+        const { uid, email } = request.params;
+
+        // Validate and update
+        const user = await User.findOneAndUpdate({ uid:uid, email:email }, { $set:{ "isVerified.email":true } }, { new:true });
+        if(!user) throw new ApiError(400, "Invalid firebase ID or email address");
+
+        // Prepare payload
+        const payload = { uid, email, isVerified:user.isVerified };
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, payload, "Email has been verified"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
 // Signup with phone no
 const signupWithPhone = async (request, response) => {
     const { uid, contact } = request.body;
@@ -58,21 +80,21 @@ const signupWithPhone = async (request, response) => {
     }
 };
 
-// Verify email
-const verifyEmail = async (request, response) => {
+// Verify phone
+const verifyPhone = async (request, response) => {
     try 
     {
-        const { uid, email } = request.params;
+        const { uid, contact } = request.params;
 
         // Validate and update
-        const user = await User.findOneAndUpdate({ uid:uid, email:email }, { $set:{ "isVerified.email":true } }, { new:true });
-        if(!user) throw new ApiError(400, "Invalid firebase ID or email address");
+        const user = await User.findOneAndUpdate({ uid:uid, contact:contact }, { $set:{ "isVerified.phone":true } }, { new:true });
+        if(!user) throw new ApiError(400, "Invalid firebase ID or contact number");
 
         // Prepare payload
-        const payload = { uid, email, isVerified:user.isVerified };
+        const payload = { uid, contact, isVerified:user.isVerified };
 
         // Response
-        return response.status(200).json(new ApiResponse(200, payload, "Email has been verified"));
+        return response.status(200).json(new ApiResponse(200, payload, "Phone number has been verified"));
     } 
     catch(error) 
     {
@@ -349,5 +371,6 @@ const forgotPassword = async (request, response) => {
     }
 };
 
-module.exports = { signupWithEmail, signupWithPhone, verifyEmail, userLogin, fetchAccountDetails, profileLogin, 
-profileLogout, adminLogin, adminLogout, isAuthenticatedProfile, isAuthenticatedAdmin, forgotPassword };
+module.exports = { signupWithEmail, signupWithPhone, verifyEmail, verifyPhone, 
+userLogin, fetchAccountDetails, profileLogin, profileLogout, adminLogin, adminLogout,
+isAuthenticatedProfile, isAuthenticatedAdmin, forgotPassword };

@@ -1,5 +1,5 @@
 const { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout, 
-fetchAccountDetails, forgotPassword,isAuthenticatedProfile, isAuthenticatedAdmin, verifyEmail} = require("../controllers/auth");
+fetchAccountDetails, forgotPassword,isAuthenticatedProfile, isAuthenticatedAdmin, verifyEmail, verifyPhone } = require("../controllers/auth");
 const { authentication } = require("../middlewares/auth");
 const limitRequest = require("../middlewares/rateLimit");
 
@@ -9,11 +9,14 @@ const authRouter = require("express").Router();
 // Signup with email
 authRouter.route("/user/signupWithEmail").post(signupWithEmail); 
 
+// Verify email
+authRouter.route("/user/:uid/verify/email/:email").get(verifyEmail);
+
 // Signup with phone no
 authRouter.route("/user/signupWithPhone").post(signupWithPhone);
 
-// Verify email
-authRouter.route("/user/:uid/verify/email/:email").get(verifyEmail);
+// Verify phone
+authRouter.route("/user/:uid/verify/phone/:contact").get(verifyPhone);
 
 // User login
 authRouter.route("/user/login").post(userLogin);
