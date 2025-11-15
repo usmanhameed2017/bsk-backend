@@ -14,8 +14,8 @@ function LiveStream()
         {
             setLoading(true);
             const response = await api.post({ url: "/cloudflare/video/generate-live-key", payload: { title: "My Live Stream" } });
-            const { uid, streamKey, rtmpsURL } = response.data;
-            setLiveData({ uid, streamKey, rtmpsURL });
+            const { uid, rtmps } = response.data;
+            setLiveData({ uid, streamKey:rtmps.streamKey, rtmpsURL:rtmps.url });
         } 
         catch (error) 
         {

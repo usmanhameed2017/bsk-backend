@@ -69,34 +69,25 @@ class CloudFlareService
     }
 
     // Generate RTMPS live stream key
-    async generateLiveStreamKey(name) 
+    async generateLiveStreamKey() 
     {
         try 
         {
-            // Validate env configuration
-            if(!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_TOKEN) throw new ApiError(500, "Cloudflare credentials not configured");
-
             // Base url
             const baseUrl = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/stream/live_inputs`;
-            
-            // Payload
-            const payload = { meta: { name }, recording: "automatic" };
 
-            // Header configuration
-            const headers = { Authorization:`Bearer ${CLOUDFLARE_TOKEN}`, "Content-Type":"application/json" };
+            // Headers configuration
+            const headers = { 'Authorization': `Bearer ${CLOUDFLARE_TOKEN}`, 'Content-Type': 'application/json' };
 
-            const response = await axios.post(baseUrl, payload, { headers });
-            if(response.status !== 200 || !response.data?.result) throw new ApiError(500, "Failed to create live stream");
+            // Get live inputs
+            const response = await axios.post(baseUrl, null, { headers:headers });
+            const { uid, rtmps } = response.data.result;
 
-            // Get live input data
-            const liveInput = response.data.result;
-
-            return { uid:liveInput.uid, streamKey:liveInput.stream_key.value, rtmpsURL:liveInput.rtmps.url };
+            return { uid, rtmps };
         } 
         catch(error) 
         {
-            console.log("Failed to generate live stream key:", error.message);
-            return null;
+            console.error('Error creating live input:', error.message);
         }
     }
 }
