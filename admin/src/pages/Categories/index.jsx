@@ -12,11 +12,13 @@ import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { useMetadata } from "../../context/metadata";
+import { useAnalytics } from "../../context/analytics";
 
 function Categories() 
 {    
     // Context
     const { savingChanges } = useAuth();
+    const { setReloadAnalytics } = useAnalytics();
 
     // States
     const [categories, setCategories] = useState({ docs:[] });
@@ -83,6 +85,7 @@ function Categories()
                 await api.put({ url:`/category/${payload?._id}`, payload });
             }
             setReloadCategory(prev => !prev);
+            setReloadAnalytics(prev => !prev);
             setReload(prev => !prev);
             setShowModal(false);
         }
@@ -99,6 +102,7 @@ function Categories()
             {
                 await api.delete({ url: `/category/${id}` });
                 setReloadCategory(prev => !prev);
+                setReloadAnalytics(prev => !prev);
                 setReload(prev => !prev);
             } 
             catch (error) 

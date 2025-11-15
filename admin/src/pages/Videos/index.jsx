@@ -18,11 +18,13 @@ import { cloudflare } from "../../service/cloudflare";
 import { useMetadata } from "../../context/metadata";
 import * as tus from "tus-js-client";
 import { useNavigate } from "react-router-dom";
+import { useAnalytics } from "../../context/analytics";
 
 function Videos() 
 {    
     // Context
     const { savingChanges } = useAuth();
+    const { setReloadAnalytics } = useAnalytics();
 
     // States
     const [videos, setVideos] = useState({ docs:[] });
@@ -120,6 +122,7 @@ function Videos()
                         setUploadingStatus("none");
                         action.resetForm();
                         setReload(prev => !prev);
+                        setReloadAnalytics(prev => !prev);
                         setShowModal(false);                   
                     }
                 });
@@ -132,7 +135,7 @@ function Videos()
                 delete payload.video;
                 await api.patch({ url: `/video/${payload._id}`, payload });
                 setReload(prev => !prev);
-                setShowModal(false);             
+                setShowModal(false);           
             }
         } 
         catch (error) 
@@ -148,6 +151,7 @@ function Videos()
             try 
             {
                 await api.delete({ url: `/video/${id}` });
+                setReloadAnalytics(prev => !prev);
                 setReload(prev => !prev);
             } 
             catch (error) 

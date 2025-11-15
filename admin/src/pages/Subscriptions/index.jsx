@@ -13,11 +13,13 @@ import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { monthCounts } from "../../constants";
+import { useAnalytics } from "../../context/analytics";
 
 function Subscriptions() 
 {    
     // Context
     const { savingChanges } = useAuth();
+    const { setReloadAnalytics } = useAnalytics();
 
     // States
     const [subscriptions, setSubscriptions] = useState({ docs:[] });
@@ -28,7 +30,7 @@ function Subscriptions()
     const [showModal, setShowModal] = useState(false);
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
-    const [reload, setReload] = useState(0);
+    const [reload, setReload] = useState(false);
 
     // Debounce technique
     useEffect(() => {
@@ -80,7 +82,8 @@ function Subscriptions()
             {
                 await api.put({ url:`/subscription/${payload?._id}`, payload });
             }
-            setReload(prev => prev + 1);
+            setReload(prev => !prev);
+            setReloadAnalytics(prev => !prev);
             setShowModal(false);
         }
         catch(error)
@@ -95,7 +98,8 @@ function Subscriptions()
             try 
             {
                 await api.delete({ url: `/subscription/${id}` });
-                setReload(prev => prev + 1);
+                setReload(prev => !prev);
+                setReloadAnalytics(prev => !prev);
             } 
             catch (error) 
             {

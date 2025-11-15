@@ -8,6 +8,7 @@ function AnalyticsProvider({ children })
 {
     // Global states
     const [analytics, setAnalytics] = useState({});
+    const [reloadAnalytics, setReloadAnalytics] = useState(false);
 
     // Fetch categories
     const fetchAnalytics = useCallback(async () => {
@@ -25,10 +26,10 @@ function AnalyticsProvider({ children })
     // Fetch on mount
     useEffect(() => {
         fetchAnalytics();
-    },[]);
+    },[reloadAnalytics]);
 
     return(
-        <AnalyticsContext.Provider value={{ analytics, setAnalytics }}>
+        <AnalyticsContext.Provider value={{ analytics, setAnalytics, setReloadAnalytics }}>
             { children }
         </AnalyticsContext.Provider>
     );

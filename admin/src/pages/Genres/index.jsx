@@ -12,12 +12,14 @@ import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { useMetadata } from "../../context/metadata";
+import { useAnalytics } from "../../context/analytics";
 
 function Genres() 
 {    
     // Context
     const { savingChanges } = useAuth();
     const { setReloadGenres } = useMetadata();
+    const { setReloadAnalytics } = useAnalytics();
 
     // States
     const [genres, setGenres] = useState({ docs:[] });
@@ -81,6 +83,7 @@ function Genres()
                 await api.put({ url:`/genre/${payload?._id}`, payload });
             }
             setReloadGenres(prev => !prev);
+            setReloadAnalytics(prev => !prev);
             setReload(prev => !prev);
             setShowModal(false);
         }
@@ -97,6 +100,7 @@ function Genres()
             {
                 await api.delete({ url: `/genre/${id}` });
                 setReloadGenres(prev => !prev);
+                setReloadAnalytics(prev => !prev);
                 setReload(prev => !prev);
             } 
             catch (error) 
