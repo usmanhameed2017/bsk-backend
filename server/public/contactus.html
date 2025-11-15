@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>New Contact Message</title>
+</head>
+<body style="margin:0; padding:0; font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif;">
+
+    <div style="max-width:600px; margin:40px auto; padding:25px; background:#000000; border-radius:15px; box-shadow:0 4px 20px #000000; color:#e0e0e0;">
+
+        <!-- Header -->
+        <div style="text-align:center; margin-bottom:10px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                    <td align="center" style="padding:0;">
+                        <img src="{{webLogo}}" alt="Web logo" style="display:block; width:170px; height:160px; margin:-34px; padding:0;">
+                    </td>
+                </tr>
+            </table>
+
+            <p style="font-size:14px; color:#aaa; margin:2px 0 5px 0;">
+                You have received a new inquiry from a user.
+            </p>
+
+            <hr style="border:none; border-top:1px solid #333; margin-top:5px;">
+        </div>
+
+        <!-- User Details -->
+        <div style="background:#000000; padding:20px; border-radius:12px; margin-bottom:20px;">
+            <h2 style="color:#ff3333; font-size:18px; margin-bottom:15px;">👤 User Details</h2>
+            
+            <p style="margin:8px 0; font-size:15px;">
+                <strong style="color:#ff3333;">Name:</strong> {{name}}
+            </p>
+            <p style="margin:8px 0; font-size:15px;">
+                <strong style="color:#ff3333;">Email:</strong> {{email}}
+            </p>
+        </div>
+
+        <!-- Message -->
+        <div style="background:#000000; padding:20px; border-radius:12px; margin-bottom:20px; border-left:4px solid #ff3333;">
+            <h2 style="color:#ff3333; font-size:18px; margin-bottom:10px;">💬 Message</h2>
+            <p style="font-size:15px; line-height:1.6; color:#e0e0e0; white-space:pre-line;">
+                {{message}}
+            </p>
+        </div>
+
+        <!-- Footer -->
+        <hr style="margin:25px 0; border:none; border-top:1px solid #333;">
+        <p style="font-size:12px; color:#888; text-align:center; line-height:1.5;">
+            This email was generated from the Contact Us form. <br>
+            Reply directly to this email to connect with <span style="color:#ff3333;">{{name}}</span>.
+        </p>
+    </div>
+</body>
+</html>
