@@ -27,4 +27,25 @@ const generateVideoDirectUploadURL = async (request, response) => {
     }
 };
 
-module.exports = { generateVideoDirectUploadURL };
+// Generate live stream key for RTMPS
+const generateLiveStreamKey = async (request, response) => {
+    try 
+    {
+        const { title = "Live Stream" } = request.body;
+
+        // Generate live stream key from Cloudflare
+        const liveData = await cloudflare.generateLiveStreamKey(title);
+        if(!liveData) throw new ApiError(500, "Failed to generate live stream key");
+        console.log("Live inputs:", liveData);
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, liveData, "Live stream key generated"));
+    } 
+    catch(error) 
+    {
+        console.error(error.response?.data || error.message);
+        throw new ApiError(500, error.message);
+    }
+};
+
+module.exports = { generateVideoDirectUploadURL, generateLiveStreamKey };
