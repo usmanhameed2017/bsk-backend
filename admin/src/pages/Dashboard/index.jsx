@@ -1,13 +1,8 @@
-import React from "react";
 import styles from "./style.module.css";
 import { FaUsers, FaVideo, FaDollarSign, FaChartLine, FaRegEye, FaThumbsUp, FaFolderOpen, FaTheaterMasks, FaMoneyCheck } from "react-icons/fa";
 import Animation from "../../components/Animation";
 import { useAnalytics } from "../../context/analytics";
-import { Line } from "react-chartjs-2";
-import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from "chart.js";
-
-// Registered chart
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
+import Chart from "../../components/Chart";
 
 function Dashboard() 
 {
@@ -121,44 +116,13 @@ function Dashboard()
                     </div>
                 </div>
 
-                {/* 5th Row: Revenue Chart */}
+                {/* 5th Row */}
                 <div className={styles.row}>
+                    {/* Revenue Chart */}
                     <div className={styles.largeWidget}>
-                        <h3>Revenue Generated This Year</h3>
-                        <Line
-                            data={{
-                                labels: [
-                                "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-                                ],
-                                datasets: [
-                                    {
-                                        label: "Revenue ($)",
-                                        data: analytics.monthlyRevenue || [],
-                                        borderColor: "#ff3333",
-                                        backgroundColor: "rgba(255,51,51,0.2)",
-                                        tension: 0.4,
-                                        fill: true,
-                                        pointRadius: 5,
-                                        pointHoverRadius: 7
-                                    }
-                                ]
-                            }}
-                            options={{
-                                responsive: true,
-                                plugins: {
-                                    legend: { display: true, position: "top", labels: { color: "#ff3333" } },
-                                    title: { display: false },
-                                },
-                                scales: {
-                                    x: { ticks: { color: "#ff3333" }, grid: { color: "#222" } },
-                                    y: { ticks: { color: "#ff3333" }, grid: { color: "#222" } }
-                                }
-                            }}
-                        />
+                        <Chart />
                     </div>
                 </div>
-
             </div>
         </Animation>
     );
