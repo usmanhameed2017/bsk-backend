@@ -48,7 +48,7 @@ class CloudFlareService
     {
         try 
         {
-            // Validate cloudflare credentials
+            // Validate env configuration
             if(!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_TOKEN) throw new ApiError(500, "Cloudflare credentials not configured");
 
             // Base url
@@ -65,6 +65,38 @@ class CloudFlareService
         {
             console.log("Failed to delete file from cloudflare:", error.message);
             return false;
+        }
+    }
+
+    // Generate RTMPS live stream key
+    async generateLiveStreamKey(name) 
+    {
+        try 
+        {
+            // Validate env configuration
+            if(!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_TOKEN) throw new ApiError(500, "Cloudflare credentials not configured");
+
+            // Base url
+            const baseUrl = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/stream/live_inputs`;
+            
+            // Payload
+            const payload = { meta: { name }, recording: "automatic" };
+
+            // Header configuration
+            const headers = { Authorization:`Bearer ${CLOUDFLARE_TOKEN}`, "Content-Type":"application/json" };
+
+            const response = await axios.post(baseUrl, payload, { headers });
+            if(response.status !== 200 || !response.data?.result) throw new ApiError(500, "Failed to create live stream");
+
+            // Get live input data
+            const liveInput = response.data.result;
+
+            return { uid:liveInput.uid, streamKey:liveInput.stream_key.value, rtmpsURL:liveInput.rtmps.url };
+        } 
+        catch(error) 
+        {
+            console.log("Failed to generate live stream key:", error.message);
+            return null;
         }
     }
 }
