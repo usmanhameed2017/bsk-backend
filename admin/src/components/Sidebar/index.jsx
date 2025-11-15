@@ -1,5 +1,7 @@
 import styles from "./style.module.css";
-import { FaTachometerAlt, FaUsers, FaSignOutAlt, FaUserAlt, FaVideo, FaFolderOpen, FaTheaterMasks, FaMoneyCheck, FaPaypal } from "react-icons/fa";
+import { FaTachometerAlt, FaUsers, FaSignOutAlt, FaUserAlt, FaVideo, 
+FaFolderOpen, FaTheaterMasks, FaMoneyCheck, FaPaypal } from "react-icons/fa";
+import { CgRecord } from "react-icons/cg";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/auth";
 import { getFromLocalStorage } from "../../utils/localStorage";
@@ -35,6 +37,11 @@ function Sidebar()
                 <NavLink to="/dashboard/videos" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
                     <FaVideo size={25} /> <span> Videos </span>
                 </NavLink>
+
+                {/* Live Stream */}
+                <NavLink to="/dashboard/live" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
+                    <CgRecord size={25} /> <span> Live Stream </span>
+                </NavLink>                
 
                 {/* Categories */}
                 <NavLink to="/dashboard/categories" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
