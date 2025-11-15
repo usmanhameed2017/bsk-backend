@@ -1,36 +1,46 @@
 import { useEffect, useRef } from "react";
-import shaka from "shaka-player";
+import shaka from "shaka-player/dist/shaka-player.ui.js";
+import "shaka-player/dist/controls.css";
 
 function VideoPlayer({ src }) 
 {
-    // Create a video reference
+    // Create references
     const videoRef = useRef(null);
-    
+    const containerRef = useRef(null);
+
     useEffect(() => {
-        // Shaka initial loader
+        // Initalize
         shaka.polyfill.installAll();
 
         // If not supported
         if(!shaka.Player.isBrowserSupported()) return console.error("Browser not supported!");
 
-        // Instance
-        const player = new shaka.Player(videoRef.current);
+        // Get references
+        const video = videoRef.current;
+        const container = containerRef.current;
 
-        // On error
-        player.addEventListener("error", (error) => console.log("Error", error));
+        // Instances
+        const player = new shaka.Player(video);
+        const ui = new shaka.ui.Overlay(player, container, video);
+
+        // Get controls
+        const controls = ui.getControls();
 
         // Load error
-        player.load(src).catch((err) => console.error("Load error:", err));
+        player.load(src).catch((error) => console.error("Load error:", error));
 
-        // Clean up
-        return () => player.destroy();
+        // Cleanup
+        return () => {
+            controls.destroy();
+            player.destroy();
+        };
     }, [src]);
 
     return (
-        <div style={{ width: "100%", maxWidth: "900px", margin: "auto" }}>
-            <video ref={videoRef} width="100%" controls style={{ background: "#000", borderRadius: "15px", overflow: "hidden" }}></video>
+        <div ref={containerRef} style={{ width: "100%" }}>
+            <video ref={videoRef} className="shaka-video" style={{ width: "100%", borderRadius: "10px" }}></video>
         </div>
     );
-};
+}
 
 export default VideoPlayer;
