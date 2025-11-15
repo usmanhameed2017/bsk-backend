@@ -1,3 +1,4 @@
+const { contactUs } = require("../controllers/mail");
 const { authentication, authorization } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 
@@ -5,6 +6,6 @@ const { pagination } = require("../middlewares/pagination");
 const mailRouter = require("express").Router();
 
 // Contact us
-mailRouter.route("/").post(authentication("user"), authorization("user"));
+mailRouter.route("/contactus").post(contactUs);
 
 module.exports = mailRouter;
