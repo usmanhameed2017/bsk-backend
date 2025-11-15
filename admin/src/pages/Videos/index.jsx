@@ -11,7 +11,7 @@ import sweetAlert from "../../utils/sweetAlert2";
 import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
-import { ageRatings } from "../../constants";
+import { ageRatings, customerCode } from "../../constants";
 import { showError } from "../../utils/toasterMessage";
 import UploadProgress from "../../components/UploadProgress";
 import { cloudflare } from "../../service/cloudflare";
@@ -115,8 +115,12 @@ function Videos()
                     onError: () => setUploadingStatus("none"),                    
                     onSuccess: async () => {
                         setUploadingStatus("completed");
+
+                        // Set video url
+                        const url = `https://customer-${customerCode}.cloudflarestream.com/${uid}/manifest/video.m3u8`;
+
                         // Prepare video object
-                        const video = { url: `https://iframe.videodelivery.net/${uid}`, uid, thumbnailUrl:"" };
+                        const video = { url:url, uid, thumbnailUrl:"" };
                         delete payload._id;
                         await api.post({ url: "/video", payload: { ...payload, video } });
                         setUploadingStatus("none");
