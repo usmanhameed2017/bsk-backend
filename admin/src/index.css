@@ -104,3 +104,8 @@ input:checked + .slider {
 input:checked + .slider:before {
   transform: translateX(24px);
 }
+
+.card{
+  background-color: #000000;
+  color: #e5e7eb;
+}
