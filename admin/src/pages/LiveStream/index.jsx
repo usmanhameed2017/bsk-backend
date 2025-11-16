@@ -31,9 +31,9 @@ function LiveStream()
     };
 
     // Fetch stream key on mount
-    useEffect(() => {
-        generateLiveStreamInputs();
-    },[]);
+    // useEffect(() => {
+    //     generateLiveStreamInputs();
+    // },[]);
 
     return (
         <div className="container mt-5">
