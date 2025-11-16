@@ -32,6 +32,7 @@ const cloudflareRouter = require("./routes/cloudflare");
 const metadataRouter = require("./routes/metadata");
 const analyticsRouter = require("./routes/analytics");
 const mailRouter = require("./routes/mail");
+const liveInputRouter = require("./routes/liveInput");
 
 // Registered routes
 app.use("/api/v1/auth", authRouter);
@@ -47,6 +48,7 @@ app.use("/api/v1/cloudflare", cloudflareRouter);
 app.use("/api/v1/metadata", metadataRouter);
 app.use("/api/v1/analytics", analyticsRouter);
 app.use("/api/v1/mail", mailRouter);
+app.use("/api/v1/liveInput", liveInputRouter);
 
 // Error handling middleware
 app.use(errorHandler);
