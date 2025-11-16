@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import api from "../../service/axios";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
+import { useEffect } from "react";
+import { showSuccess } from "../../utils/toasterMessage";
 
 function LiveStream() 
 {
@@ -13,7 +15,8 @@ function LiveStream()
         try 
         {
             setLoading(true);
-            const response = await api.post({ url: "/cloudflare/video/generate-live-key", payload: { title: "My Live Stream" } });
+            const response = await api.post({ url:"/cloudflare/video/generate-live-key", payload:{ title: "My Live Stream" }, enableSuccessMessage:false });
+            if(response.message === "Live stream key generated") showSuccess(response.message);
             const { uid, rtmps } = response.data;
             setLiveData({ uid, streamKey:rtmps.streamKey, rtmpsURL:rtmps.url });
         } 
@@ -27,6 +30,11 @@ function LiveStream()
         }
     };
 
+    // Fetch stream key on mount
+    useEffect(() => {
+        generateLiveStreamInputs();
+    },[]);
+
     return (
         <div className="container mt-5">
             <div className="row">
@@ -39,19 +47,19 @@ function LiveStream()
                             {/* UID */}
                             <div className="form-group">
                                 <label htmlFor="uid"> UID </label>
-                                <input type="text" value={liveData.uid} className="form-control" placeholder="UID" />
+                                <input type="text" value={liveData.uid} className="form-control" placeholder="UID" readOnly />
                             </div>
 
                             {/* Stream Key */}
                             <div className="form-group">
                                 <label htmlFor="uid"> Stream Key </label>
-                                <input type="text" value={liveData.streamKey} className="form-control" placeholder="Stream Key" />
+                                <input type="text" value={liveData.streamKey} className="form-control" placeholder="Stream Key" readOnly />
                             </div>    
 
                             {/* RTMPS URL */}
                             <div className="form-group">
                                 <label htmlFor="uid"> RTMPS URL </label>
-                                <input type="text" value={liveData.rtmpsURL} className="form-control" placeholder="RTMPS URL" />
+                                <input type="text" value={liveData.rtmpsURL} className="form-control" placeholder="RTMPS URL" readOnly />
                             </div>
 
                             {/* Button */}
