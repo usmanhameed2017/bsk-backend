@@ -1,22 +1,23 @@
 import { useEffect, useState } from 'react';
 import VideoPlayer from '../../components/VideoPlayer';
-import { customerCode } from '../../constants';
+import api from '../../service/axios';
 
 function Watch() 
 {
     // State
-    const [start, setStart] = useState(false);
+    const [streamUrl, setStreamUrl] = useState("");
 
     // Load on mount
     useEffect(() => {
-        setStart(true);
-        return () => setStart(false);
+        if(streamUrl) return;
+        api.get({ url:"/liveInput/stream" })
+        .then(response => setStreamUrl(response.data))
+        .catch(error => console.log("Error while fetching live streaming url:", error.message));
     },[]);
 
     return (
-        <div >
-            <VideoPlayer src={`https://customer-ldtwsxc39gd630ow.cloudflarestream.com/022f3c6a461c4d299b5f690c0f5e2ade/manifest/video.m3u8`} />
-
+        <div>
+            {streamUrl && <VideoPlayer src={streamUrl} /> }
         </div>
     );
 }
