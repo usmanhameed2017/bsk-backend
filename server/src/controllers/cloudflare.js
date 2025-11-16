@@ -1,3 +1,4 @@
+const { default: LiveInput } = require("../models/liveInput");
 const { cloudflare } = require("../service/cloudflare");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
@@ -33,10 +34,19 @@ const generateLiveStreamKey = async (request, response) => {
     {
         const { title = "Live Stream" } = request.body;
 
+        // Find live inputs
+        const liveInputs = await LiveInput.findOne();
+        if(liveInputs) return response.status(200).json(new ApiResponse(200, liveInputs, "Live stream key has been fetched"));
+
         // Generate live stream key from Cloudflare
         const liveData = await cloudflare.generateLiveStreamKey(title);
         if(!liveData) throw new ApiError(500, "Failed to generate live stream key");
-        console.log("Live inputs:", liveData);
+
+        // Prepare payload
+        const payload = { uid:liveData.uid, rtmps:liveData.rtmps, playback:liveData.rtmpsPlayback };
+        
+        // Save in db
+        await LiveInput.create({ uid:liveData.uid, rtmps:liveData.rtmps, playback:liveData.rtmpsPlayback });
 
         // Response
         return response.status(200).json(new ApiResponse(200, liveData, "Live stream key generated"));
