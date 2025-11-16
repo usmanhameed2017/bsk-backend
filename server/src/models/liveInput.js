@@ -9,7 +9,10 @@ const liveInputSchema = new Schema(
     rtmps:{ url:{ type:String, required:true }, streamKey:{ type:String, required:true }},
 
     // Playback
-    playback:{ url:{ type:String, required:true }, streamKey:{ type:String, required:true } }
+    playback:{ url:{ type:String, required:true }, streamKey:{ type:String, required:true } },
+
+    // WebRTC
+    webRTC:{ publishUrl:{ type:String, required:true }, playUrl:{ type:String, required:true } }    
 }, { timestamps: true });
 
 const LiveInput = model("LiveInput", liveInputSchema);
