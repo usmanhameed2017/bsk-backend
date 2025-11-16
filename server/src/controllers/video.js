@@ -37,6 +37,10 @@ const createVideo = async (request, response) => {
 const fetchVideos = async (request, response) => {
     try 
     {
+        // Sanitize profile ID
+        const id = request.user?.profileId || request.user?._id;
+        const profileObjectId = new Types.ObjectId(String(id));
+
         // Get category
         const category = request.params?.categoryName?.trim() || "All";
 
@@ -68,14 +72,31 @@ const fetchVideos = async (request, response) => {
             { $unwind:"$category" },
             {
                 $addFields:{
-                    categoryId:"$category._id"
+                    categoryId:"$category._id",
+                    category:"$category.name",
+                    hasLiked: { $in: [ profileObjectId, "$likedBy" ] },
+                    hasDisliked: {  $in: [ profileObjectId, "$dislikedBy" ] },                  
                 }
-            },            
+            },
+
+            // Is in watch list
             {
-                $addFields:{
-                    category:"$category.name"
+                $lookup: {
+                    from: "profiles",
+                    let: { videoId: "$_id" },
+                    pipeline: [
+                        { $match: { _id: profileObjectId } },
+                        {
+                            $project: {
+                                isInWatchlist: { $in: ["$$videoId", "$watchlist.videoId"] }
+                            }
+                        }
+                    ],
+                    as: "profileWatch"
                 }
-            },        
+            },
+            { $addFields: { inWatchlist: { $arrayElemAt: ["$profileWatch.isInWatchlist", 0] } } },
+            { $project: { profileWatch: 0 } },
             { $sort:{ createdAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
@@ -125,6 +146,10 @@ const addVideoToFeatured = async (request, response) => {
 const fetchFeaturedVideos = async (request, response) => {
     try 
     {
+        // Sanitize profile ID
+        const id = request.user?.profileId || request.user?._id;
+        const profileObjectId = new Types.ObjectId(String(id));
+
         // Pagination options
         const { page, limit, search } = request.paginate;
 
@@ -145,9 +170,31 @@ const fetchFeaturedVideos = async (request, response) => {
             { $unwind:"$category" },
             {
                 $addFields:{
-                    category:"$category.name"
+                    categoryId:"$category._id",
+                    category:"$category.name",
+                    hasLiked: { $in: [ profileObjectId, "$likedBy" ] },
+                    hasDisliked: {  $in: [ profileObjectId, "$dislikedBy" ] },                  
                 }
-            },            
+            },
+
+            // Is in watch list
+            {
+                $lookup: {
+                    from: "profiles",
+                    let: { videoId: "$_id" },
+                    pipeline: [
+                        { $match: { _id: profileObjectId } },
+                        {
+                            $project: {
+                                isInWatchlist: { $in: ["$$videoId", "$watchlist.videoId"] }
+                            }
+                        }
+                    ],
+                    as: "profileWatch"
+                }
+            },
+            { $addFields: { inWatchlist: { $arrayElemAt: ["$profileWatch.isInWatchlist", 0] } } },
+            { $project: { profileWatch: 0 } },         
             { $sort:{ createdAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
@@ -172,6 +219,10 @@ const fetchFeaturedVideos = async (request, response) => {
 const fetchTopTrendingVideos = async (request, response) => {
     try 
     {
+        // Sanitize profile ID
+        const id = request.user?.profileId || request.user?._id;
+        const profileObjectId = new Types.ObjectId(String(id));
+
         // Fixed limit
         const page = 1;
         const limit = 10;
@@ -196,9 +247,31 @@ const fetchTopTrendingVideos = async (request, response) => {
             { $unwind:"$category" },
             {
                 $addFields:{
-                    category:"$category.name"
+                    categoryId:"$category._id",
+                    category:"$category.name",
+                    hasLiked: { $in: [ profileObjectId, "$likedBy" ] },
+                    hasDisliked: {  $in: [ profileObjectId, "$dislikedBy" ] },                  
                 }
-            },            
+            },
+
+            // Is in watch list
+            {
+                $lookup: {
+                    from: "profiles",
+                    let: { videoId: "$_id" },
+                    pipeline: [
+                        { $match: { _id: profileObjectId } },
+                        {
+                            $project: {
+                                isInWatchlist: { $in: ["$$videoId", "$watchlist.videoId"] }
+                            }
+                        }
+                    ],
+                    as: "profileWatch"
+                }
+            },
+            { $addFields: { inWatchlist: { $arrayElemAt: ["$profileWatch.isInWatchlist", 0] } } },
+            { $project: { profileWatch: 0 } },            
             { $sort:{ viewsCount:-1, likesCount:-1, createdAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
@@ -223,6 +296,10 @@ const fetchTopTrendingVideos = async (request, response) => {
 const fetchSingleVideo = async (request, response) => {
     try 
     {
+        // Sanitize profile ID
+        const objectId = request.user?.profileId || request.user?._id;
+        const profileObjectId = new Types.ObjectId(String(objectId));
+
         // Sanitize ID
         const id = new Types.ObjectId(String(request.params.videoId)) || null;
         if(!id) throw new ApiError(404, "Video ID is missing");
@@ -242,9 +319,31 @@ const fetchSingleVideo = async (request, response) => {
             { $unwind:"$category" },
             {
                 $addFields:{
-                    category:"$category.name"
+                    categoryId:"$category._id",
+                    category:"$category.name",
+                    hasLiked: { $in: [ profileObjectId, "$likedBy" ] },
+                    hasDisliked: {  $in: [ profileObjectId, "$dislikedBy" ] },                  
                 }
             },
+
+            // Is in watch list
+            {
+                $lookup: {
+                    from: "profiles",
+                    let: { videoId: "$_id" },
+                    pipeline: [
+                        { $match: { _id: profileObjectId } },
+                        {
+                            $project: {
+                                isInWatchlist: { $in: ["$$videoId", "$watchlist.videoId"] }
+                            }
+                        }
+                    ],
+                    as: "profileWatch"
+                }
+            },
+            { $addFields: { inWatchlist: { $arrayElemAt: ["$profileWatch.isInWatchlist", 0] } } },
+            { $project: { profileWatch: 0 } }, 
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, isFeatured:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
         ]);
 
