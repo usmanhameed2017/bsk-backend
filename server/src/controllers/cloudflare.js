@@ -1,9 +1,7 @@
-const { default: LiveInput } = require("../models/liveInput");
+const LiveInput = require("../models/liveInput");
 const { cloudflare } = require("../service/cloudflare");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
-const { CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_TOKEN } = process.env;
-const axios = require("axios");
 
 // Generate direct tus resumable link
 const generateVideoDirectUploadURL = async (request, response) => {
