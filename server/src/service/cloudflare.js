@@ -81,9 +81,8 @@ class CloudFlareService
 
             // Get live inputs
             const response = await axios.post(baseUrl, null, { headers:headers });
-            const { uid, rtmps } = response.data.result;
-
-            return { uid, rtmps };
+            const { uid, rtmps, rtmpsPlayback } = response.data.result;
+            return { uid, rtmps, rtmpsPlayback };
         } 
         catch(error) 
         {
