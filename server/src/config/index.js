@@ -10,7 +10,7 @@ const corsOptions = {
 const cookieOptions = {
     httpOnly:true,
     secure:true,
-    maxAge: 1000 * 60 * 60 * 7, // 7 hours
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
     signed:true,
     sameSite:"none"
 };
