@@ -43,10 +43,19 @@ const generateLiveStreamKey = async (request, response) => {
         if(!liveData) throw new ApiError(500, "Failed to generate live stream key");
 
         // Prepare payload
-        const payload = { uid:liveData.uid, rtmps:liveData.rtmps, playback:liveData.rtmpsPlayback };
+        const payload = { 
+            uid: liveData.uid, 
+            rtmps: liveData.rtmps, 
+            playback: liveData.rtmpsPlayback,
+            webRTC: {
+                publishUrl: liveData.webRTC.url,
+                playUrl: liveData.webRTCPlayback.url
+            },
+            streamUrl:`https://customer-${process.env.CUSTOMER_CODE}.cloudflarestream.com/${liveData.uid}/manifest/video.m3u8`
+        };
         
         // Save in db
-        await LiveInput.create({ uid:liveData.uid, rtmps:liveData.rtmps, playback:liveData.rtmpsPlayback });
+        await LiveInput.create(payload);
 
         // Response
         return response.status(200).json(new ApiResponse(200, liveData, "Live stream key generated"));
