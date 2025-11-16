@@ -1,7 +1,6 @@
-import { Schema, model } from "mongoose";
+const { Schema, model } = require("mongoose");
 
-const liveInputSchema = new Schema(
-{
+const liveInputSchema = new Schema({
     // UID
     uid:{ type:String, required:true, unique:true },
 
@@ -18,6 +17,7 @@ const liveInputSchema = new Schema(
     streamUrl:{ type:String, required:true }
 }, { timestamps: true });
 
+// Model
 const LiveInput = model("LiveInput", liveInputSchema);
 
-export default LiveInput;
+module.exports = LiveInput;
