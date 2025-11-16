@@ -186,9 +186,31 @@ const fetchWatchList = async (request, response) => {
             { $unwind:"$category" },
             {
                 $addFields:{
-                    category:"$category.name"
+                    categoryId:"$category._id",
+                    category:"$category.name",
+                    hasLiked: { $in: [ profileId, "$likedBy" ] },
+                    hasDisliked: {  $in: [ profileId, "$dislikedBy" ] },                  
                 }
-            },            
+            },
+
+            // Is in watch list
+            {
+                $lookup: {
+                    from: "profiles",
+                    let: { videoId: "$_id" },
+                    pipeline: [
+                        { $match: { _id: profileId } },
+                        {
+                            $project: {
+                                isInWatchlist: { $in: ["$$videoId", "$watchlist.videoId"] }
+                            }
+                        }
+                    ],
+                    as: "profileWatch"
+                }
+            },
+            { $addFields: { inWatchlist: { $arrayElemAt: ["$profileWatch.isInWatchlist", 0] } } },
+            { $project: { profileWatch: 0 } },            
             {
                 $addFields: {
                     sortIndex: {
@@ -251,9 +273,31 @@ const fetchWatchHistory = async (request, response) => {
             { $unwind:"$category" },
             {
                 $addFields:{
-                    category:"$category.name"
+                    categoryId:"$category._id",
+                    category:"$category.name",
+                    hasLiked: { $in: [ profileId, "$likedBy" ] },
+                    hasDisliked: {  $in: [ profileId, "$dislikedBy" ] },                  
                 }
-            },            
+            },
+
+            // Is in watch list
+            {
+                $lookup: {
+                    from: "profiles",
+                    let: { videoId: "$_id" },
+                    pipeline: [
+                        { $match: { _id: profileId } },
+                        {
+                            $project: {
+                                isInWatchlist: { $in: ["$$videoId", "$watchlist.videoId"] }
+                            }
+                        }
+                    ],
+                    as: "profileWatch"
+                }
+            },
+            { $addFields: { inWatchlist: { $arrayElemAt: ["$profileWatch.isInWatchlist", 0] } } },
+            { $project: { profileWatch: 0 } },            
             {
                 $addFields: {
                     sortIndex: {
@@ -420,9 +464,31 @@ const fetchLikedVideos = async (request, response) => {
             { $unwind:"$category" },
             {
                 $addFields:{
-                    category:"$category.name"
+                    categoryId:"$category._id",
+                    category:"$category.name",
+                    hasLiked: { $in: [ profileId, "$likedBy" ] },
+                    hasDisliked: {  $in: [ profileId, "$dislikedBy" ] },                  
                 }
-            },            
+            },
+
+            // Is in watch list
+            {
+                $lookup: {
+                    from: "profiles",
+                    let: { videoId: "$_id" },
+                    pipeline: [
+                        { $match: { _id: profileId } },
+                        {
+                            $project: {
+                                isInWatchlist: { $in: ["$$videoId", "$watchlist.videoId"] }
+                            }
+                        }
+                    ],
+                    as: "profileWatch"
+                }
+            },
+            { $addFields: { inWatchlist: { $arrayElemAt: ["$profileWatch.isInWatchlist", 0] } } },
+            { $project: { profileWatch: 0 } },           
             { $sort:{ updatedAt:-1 } },
             { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, isPublished:0, isFeatured:0, __v:0 } }
         ]);
