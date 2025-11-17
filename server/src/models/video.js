@@ -47,7 +47,7 @@ const videoSchema = new Schema({
     dislikesCount: { type: Number, default: 0 },
 
     // Flags
-    isPublished: { type: Boolean, default: true },
+    isPublished: { type: Boolean, default: false },
     isFeatured: { type: Boolean, default: false },
 
     // Owner
