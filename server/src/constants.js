@@ -1,6 +1,6 @@
 // Ports and origins
 const port = process.env.PORT || 8000;
-const origin = process.env.ORIGIN;
+const allowedOrigins = [process.env.WEB_ORIGIN, process.env.ADMIN_ORIGIN];
 
 // Database
 const mongoURL = process.env.MONGO_URL;
@@ -29,6 +29,7 @@ const categories = ["All", "Movie", "TV-Show", "Documentary", "Short-Film"];
 module.exports = { 
     port, 
     origin, 
+    allowedOrigins,
     mongoURL, 
     dbName, 
     accessTokenSecret, 
