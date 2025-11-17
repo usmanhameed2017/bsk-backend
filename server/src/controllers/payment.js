@@ -8,6 +8,7 @@ const { isProduction, emptyArray } = require("../constants");
 const Subscription = require("../models/subscription");
 const Payment = require("../models/payment");
 const { isValidObjectId } = require("mongoose");
+const { deviceDetector } = require("../utils/deviceDetector");
 
 // Fetch all payments
 const fetchAllPayments = async (request, response) => {
@@ -75,6 +76,9 @@ const createStripeCheckoutSession = async (request, response) => {
         if(Number(monthCount) !== Number(subscription.monthCount)) throw new ApiError(400, "Month count mismatch");
         if(Number(amount) !== Number(subscription.price)) throw new ApiError(400, "Amount mismatch");
 
+        // Detect device type
+        const { deviceType } = deviceDetector(request);
+
         // Stripe instance
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -98,7 +102,7 @@ const createStripeCheckoutSession = async (request, response) => {
                 },
                 quantity: 1,
             }],
-            metadata: { _id:String(user._id), plan, description, monthCount, amount:amount },
+            metadata: { _id:String(user._id), plan, description, monthCount, amount:amount, deviceType:deviceType },
             success_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/cancel`
         });
@@ -140,7 +144,7 @@ const verifyStripePayment = async (request, response) => {
         if(session.payment_status === "paid") 
         {
             // Get metadata
-            const { _id, plan, description, monthCount, amount } = session.metadata;
+            const { _id, plan, description, monthCount, amount, deviceType } = session.metadata;
             if(!isValidObjectId(_id)) throw new ApiError(400, "Invalid Mongodb ID inside metadata");
 
             // Get subscription dates
@@ -160,8 +164,11 @@ const verifyStripePayment = async (request, response) => {
             if(!payment) throw new ApiError(400, "Failed to add payment in DB")
             if(!user) throw new ApiError(400, "Failed to save subscription in DB");
 
-            // Response
-            return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
+            // Response for mobile
+            if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
+
+            // Response for desktop/web
+            return response.status(303).redirect(process.env.WEB_ORIGIN);
         } 
         else 
         {
@@ -210,6 +217,9 @@ const createPayPalOrder = async (request, response) => {
         if(Number(monthCount) !== Number(subscription.monthCount)) throw new ApiError(400, "Month count mismatch");
         if(Number(amount) !== Number(subscription.price)) throw new ApiError(400, "Amount mismatch");
 
+        // Detect device type
+        const { deviceType } = deviceDetector(request);        
+
         // Create order request
         const orderRequest = new paypal.orders.OrdersCreateRequest();
         orderRequest.requestBody({
@@ -224,7 +234,7 @@ const createPayPalOrder = async (request, response) => {
             }],
             application_context: {
                 brand_name: "BSK-TV",
-                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?_id=${user._id}&plan=${plan}&description=${description}&monthCount=${monthCount}&amount=${amount}`,
+                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?_id=${user._id}&plan=${plan}&description=${description}&monthCount=${monthCount}&amount=${amount}&deviceType=${deviceType}`,
                 cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/cancel`,
             },
         });
@@ -249,7 +259,7 @@ const capturePayPalOrder = async (request, response) => {
     try 
     {
         // Get token from query string
-        const { token, _id, plan, description, monthCount, amount } = request.query;
+        const { token, _id, plan, description, monthCount, amount, deviceType } = request.query;
         if(!token || !_id || !plan) throw new ApiError(400, "Missing required fields");
         if(!isValidObjectId(_id)) throw new ApiError(400, "Invalid Mongodb ID inside query paramter");
 
@@ -283,8 +293,11 @@ const capturePayPalOrder = async (request, response) => {
             if(!payment) throw new ApiError(400, "Failed to add payment in DB")
             if(!user) throw new ApiError(400, "Failed to save subscription in DB");
 
-            // Response
-            return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
+            // Response for mobile
+            if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
+
+            // Response for desktop/web
+            return response.status(303).redirect(process.env.WEB_ORIGIN);            
         } 
         else 
         {
