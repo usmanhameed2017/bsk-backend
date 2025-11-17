@@ -323,13 +323,8 @@ function Videos()
 
                     {/* Genre */}
                     <div className="form-group mb-2">
-                        <label htmlFor="genres"> Genre </label>
-                        <Input type="select" name="genres" className={`form-control`} multiple>
-                            <option value="" disabled> Select </option>
-                            {genres.map(genre => (
-                                <option value={genre?.name} key={genre?.name}> { genre?.name } </option>
-                            ))}
-                        </Input>
+                        <label htmlFor="genres"> Genres </label>
+                        <Input type="checkbox" name="genres" options={genres.map(genre => genre.name)} />
                     </div>
 
                     {/* Language */}
