@@ -28,7 +28,6 @@ const categories = ["All", "Movie", "TV-Show", "Documentary", "Short-Film"];
 
 module.exports = { 
     port, 
-    origin, 
     allowedOrigins,
     mongoURL, 
     dbName, 
