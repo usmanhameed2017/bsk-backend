@@ -219,6 +219,104 @@ Introduced three major content discovery features to enhance engagement and impr
 
 📈 **Boosted Engagement** — These features collectively enrich the content ecosystem, empowering users to explore what’s popular, what’s curated, and what they personally love — all in one seamless interface.
 
+---
+
+**📅 12th November, 2025**
+
+#### Feature 🚀 TUS Resumable Upload Integration (Cloudflare Stream)
+
+Successfully integrated TUS resumable upload support to enable fast, reliable, and interruption-proof video uploads directly from the admin dashboard.
+
+**🔗 Resumable Upload URL Generation** — Added a backend workflow that securely generates a **TUS upload URL** using **Cloudflare Stream’s API**. This URL is returned to the frontend, enabling chunk-based uploading without needing to upload files through the server.
+
+**📤 Direct Chunk Uploading** — Implemented a seamless uploader where the video is sent directly from the client to Cloudflare Stream in small chunks. If the connection drops, the upload resumes from the last completed chunk — ensuring zero data loss and maximum reliability.
+
+**🔄 Seamless Dashboard Integration** — The entire upload lifecycle — from URL creation, chunk progress, resume support, to final completion — is fully integrated into the admin dashboard. Admins can monitor progress in real-time.
+
+**⚙️ Optimized for Large Files** — Designed the upload pipeline to handle multi-GB videos efficiently using TUS protocol features like partial uploads, chunk offset validation, and automatic retries for unstable connections.
+
+**🎯 End-to-End Automation** — Once the upload completes, Cloudflare automatically processes the video, and the backend saves the resulting videoId, metadata, and playback details — creating a smooth, fully automated workflow from upload to publish.
+
+**📈 Reliable & Scalable** — This TUS-powered integration ensures admins can upload large media files faster, safer, and more reliably — delivering a professional-grade experience similar to YouTube Studio or Vimeo’s uploader.
+
+---
+
+**📅 13th November, 2025**
+
+#### Feature 📊 Dynamic Analytics Dashboard with Chart.js
+
+Developed a clean, optimized, responsive, and fully dynamic analytics dashboard powered by **Chart.js** and optimized data fetched for analytics through optimized MongoDB queries.
+
+**📥 Optimized MongoDB Analytics Query** — Built a highly efficient aggregation pipeline to fetch all key analytics — including total users, total videos, daily signups, most views, most likes, category + genre stats. Each metric is processed server-side using selective projections and grouping to ensure fast responses even with large datasets.
+
+**📌 Clean & Minimal Chart.js Design** — Implemented beautifully structured visualizations using Chart.js with a modern UI approach. The charts are rendered with smooth animations, rounded edges, and clear labels to ensure readability and a professional dashboard feel.
+
+**🔄 Dynamic Data Binding** — Connected the aggregation results directly to the chart datasets. As soon as analytics data updates on the server, the charts automatically refresh with new values — no manual updates needed. This makes the dashboard fully reactive and always up-to-date.
+
+**⚡ Real-Time Insights at a Glance** — Admins can now instantly view daily trends, top-performing videos, user growth, and other performance metrics in a visually clean format.
+
+**📈 Enhanced Decision-Making** — This analytics dashboard empowers admin users with meaningful, real-time insights, helping them make data-driven decisions for content strategy, user engagement, and platform growth.
+
+---
+
+**📅 15th November, 2025**
+
+#### Feature 🎥 Live Stream, RTMPS Streaming & WebRTC Playback Integration
+
+Implemented a complete live streaming pipeline by integrating Live Inputs, RTMPS ingest, and WebRTC playback, enabling creators to stream in real time with ultra-low latency.
+
+**📡 Live Inputs Integration** — Connected the backend with Cloudflare’s Live Inputs API to dynamically generate secure live inputs. Each live input creates a dedicated RTMPS ingest URL, allowing creators to broadcast directly from OBS, mobile streaming apps, or hardware encoders.
+
+**🔗 Auto-Generated RTMPS Stream URL** — When a new live stream is initialized, the system automatically requests Cloudflare to generate an RTMPS URL along with a unique stream key. These credentials are returned to the dashboard, giving admins/creators an instant way to start broadcasting without manual configuration.
+
+**⚙️ Seamless WebRTC Playback Setup** — Configured Cloudflare WebRTC playback endpoints, allowing viewers to watch livestreams in near-real-time with minimal delay. The frontend player uses the WebRTC playback URL to deliver a buffer-less streaming experience directly in the browser.
+
+**🚀 Unified Streaming Flow** — From ingest to playback, the entire workflow is synchronized:
+
+Creator starts stream → RTMPS sends live feed to Cloudflare
+
+Cloudflare transcodes + distributes → WebRTC playback becomes active
+
+Viewer opens the player → Real-time stream delivered instantly
+
+**📈 Result: Real-Time Streaming, Fully Integrated** — The streaming module enables high-quality, low-latency live broadcasts, delivering a professional, scalable, and modern live streaming experience similar to YouTube Live or Twitch — but fully customized.
+
+---
+
+**📅 17th November, 2025**
+
+#### Feature 🚀 Video Publishing Controls & Intelligent Device Detection for Payments
+
+Today’s update introduces two powerful backend enhancements — a video publishing workflow and a smart device detector helper that improves payment flow handling across mobile, tablet, and web platforms.
+
+**🎬 Video Publish/Unpublish System** — A dedicated publishing mechanism was implemented to give admins full control over what content goes live.
+
+Added isPublished flag at the video level
+
+Admins can publish/unpublish videos instantly from the dashboard
+
+Regular users now only see published videos, while admins see all videos, ensuring a clean and moderated content library
+
+Aggregation pipelines were updated to apply conditional filters based on the authenticated user's role
+
+✨ This ensures a polished and professionally managed content release process across the platform.
+
+**📱 Smart Device Detector for Payments** — To streamline the payment flow across different platforms, a device detection helper was built that identifies whether the incoming request is from: **Mobile** or **Desktop/Webview**
+
+Using the incoming **User-Agent** header, the helper now classifies the device type and provides a clean, reusable result.
+
+**💳 Improved Payment Handling** — By integrating the device detector into the Payment's callback logic:
+
+Mobile users receive a JSON response for seamless in-app payment verification
+
+Web/desktop users are redirected to the web origin using HTTP 303
+
+Mobile WebView users can now be redirected back into the app using custom deep-link URIs.
+
+This ensures a consistently smooth payment experience regardless of where the request originates.
+
+---
+
 ### 🏁 Conclusion
 
 BSK-TV Backend stands as the core engine of a next-gen entertainment platform —
