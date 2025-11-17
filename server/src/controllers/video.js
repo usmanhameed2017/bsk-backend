@@ -129,6 +129,31 @@ const fetchVideos = async (request, response) => {
     }
 };
 
+// Add video to published
+const addVideoToPublished = async (request, response) => {
+    try 
+    {
+        // Sanitize Video ID
+        const { videoId } = request.params;
+        if(!videoId) throw new ApiError(404, "Video ID is missing");
+        if(!isValidObjectId(videoId)) throw new ApiError(400, "Invalid mongodb ID");
+
+        const { isPublished } = request.body;
+        const video = await Video.findByIdAndUpdate(videoId, { isPublished }, { new:true });
+        if(!video) throw new ApiError(404, "Video not found");
+
+        // Message
+        const message = video.isPublished ? "Video has been published" : "Video has removed from published";
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, { _id:videoId, isPublished:video.isPublished }, message));
+    }
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
 // Add video to featured
 const addVideoToFeatured = async (request, response) => {
     try 
@@ -534,5 +559,5 @@ const dislikeVideo = async (request, response) => {
     }
 };
 
-module.exports = { createVideo, fetchVideos, addVideoToFeatured, fetchFeaturedVideos, 
+module.exports = { createVideo, fetchVideos, addVideoToFeatured, addVideoToPublished, fetchFeaturedVideos,
 fetchTopTrendingVideos, fetchSingleVideo, updateVideo, deleteVideo, likeVideo, dislikeVideo };

@@ -169,6 +169,29 @@ function Videos()
     const view = useCallback((payload) => {
         navigate("/dashboard/videos/view", { state:payload });
     },[]);
+
+    // Handle toggle published
+    const handleTogglePublished = useCallback(async ({ _id, isPublished }) => {
+        try 
+        {
+            const updatedStatus = !isPublished;
+            setEditFormValues({ ...editFormValues, isPublished:updatedStatus });
+            // Update optimistically
+            setVideos(prev => ({
+                ...prev,
+                docs: prev.docs.map(video =>
+                    video._id === _id ? { ...video, isPublished: updatedStatus } : video
+                )
+            }));
+
+            await api.patch({ url:`video/published/add/${_id}`, payload:{ isPublished:updatedStatus } });
+            setReload(prev => !prev);
+        } 
+        catch(error) 
+        {
+            console.log("Failed to set video to featured:", error.message);
+        }
+    },[]);    
     
     // Handle toggle featured
     const handleToggleFeatured = useCallback(async ({ _id, isFeatured }) => {
@@ -204,6 +227,18 @@ function Videos()
         { name: "Views", selector: row => row?.viewsCount || 0 },
         { name: "Likes", selector: row => row?.likesCount || 0 },
         { name: "Dislikes", selector: row => row?.dislikesCount || 0, width:"120px" },
+        // Is published
+        {
+            name: "Published",
+            width: "120px",
+            cell: row => (
+                <label className="switch">
+                    <input type="checkbox" checked={row?.isPublished} onChange={() => handleTogglePublished(row)} />
+                    <span className="slider round"></span>
+                </label>
+            ),
+        },  
+        // Is featured   
         {
             name: "Featured",
             width: "120px",
