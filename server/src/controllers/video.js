@@ -58,9 +58,13 @@ const fetchVideos = async (request, response) => {
             searchFilter = search ? { title:{ $regex:search, $options:"i" }, category } : { category };
         }
 
+        // Get role
+        const role = request.user?.role || "user";
+        if(role !== "admin") searchFilter.isPublished = true;
+
         // Aggregation
         const aggregation = Video.aggregate([
-            { $match:{ ...searchFilter, isPublished:true } },
+            { $match: searchFilter },
             {
                 $lookup:{
                     from:"categories",
