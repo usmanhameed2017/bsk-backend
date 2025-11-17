@@ -62,6 +62,14 @@ const fetchVideos = async (request, response) => {
         const role = request.user?.role || "user";
         if(role !== "admin") searchFilter.isPublished = true;
 
+        // Set projection
+        let projection = { viewedBy:0, likedBy:0, dislikedBy:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0 };
+        if(role !== "admin")
+        {
+            projection.isPublished = 0;
+            projection.isFeatured = 0;
+        }
+
         // Aggregation
         const aggregation = Video.aggregate([
             { $match: searchFilter },
@@ -102,7 +110,7 @@ const fetchVideos = async (request, response) => {
             { $addFields: { inWatchlist: { $arrayElemAt: ["$profileWatch.isInWatchlist", 0] } } },
             { $project: { profileWatch: 0 } },
             { $sort:{ createdAt:-1 } },
-            { $project:{ viewedBy:0, likedBy:0, dislikedBy:0, isPublished:0, uploadedBy:0, createdAt:0, updatedAt:0, __v:0} }
+            { $project:projection }
         ]);
 
         // Execute query
