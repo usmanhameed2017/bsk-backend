@@ -1,4 +1,3 @@
-const Category = require("../models/category");
 const Video = require("../models/video");
 const { cloudflare } = require("../service/cloudflare");
 const ApiError = require("../utils/ApiError");
@@ -12,7 +11,11 @@ const createVideo = async (request, response) => {
         // Sanitize required fields
         const { title, video } = request.body;
         if(!title) throw new ApiError(400, "Video title is required");
-        // if(!video?.url) throw new ApiError(400, "Video url is required");
+        if(!video?.url) throw new ApiError(400, "Video url is required");
+
+        // Set video and thumbnail url
+        request.body.video.url = video.url?.replace("{{customerCode}}", process.env.CUSTOMER_CODE);
+        request.body.video.thumbnailUrl = video.thumbnailUrl?.replace("{{customerCode}}", process.env.CUSTOMER_CODE);
 
         // Uploaded by logged-in admin
         request.body.uploadedBy = request.user?._id || null;

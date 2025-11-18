@@ -117,13 +117,13 @@ function Videos()
                         setUploadingStatus("completed");
 
                         // Set video url
-                        const url = `https://customer-${customerCode}.cloudflarestream.com/${uid}/manifest/video.m3u8`;
+                        const url = `https://customer-{{customerCode}}.cloudflarestream.com/${uid}/manifest/video.m3u8`;
 
                         // Prepare video object
                         const video = { 
-                            url:url, 
-                            uid, 
-                            thumbnailUrl:`https://customer-${customerCode}.cloudflarestream.com//${uid}/thumbnails/thumbnail.jpg?time=200s&height=270`
+                            uid,
+                            url:url,
+                            thumbnailUrl:`https://customer-{{customerCode}}.cloudflarestream.com//${uid}/thumbnails/thumbnail.jpg?time=200s&height=270`
                         };
                         
                         delete payload._id;
