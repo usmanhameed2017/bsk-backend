@@ -1,6 +1,7 @@
 const Profile = require("../models/profile");
 const User = require("../models/user");
 const Video = require("../models/video");
+const { deleteCacheByPattern } = require("../redis/cache");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const { isValidObjectId, Types } = require("mongoose");
@@ -382,6 +383,9 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
 
         // Prepare payload
         const payload = { fieldName, total:profile[fieldName]?.length || 0 };
+
+        // Delete old cache
+        await deleteCacheByPattern("video*");        
 
         // Response
         return response.status(200).json(new ApiResponse(200, payload, successMessage));

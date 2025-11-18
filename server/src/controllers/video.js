@@ -1,4 +1,5 @@
 const Video = require("../models/video");
+const { getCache, setCache, deleteCacheByPattern } = require("../redis/cache");
 const { cloudflare } = require("../service/cloudflare");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
@@ -49,6 +50,15 @@ const fetchVideos = async (request, response) => {
 
         // Pagination options
         const { page, limit, search } = request.paginate;
+
+        // Build cache key
+        const cacheKey = `videos:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cachedData = await getCache(cacheKey);   
+        if(cachedData)
+        {
+            console.log("Serving from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Videos have been fetched"));
+        } 
 
         // Search filter
         let searchFilter;
@@ -122,6 +132,9 @@ const fetchVideos = async (request, response) => {
         // If not found
         if(videos.docs.length <= 0) return response.status(200)
         .json(new ApiResponse(200, { docs:[], totalDocs:0, totalPages:0 }, `No videos found in the ${category === 'all' ? 'library' : category}.`));
+
+        // Set cache
+        await setCache(cacheKey, videos, 60 * 5);
 
         // Response
         return response.status(200).json(new ApiResponse(200, videos, "Videos have been fetched"));
@@ -345,6 +358,15 @@ const fetchSingleVideo = async (request, response) => {
         if(!id) throw new ApiError(404, "Video ID is missing");
         if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
+        // Build cache key
+        const cacheKey = `video:${id}`; 
+        const cachedData = await getCache(cacheKey);   
+        if(cachedData)
+        {
+            console.log("Serving single video from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "A video has been fetched"));
+        }
+
         // Find video
         const video = await Video.aggregate([
             { $match:{ _id:id, isPublished:true } },
@@ -390,6 +412,9 @@ const fetchSingleVideo = async (request, response) => {
         // If not found
         if(!video.length) throw new ApiError(404, "Video not found");
 
+        // Set cache
+        await setCache(cacheKey, video, 60 * 5);
+
         // Response
         return response.status(200).json(new ApiResponse(200, video, "A video has been fetched")); 
     } 
@@ -423,6 +448,9 @@ const updateVideo = async (request, response) => {
         .select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured").lean();
         if(!result) throw new ApiError(404, "Video not found");
 
+        // Delete old cache
+        await deleteCacheByPattern("video*");
+
         // Response
         return response.status(200).json(new ApiResponse(200, result, "Video details has been updated")); 
     } 
@@ -454,6 +482,9 @@ const deleteVideo = async (request, response) => {
 
         // Delete from DB
         await Video.findByIdAndDelete(id);
+
+        // Delete old cache
+        await deleteCacheByPattern("video*");        
 
         // Response
         return response.status(200).json(new ApiResponse(200, video, "Video has been deleted")); 
@@ -497,6 +528,11 @@ const likeVideo = async (request, response) => {
             // Exclude like
             const result = await Video.findByIdAndUpdate(videoId, { $pull:{ likedBy:profileId }, $inc:{ likesCount:-1 }}, { new:true });
             const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };   
+
+            // Delete old cache
+            await deleteCacheByPattern("video*");            
+
+            // Response
             return response.status(200).json(new ApiResponse(200, payload, "Like removed"));
         }
         else
@@ -504,6 +540,11 @@ const likeVideo = async (request, response) => {
             // Include like
             const result = await Video.findByIdAndUpdate(videoId, { $addToSet:{ likedBy:profileId }, $inc:{ likesCount:1 } }, { new:true });
             const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };
+
+            // Delete old cache
+            await deleteCacheByPattern("video*");            
+
+            // Response
             return response.status(200).json(new ApiResponse(200, payload, "Video liked"));             
         }
     } 
@@ -545,7 +586,12 @@ const dislikeVideo = async (request, response) => {
         {
             // Exclude dislike
             const result = await Video.findByIdAndUpdate(videoId, { $pull:{ dislikedBy:profileId }, $inc:{ dislikesCount:-1 }}, { new:true });
-            const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };   
+            const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount }; 
+            
+            // Delete old cache
+            await deleteCacheByPattern("video*");  
+            
+            // Response
             return response.status(200).json(new ApiResponse(200, payload, "Dislike removed"));
         }
         else
@@ -553,6 +599,11 @@ const dislikeVideo = async (request, response) => {
             // Include dislike
             const result = await Video.findByIdAndUpdate(videoId, { $addToSet:{ dislikedBy:profileId }, $inc:{ dislikesCount:1 } }, { new:true });
             const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };
+
+            // Delete old cache
+            await deleteCacheByPattern("video*");     
+            
+            // Response
             return response.status(200).json(new ApiResponse(200, payload, "Video disliked"));
         }
     } 
