@@ -11,7 +11,7 @@ import sweetAlert from "../../utils/sweetAlert2";
 import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
-import { ageRatings, customerCode } from "../../constants";
+import { ageRatings } from "../../constants";
 import { showError } from "../../utils/toasterMessage";
 import UploadProgress from "../../components/UploadProgress";
 import { cloudflare } from "../../service/cloudflare";
