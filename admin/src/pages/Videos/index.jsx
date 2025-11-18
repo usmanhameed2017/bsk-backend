@@ -120,7 +120,12 @@ function Videos()
                         const url = `https://customer-${customerCode}.cloudflarestream.com/${uid}/manifest/video.m3u8`;
 
                         // Prepare video object
-                        const video = { url:url, uid, thumbnailUrl:"" };
+                        const video = { 
+                            url:url, 
+                            uid, 
+                            thumbnailUrl:`https://customer-${customerCode}.cloudflarestream.com//${uid}/thumbnails/thumbnail.jpg?time=200s&height=270`
+                        };
+                        
                         delete payload._id;
                         await api.post({ url: "/video", payload: { ...payload, video } });
                         setUploadingStatus("none");
