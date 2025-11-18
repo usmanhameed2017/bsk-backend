@@ -4,9 +4,6 @@ export const backendURL = import.meta.env.VITE_BACKEND_URL;
 // Web logo
 export const webLogo = import.meta.env.VITE_WEB_LOGO;
 
-// Cloudflare customer code
-export const customerCode = import.meta.env.VITE_CUSTOMER_CODE;
-
 // Allowed image type
 export const allowedImageTypes = ["image/png", "image/jpg", "image/jpeg", "image/webp", "image/gif"];
 
