@@ -112,7 +112,7 @@ function Subscriptions()
     const columns = [
         { name: "SR.NO", cell: (row, index) => subscriptions.pagingCounter + index, sortable: true, width:"120px" },
         { name: "Name", selector: row => row.name, sortable:true },
-        { name: "Description", selector: row => row.description },
+        { name: "Description", selector: row => row.description, width:"700px" },
         { name: "Month Count Duration", selector: row => row.monthCount },
         { name: "Price", selector: row => row.price || 0 },
         { 
@@ -146,7 +146,7 @@ function Subscriptions()
 
         // Description
         description: Yup.string()
-        .max(99, "Description must not be longer than 30 characters"),
+        .max(300, "Description must not be longer than 300 characters"),
         
         // Month count
         monthCount: Yup.number()
