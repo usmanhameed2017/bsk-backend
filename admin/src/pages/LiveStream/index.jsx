@@ -3,6 +3,7 @@ import api from "../../service/axios";
 import { useEffect } from "react";
 import { showSuccess } from "../../utils/toasterMessage";
 import CopyInput from "../../components/CopyInput";
+import Animation from "../../components/Animation";
 
 function LiveStream() 
 {
@@ -36,27 +37,29 @@ function LiveStream()
     },[]);
 
     return (
-        <div className="container mt-5">
-            <div className="row">
-                <div className="col-md-6 mx-auto">
-                    <div className="card shadow">
-                        <div className="card-header">
-                            <h2 className="text-center" style={{ color:"#ff3333" }}> LIVE STREAM INPUTS </h2>
-                        </div>
-                        <div className="card-body">
-                            {/* RTMPS URL */}
-                            <CopyInput label="RTMPS URL" value={liveData.rtmpsURL} shortValue={`${liveData.rtmpsURL.substring(0, 50)}`} />
+        <Animation type="page">
+            <div className="container mt-5">
+                <div className="row">
+                    <div className="col-md-6 mx-auto">
+                        <div className="card shadow">
+                            <div className="card-header">
+                                <h2 className="text-center" style={{ color:"#ff3333" }}> LIVE STREAM INPUTS </h2>
+                            </div>
+                            <div className="card-body">
+                                {/* RTMPS URL */}
+                                <CopyInput label="RTMPS URL" value={liveData.rtmpsURL} shortValue={`${liveData.rtmpsURL.substring(0, 50)}`} />
 
-                            {/* Stream Key */}
-                            <CopyInput label="Stream Key" value={liveData.streamKey} shortValue={`${liveData.streamKey.substring(0, 50)}...`} />  
+                                {/* Stream Key */}
+                                <CopyInput label="Stream Key" value={liveData.streamKey} shortValue={`${liveData.streamKey.substring(0, 50)}...`} />  
 
-                            {/* Stream URL */}
-                            <CopyInput label="Stream URL" value={liveData.streamUrl} shortValue={`${liveData.streamUrl.substring(0, 50)}...`} />                          
+                                {/* Stream URL */}
+                                <CopyInput label="Stream URL" value={liveData.streamUrl} shortValue={`${liveData.streamUrl.substring(0, 50)}...`} />                          
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </Animation>
     );
 }
 
