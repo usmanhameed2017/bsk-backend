@@ -134,7 +134,7 @@ const fetchVideos = async (request, response) => {
         .json(new ApiResponse(200, { docs:[], totalDocs:0, totalPages:0 }, `No videos found in the ${category === 'all' ? 'library' : category}.`));
 
         // Set cache
-        await setCache(cacheKey, videos, 60 * 5);
+        await setCache(cacheKey, videos);
 
         // Response
         return response.status(200).json(new ApiResponse(200, videos, "Videos have been fetched"));
@@ -413,7 +413,7 @@ const fetchSingleVideo = async (request, response) => {
         if(!video.length) throw new ApiError(404, "Video not found");
 
         // Set cache
-        await setCache(cacheKey, video, 60 * 5);
+        await setCache(cacheKey, video);
 
         // Response
         return response.status(200).json(new ApiResponse(200, video, "A video has been fetched")); 
