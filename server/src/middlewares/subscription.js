@@ -1,4 +1,5 @@
 const User = require("../models/user");
+const { deleteCacheByPattern } = require("../redis/cache");
 const ApiError = require("../utils/ApiError");
 
 // Check active subscription
@@ -22,7 +23,12 @@ const verifySubscription = async (request, response, next) => {
         if(new Date(subscription.endDate) < currentDate)
         {
             // Subscription expired
-            await User.updateOne({ uid:uid }, { $set:{ "subscription.isActive":false, "subscription.status":"expired" } });
+            const user = await User.updateOne({ uid:uid }, { $set:{ "subscription.isActive":false, "subscription.status":"expired" } });
+
+            // Delete old cache
+            await deleteCacheByPattern("users*");
+            await deleteCacheByPattern(`user:${user._id}*`);
+            await deleteCacheByPattern(`user:${uid}*`);
             throw new ApiError(403, "Your subscription has been expired! Please renew");
         }
 
