@@ -13,6 +13,7 @@ const fs = require("fs");
 const path = require("path");
 const sendEmail = require("../service/mailer");
 const { getAccessToken } = require("../utils/getAccessToken");
+const { deleteCacheByPattern, setCache } = require("../redis/cache");
 
 // Signup with email
 const signupWithEmail = async (request, response) => {
@@ -28,6 +29,11 @@ const signupWithEmail = async (request, response) => {
 
         // Prepare payload with
         const payload = await User.findById(user._id).select("subscription role profiles isVerified createdAt");
+
+        // Delete old cache
+        await deleteCacheByPattern("users*");
+
+        // Response
         return response.status(201).json(new ApiResponse(201, payload, "User created"));
     } 
     catch (error) 
@@ -48,6 +54,10 @@ const verifyEmail = async (request, response) => {
 
         // Prepare payload
         const payload = { uid, email, isVerified:user.isVerified };
+
+        // Delete old cache
+        await deleteCacheByPattern("users*");
+        await deleteCacheByPattern(`user:${user._id}*`);       
 
         // Response
         return response.status(200).json(new ApiResponse(200, payload, "Email has been verified"));
@@ -72,6 +82,11 @@ const signupWithPhone = async (request, response) => {
 
         // Prepare payload with
         const payload = await User.findById(user._id).select("subscription role profiles isVerified createdAt");
+
+        // Delete old cache
+        await deleteCacheByPattern("users*");
+        
+        // Response
         return response.status(201).json(new ApiResponse(201, payload, "User created"));
     } 
     catch (error) 
@@ -92,6 +107,10 @@ const verifyPhone = async (request, response) => {
 
         // Prepare payload
         const payload = { uid, contact, isVerified:user.isVerified };
+
+        // Delete old cache
+        await deleteCacheByPattern("users*");
+        await deleteCacheByPattern(`user:${user._id}*`);
 
         // Response
         return response.status(200).json(new ApiResponse(200, payload, "Phone number has been verified"));
@@ -142,6 +161,15 @@ const fetchAccountDetails = async (request, response) => {
         // Validate Firebase ID
         const uid = request.params?.uid || null;
         if(!uid) throw new ApiError(404, "Firebase ID is missing");
+
+        // Build cache key
+        const cacheKey = `user:${uid}:details`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving user's account details from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "User personalized data has been fetched"));
+        }         
         
         // Find user
         const user = await User.aggregate([
@@ -163,6 +191,9 @@ const fetchAccountDetails = async (request, response) => {
 
         // If not found
         if(!user?.length) throw new ApiError(404, "User not found! Invalid Firebase ID");
+
+        // Set cache
+        await setCache(cacheKey, user[0]);
 
         // Response
         return response.status(200).json(new ApiResponse(200, user[0], "User personalized data has been fetched"));
