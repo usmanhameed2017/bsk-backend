@@ -107,17 +107,16 @@ function Users()
     const columns = [
         { name: "SR.NO", cell: (row, index) => users.pagingCounter + index, sortable: true, width:"120px" },
         { name: "UID", selector: row => row.uid, sortable:true, width:"150px" },
-        { name: "Email", selector: row => row.email, width:"350px" },
-        { name: "Contact", selector: row => row.contact },
+        { name: "Email", selector: row => row.email || "-", width:"350px" },
+        { name: "Contact", selector: row => row.contact || "-" },
         { name: "Profiles", selector: row => row?.totalProfiles || 0, width:"100px" },
         { name: "Subscription Plan", selector: row => row?.subscription?.plan || 0 },
         { name: "Subscription Status", selector: row => row?.subscription?.status || 0 },
         { 
             name: "Operations",
-            width:"380px",
+            width:"180px",
             cell: row =>  ( 
                 <div style={{ display:"flex", gap:"8px" }}>
-                    <ButtonSecondary onClick={() => edit(row)}> <FaEdit /> Edit </ButtonSecondary>
                     <ButtonSecondary onClick={() => drop(row?._id)}> <FaTrash /> Delete </ButtonSecondary>
                 </div>
             )
@@ -142,19 +141,6 @@ function Users()
 
     return (
         <>
-            {/* Modal Launcher Button */}
-            <Row className='mb-3'>
-                <Col>
-                    <Animation type="normal">
-                        <div className='float-end'> 
-                            <ButtonSecondary onClick={launchModal}> 
-                                <FaPlus /> Add New 
-                            </ButtonSecondary> 
-                        </div>
-                    </Animation>
-                </Col>
-            </Row>
-
             {/* Table */}
             <Row>
                 <Col>
