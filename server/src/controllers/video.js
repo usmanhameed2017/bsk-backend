@@ -1,3 +1,4 @@
+const { emptyArray } = require("../constants");
 const Video = require("../models/video");
 const { getCache, setCache, deleteCacheByPattern } = require("../redis/cache");
 const { cloudflare } = require("../service/cloudflare");
@@ -28,6 +29,9 @@ const createVideo = async (request, response) => {
         const payload = await Video.findById(result._id).select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured");
         if(!payload) throw new ApiError(400, "Failed to create video");
 
+        // Delete old cache
+        await deleteCacheByPattern("videos:*");
+
         // Response
         return response.status(201).json(new ApiResponse(201, payload, "Video uploaded"));        
     } 
@@ -53,7 +57,7 @@ const fetchVideos = async (request, response) => {
 
         // Build cache key
         const cacheKey = `videos:page=${page}:limit=${limit}:search=${search || "none"}`; 
-        const cachedData = await getCache(cacheKey);   
+        const cachedData = await getCache(cacheKey);
         if(cachedData)
         {
             console.log("Serving from cache");
@@ -130,8 +134,7 @@ const fetchVideos = async (request, response) => {
         const videos = await Video.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(videos.docs.length <= 0) return response.status(200)
-        .json(new ApiResponse(200, { docs:[], totalDocs:0, totalPages:0 }, `No videos found in the ${category === 'all' ? 'library' : category}.`));
+        if(videos.docs.length <= 0) return response.status(200).json(new ApiResponse(200, emptyArray, `No videos found in the ${category === 'all' ? 'library' : category}.`));
 
         // Set cache
         await setCache(cacheKey, videos);
@@ -161,6 +164,9 @@ const addVideoToPublished = async (request, response) => {
         // Message
         const message = video.isPublished ? "Video has been published" : "Video has removed from published";
 
+        // Delete old cache
+        await deleteCacheByPattern("video*");        
+
         // Response
         return response.status(200).json(new ApiResponse(200, { _id:videoId, isPublished:video.isPublished }, message));
     }
@@ -186,6 +192,9 @@ const addVideoToFeatured = async (request, response) => {
         // Message
         const message = video.isFeatured ? "Video has added to featured" : "Video has removed from featured";
 
+        // Delete old cache
+        await deleteCacheByPattern("video*");      
+
         // Response
         return response.status(200).json(new ApiResponse(200, { _id:videoId, isFeatured:video.isFeatured }, message));
     }
@@ -207,7 +216,16 @@ const fetchFeaturedVideos = async (request, response) => {
         const { page, limit, search } = request.paginate;
 
         // Search filter
-        const searchFilter = search ? { title:{ $regex:search, $options:"i" } } : {}; 
+        const searchFilter = search ? { title:{ $regex:search, $options:"i" } } : {};
+
+        // Build cache key
+        const cacheKey = `videos:featured:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving featured videos from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Featured videos have been fetched"));
+        }         
 
         // Aggregation
         const aggregation = Video.aggregate([
@@ -256,8 +274,10 @@ const fetchFeaturedVideos = async (request, response) => {
         const videos = await Video.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(videos.docs.length <= 0) return response.status(200)
-        .json(new ApiResponse(200, { docs:[], totalDocs:0, totalPages:0 }, "Featured video section is currently empty"));
+        if(videos.docs.length <= 0) return response.status(200).json(new ApiResponse(200, emptyArray, "Featured video section is currently empty"));
+        
+        // Set cache
+        await setCache(cacheKey, videos);
 
         // Response
         return response.status(200).json(new ApiResponse(200, videos, "Featured videos have been fetched"));
@@ -284,7 +304,16 @@ const fetchTopTrendingVideos = async (request, response) => {
         const { search } = request.paginate;
 
         // Search filter
-        const searchFilter = search ? { title:{ $regex:search, $options:"i" } } : {}; 
+        const searchFilter = search ? { title:{ $regex:search, $options:"i" } } : {};
+
+        // Build cache key
+        const cacheKey = `videos:top-trending:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving top-trending videos from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Top trending videos have been fetched"));
+        }           
 
         // Aggregation
         const aggregation = Video.aggregate([
@@ -333,8 +362,10 @@ const fetchTopTrendingVideos = async (request, response) => {
         const videos = await Video.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(videos.docs.length <= 0) return response.status(200)
-        .json(new ApiResponse(200, { docs:[], totalDocs:0, totalPages:0 }, "Top trending video section is currently empty"));
+        if(videos.docs.length <= 0) return response.status(200).json(new ApiResponse(200, emptyArray, "Top trending video section is currently empty"));
+
+        // Set cache
+        await setCache(cacheKey, videos);
 
         // Response
         return response.status(200).json(new ApiResponse(200, videos, "Top trending videos have been fetched"));

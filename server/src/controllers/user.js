@@ -2,6 +2,8 @@ const { isValidObjectId } = require("mongoose");
 const User = require("../models/user");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
+const { deleteCacheByPattern, getCache, setCache } = require("../redis/cache");
+const { emptyArray } = require("../constants");
 
 // Create user
 const createUser = async (request, response) => {
@@ -27,6 +29,9 @@ const createUser = async (request, response) => {
         const payload = user.toObject();
         delete payload.password;
 
+        // Delete old cache
+        await deleteCacheByPattern("user*");
+
         // Response
         return response.status(201).json(new ApiResponse(201, payload, "User created"));
     } 
@@ -46,6 +51,15 @@ const fetchAllUser = async (request, response) => {
         // Search filter
         const searchFilter = search ? { $or:[{ name:{ $regex:search, $options:"i" } }, { email:{ $regex:search, $options:"i" } }]} : {};
 
+        // Build cache key
+        const cacheKey = `users:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving users from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Users have been fetched"));
+        }         
+
         // Aggregation
         const aggregation = User.aggregate([
             { $match:searchFilter },
@@ -62,7 +76,10 @@ const fetchAllUser = async (request, response) => {
         const users = await User.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(users.docs.length <= 0) throw new ApiError(404, "Users not found");
+        if(!users.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No user data available"));
+
+        // Set cache
+        setCache(cacheKey, users);
 
         // Response
         return response.status(200).json(new ApiResponse(200, users, "Users have been fetched"));
@@ -81,8 +98,22 @@ const fetchSingleUser = async (request, response) => {
     
     try 
     {
+        // Build cache key
+        const cacheKey = `user:${id}`;
+        const cachedData = await getCache(cacheKey);   
+        if(cachedData)
+        {
+            console.log("Serving single user from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "User fetched"));
+        }        
+
         const user = await User.findById(id);
         if(!user) throw new ApiError(404, "User not found");
+
+        // Set cache
+        setCache(cacheKey, user);
+
+        // Response
         return response.status(200).json(new ApiResponse(200, user, "User fetched"));
     } 
     catch(error) 
@@ -99,8 +130,14 @@ const deleteUser = async (request, response) => {
 
     try 
     {
+        // Delete in db
         const user = await User.findByIdAndDelete(id).select("email contact profiles");
         if(!user) throw new ApiError(404, "User not found");
+
+        // Delete old cache
+        await deleteCacheByPattern("user*");
+
+        // Response
         return response.status(200).json(new ApiResponse(200, user, "User deleted"));
     } 
     catch(error) 
