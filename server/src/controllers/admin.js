@@ -2,6 +2,7 @@ const { isValidObjectId } = require("mongoose");
 const Admin = require("../models/admin");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
+const { deleteCacheByPattern, setCache, getCache } = require("../redis/cache");
 
 // Create admin
 const createAdmin = async (request, response) => {
@@ -22,6 +23,9 @@ const createAdmin = async (request, response) => {
         // Prepare payload
         const payload = { _id:admin._id, username:admin.username };
 
+        // Delete old cache
+        await deleteCacheByPattern("admins*");
+
         // Response
         return response.status(201).json(new ApiResponse(201, payload, "Admin has been created"));        
     } 
@@ -41,6 +45,16 @@ const fetchAllAdmins = async (request, response) => {
         // Search filter
         const searchFilter = search ? { username:{ $regex:search, $options:"i" } } : {};
 
+        // Build cache key
+        const cacheKey = `admins:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving admins from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Admins have been fetched"));
+        }         
+
+
         // Aggregation
         const aggregation = Admin.aggregate([
             { $match:searchFilter },
@@ -53,6 +67,9 @@ const fetchAllAdmins = async (request, response) => {
 
         // If not found
         if(admins.docs.length <= 0) throw new ApiError(404, "Admin not found");
+
+        // Set cache
+        await setCache(cacheKey, admins);
 
         // Response
         return response.status(200).json(new ApiResponse(200, admins, "Admins have been fetched"));        
@@ -70,11 +87,25 @@ const fetchSingleAdmin = async (request, response) => {
         // Validate ID
         const id = request.params.id || null;
         if(!id) throw new ApiError(404, "Admin ID is missing");
-        if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");  
+        if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
+        
+        // Build cache key
+        const cacheKey = `admin:${id}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving single admin from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Admin has been fetched"));
+        }         
 
         // Fetch
         const admin = await Admin.findById(id).select("-password");
         if(!admin) throw new ApiError(404, "Admin not found");
+
+        // Set cache
+        await setCache(cacheKey, admin);
+
+        // Response
         return response.status(200).json(new ApiResponse(200, admin, "Admin has been fetched"));
     } 
     catch(error) 
@@ -112,6 +143,10 @@ const updateAdmin = async (request, response) => {
         // Prepare payload
         const payload = { _id:admin._id, username:admin.username };
 
+        // Delete old cache
+        await deleteCacheByPattern("admins*");
+        await deleteCacheByPattern(`admin:${id}*`);
+
         // Response
         return response.status(200).json(new ApiResponse(200, payload, "Admin updated"));
     } 
@@ -133,6 +168,10 @@ const deleteAdmin = async (request, response) => {
         // Delete in db
         const admin = await Admin.findByIdAndDelete(id).select("-password");
         if(!admin) throw new ApiError(404, "Admin not found");
+
+        // Delete old cache
+        await deleteCacheByPattern("admins*");
+        await deleteCacheByPattern(`admin:${id}*`);
 
         // Response
         return response.status(200).json(new ApiResponse(200, admin, "Admin deleted"));
