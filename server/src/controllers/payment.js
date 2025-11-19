@@ -9,6 +9,7 @@ const Subscription = require("../models/subscription");
 const Payment = require("../models/payment");
 const { isValidObjectId } = require("mongoose");
 const { deviceDetector } = require("../utils/deviceDetector");
+const { getCache, setCache, deleteCacheByPattern } = require("../redis/cache");
 
 // Fetch all payments
 const fetchAllPayments = async (request, response) => {
@@ -17,6 +18,15 @@ const fetchAllPayments = async (request, response) => {
 
         // Search filter
         const searchFilter = search ? { plan:{ $regex:search, $options:"i" } } : {};
+
+        // Build cache key
+        const cacheKey = `payments:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving payments from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Payments have been fetched"));
+        }                 
 
         // Aggregation
         const aggregation = Payment.aggregate([
@@ -48,6 +58,9 @@ const fetchAllPayments = async (request, response) => {
 
         // If not found
         if(!payments.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No payments found"));
+
+        // Set cache
+        await setCache(cacheKey, payments);
 
         // Response
         return response.status(200).json(new ApiResponse(200, payments, "Payments have been fetched"));
@@ -163,6 +176,9 @@ const verifyStripePayment = async (request, response) => {
             // Validate payment and user
             if(!payment) throw new ApiError(400, "Failed to add payment in DB")
             if(!user) throw new ApiError(400, "Failed to save subscription in DB");
+
+            // Delete old cache
+            await deleteCacheByPattern(`payments*`);
 
             // Response for mobile
             if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
@@ -292,6 +308,9 @@ const capturePayPalOrder = async (request, response) => {
             // Validate payment and user
             if(!payment) throw new ApiError(400, "Failed to add payment in DB")
             if(!user) throw new ApiError(400, "Failed to save subscription in DB");
+
+            // Delete old cache
+            await deleteCacheByPattern(`payments*`);            
 
             // Response for mobile
             if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
