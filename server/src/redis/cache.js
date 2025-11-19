@@ -1,7 +1,7 @@
 const redis = require("./connection");
 
 // Set Cache
-const setCache = async (key, value, seconds = 60) => {
+const setCache = async (key, value, seconds = 60 * 60 * 17) => {
     if(!key || value === undefined || value === null) return false;
 
     try 
