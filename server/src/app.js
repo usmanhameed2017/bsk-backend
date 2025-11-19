@@ -50,6 +50,11 @@ app.use("/api/v1/analytics", analyticsRouter);
 app.use("/api/v1/mail", mailRouter);
 app.use("/api/v1/liveInput", liveInputRouter);
 
+// App status check
+app.get("/", (request, response) => {
+    return response.status(200).json({ status:200, message:"Hello from Usman Hameed! Server is up and running" });
+});
+
 // Error handling middleware
 app.use(errorHandler);
 
