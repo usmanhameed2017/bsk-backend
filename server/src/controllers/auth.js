@@ -13,7 +13,7 @@ const fs = require("fs");
 const path = require("path");
 const sendEmail = require("../service/mailer");
 const { getAccessToken } = require("../utils/getAccessToken");
-const { deleteCacheByPattern, setCache } = require("../redis/cache");
+const { deleteCacheByPattern, setCache, getCache } = require("../redis/cache");
 
 // Signup with email
 const signupWithEmail = async (request, response) => {
