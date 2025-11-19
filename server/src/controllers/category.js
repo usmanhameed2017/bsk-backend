@@ -3,6 +3,7 @@ const { emptyArray } = require("../constants");
 const Category = require("../models/category");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
+const { deleteCacheByPattern, getCache, setCache } = require("../redis/cache");
 
 // Create category plan
 const createCategory = async (request, response) => {
@@ -18,6 +19,9 @@ const createCategory = async (request, response) => {
         // Create in DB
         const category = await Category.create(payload);
         if(!category) throw new ApiError(400, "Failed to create category");
+
+        // Delete old cache
+        await deleteCacheByPattern("categories*");
 
         // Response
         return response.status(201).json(new ApiResponse(201, category, "Category has been created"));
@@ -37,6 +41,15 @@ const fetchCategories = async (request, response) => {
 
         // Search filter
         const searchFilter = search ? { name:{ $regex:search, $options:"i" } } : {};
+
+        // Build cache key
+        const cacheKey = `categories:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving categories from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Categories have been fetched"));
+        }                 
 
         // Aggregation
         const aggregation = Category.aggregate([
@@ -66,8 +79,10 @@ const fetchCategories = async (request, response) => {
         const categories = await Category.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(categories.docs.length <= 0) return response.status(200)
-        .json(new ApiResponse(200, emptyArray, "No categories found"));
+        if(!categories.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No categories found"));
+
+        // Set cache
+        await setCache(cacheKey, categories);
 
         // Response
         return response.status(200).json(new ApiResponse(200, categories, "Categories have been fetched"));
@@ -97,6 +112,10 @@ const updateCategory = async (request, response) => {
         const category = await Category.findByIdAndUpdate(id, payload, { new:true }).select("name createdBy").lean();
         if(!category) throw new ApiError(404, "Category not found");
 
+        // Delete old cache
+        await deleteCacheByPattern(`categories*`);
+        await deleteCacheByPattern(`category:${id}*`);
+
         // Response
         return response.status(200).json(new ApiResponse(200, category, "Category has been updated"));
     } 
@@ -117,6 +136,10 @@ const deleteCategory = async (request, response) => {
         // Delete
         const category = await Category.findByIdAndDelete(id).select("name createdBy").lean();
         if(!category) throw new ApiError(404, "Category not found");
+
+        // Delete old cache
+        await deleteCacheByPattern(`categories*`);
+        await deleteCacheByPattern(`category:${id}*`);        
 
         // Response
         return response.status(200).json(new ApiResponse(200, category, "Category has been deleted"));
