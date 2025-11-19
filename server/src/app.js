@@ -51,7 +51,7 @@ app.use("/api/v1/mail", mailRouter);
 app.use("/api/v1/liveInput", liveInputRouter);
 
 // App status check
-app.get("/", (request, response) => {
+app.get("/api/v1/status", (request, response) => {
     return response.status(200).json({ status:200, message:"Hello from Usman Hameed! Server is up and running" });
 });
 
