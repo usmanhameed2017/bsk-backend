@@ -1,5 +1,6 @@
 const { emptyArray } = require("../constants");
 const Subscription = require("../models/subscription");
+const { setCache, deleteCache, getCache, deleteCacheByPattern } = require("../redis/cache");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 
@@ -18,6 +19,9 @@ const createSubscription = async (request, response) => {
         // Create in DB
         const subscription = await Subscription.create(payload);
         if(!subscription) throw new ApiError(400, "Failed to create subscription plan");
+
+        // Delete old cache
+        await deleteCache(`users*`);
 
         // Response
         return response.status(201).json(new ApiResponse(201, subscription, "Subscription plan has been created"));
@@ -38,6 +42,15 @@ const fetchSubscriptions = async (request, response) => {
         // Search filter
         const searchFilter = search ? { name:{ $regex:search, $options:"i" } } : {};
 
+        // Build cache key
+        const cacheKey = `subscriptions:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving subscriptions from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Subscriptions have been fetched"));
+        }         
+
         // Aggregation
         const aggregation = Subscription.aggregate([
             { $match:searchFilter },
@@ -49,8 +62,10 @@ const fetchSubscriptions = async (request, response) => {
         const subscriptions = await Subscription.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(subscriptions.docs.length <= 0) return response.status(200)
-        .json(new ApiResponse(200, emptyArray, "No subscriptions found"));
+        if(subscriptions.docs.length <= 0) return response.status(200).json(new ApiResponse(200, emptyArray, "No subscriptions found"));
+
+        // Set cache
+        await setCache(cacheKey, subscriptions);
 
         // Response
         return response.status(200).json(new ApiResponse(200, subscriptions, "Subscriptions have been fetched"));
@@ -80,6 +95,9 @@ const updateSubscription = async (request, response) => {
         const subscription = await Subscription.findByIdAndUpdate(id, payload, { new:true }).select("name description monthCount price").lean();
         if(!subscription) throw new ApiError(404, "Subscription not found");
 
+        // Delete old cache
+        await deleteCacheByPattern(`subscription*`);
+
         // Response
         return response.status(200).json(new ApiResponse(200, subscription, "Subscription plans has been updated"));
     } 
@@ -99,6 +117,9 @@ const deleteSubscription = async (request, response) => {
         // Delete
         const subscription = await Subscription.findByIdAndDelete(id).select("name description monthCount price").lean();
         if(!subscription) throw new ApiError(404, "Subscription not found");
+
+        // Delete old cache
+        await deleteCacheByPattern(`subscription*`);        
 
         // Response
         return response.status(200).json(new ApiResponse(200, subscription, "Subscription plans has been deleted"));
