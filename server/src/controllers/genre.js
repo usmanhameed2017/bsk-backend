@@ -3,6 +3,7 @@ const { emptyArray } = require("../constants");
 const Genre = require("../models/genre");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
+const { getCache, deleteCacheByPattern, setCache } = require("../redis/cache");
 
 // Create genre
 const createGenre = async (request, response) => {
@@ -18,6 +19,9 @@ const createGenre = async (request, response) => {
         // Create in DB
         const genre = await Genre.create(payload);
         if(!genre) throw new ApiError(400, "Failed to create genre");
+
+        // Delete old cache
+        await deleteCacheByPattern("genres*");
 
         // Response
         return response.status(201).json(new ApiResponse(201, genre, "Genre has been created"));
@@ -37,6 +41,15 @@ const fetchGenres = async (request, response) => {
 
         // Search filter
         const searchFilter = search ? { name:{ $regex:search, $options:"i" } } : {};
+
+        // Build cache key
+        const cacheKey = `genres:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving genres from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Genres have been fetched"));
+        }                 
 
         // Aggregation
         const aggregation = Genre.aggregate([
@@ -66,8 +79,10 @@ const fetchGenres = async (request, response) => {
         const genres = await Genre.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(genres.docs.length <= 0) return response.status(200)
-        .json(new ApiResponse(200, emptyArray, "No genres found"));
+        if(!genres.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No genres found"));
+
+        // Set cache
+        await setCache(cacheKey, genres);
 
         // Response
         return response.status(200).json(new ApiResponse(200, genres, "Genres have been fetched"));
@@ -97,6 +112,10 @@ const updateGenre = async (request, response) => {
         const genre = await Genre.findByIdAndUpdate(id, payload, { new:true }).select("name createdBy").lean();
         if(!genre) throw new ApiError(404, "Genre not found");
 
+        // Delete old cache
+        await deleteCacheByPattern("genres*");
+        await deleteCacheByPattern(`genre:${id}*`);
+
         // Response
         return response.status(200).json(new ApiResponse(200, genre, "Genre has been updated"));
     } 
@@ -117,6 +136,10 @@ const deleteGenre = async (request, response) => {
         // Delete
         const genre = await Genre.findByIdAndDelete(id).select("name createdBy").lean();
         if(!genre) throw new ApiError(404, "Genre not found");
+
+        // Delete old cache
+        await deleteCacheByPattern("genres*");
+        await deleteCacheByPattern(`genre:${id}*`);        
 
         // Response
         return response.status(200).json(new ApiResponse(200, genre, "Genre has been deleted"));
