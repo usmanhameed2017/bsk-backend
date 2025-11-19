@@ -224,7 +224,7 @@ function Videos()
     // Columns
     const columns = [
         { name: "#SR", cell: (row, index) => videos?.pagingCounter + index, sortable: true, width:"100px" },
-        { name: "Title", selector: row => row?.title, sortable:true, width:"250px" },
+        { name: "Title", selector: row => row?.title, sortable:true, width:"300px" },
         { name: "Duration", selector: row => row?.duration, width:"150px" },
         { name: "Category", selector: row => row?.category, width:"150px" },
         { name: "Genres", selector: row => Array.isArray(row?.genres) ? row?.genres?.join(", ") : row?.genres || "", width:"250px" },
