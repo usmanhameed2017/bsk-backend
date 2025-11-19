@@ -1,7 +1,8 @@
+const { emptyArray } = require("../constants");
 const Profile = require("../models/profile");
 const User = require("../models/user");
 const Video = require("../models/video");
-const { deleteCacheByPattern } = require("../redis/cache");
+const { deleteCacheByPattern, setCache, getCache } = require("../redis/cache");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const { isValidObjectId, Types } = require("mongoose");
@@ -34,6 +35,10 @@ const createProfile = async (request, response) => {
         user.profiles.push(profile._id);
         await user.save();
 
+        // Delete old cache
+        await deleteCacheByPattern(`users*`);
+        await deleteCacheByPattern(`user:${user._id}*`);
+
         // Response
         return response.status(201).json(new ApiResponse(201, payload, "Profile created"));
     } 
@@ -52,17 +57,29 @@ const fetchProfilePersonalizedData = async (request, response) => {
         if(!profileId) throw new ApiError(404, "Profile ID is missing");
         if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid mongodb ID");
 
+        // Build cache key
+        const cacheKey = `profile:${profileId}`;
+        const cachedData = await getCache(cacheKey);   
+        if(cachedData)
+        {
+            console.log("Serving profile personalized data from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Profile data has been fetched"));
+        }         
+
         // Fetch
-        const profiles = await Profile.aggregate([
+        const profile = await Profile.aggregate([
             { $match:{ _id: profileId } },           
             { $project:{ passcode:0, watchHistory:0, watchlist:0, createdAt:0, updatedAt:0 } }
         ]);
 
         // If not found
-        if(!profiles.length) throw new ApiError(404, "Profile not found");
+        if(!profile.length) throw new ApiError(404, "Profile not found");
+
+        // Set cache
+        await setCache(cacheKey, profile[0]);
 
         // Response
-        return response.status(200).json(new ApiResponse(200, profiles, "Profile data has been fetched"));
+        return response.status(200).json(new ApiResponse(200, profile[0], "Profile data has been fetched"));
     } 
     catch(error) 
     {
@@ -90,8 +107,12 @@ const savePreferences = async (request, response) => {
 
         // Save preferences
         profile.preferences.genres = [...new Set([...profile.preferences.genres, ...genres])];
+        if(profile.preferences.genres.length > 0) throw new ApiError(400, "You can select up to 5 genres only");
         profile.havePreferences = true;
         await profile.save();
+
+        // Delete old cache
+        await deleteCacheByPattern(`profile:${profileId}*`);
 
         // Response
         return response.status(200).json(new ApiResponse(200, genres, "Genres add to preferences"));
@@ -125,6 +146,9 @@ const updateProfile = async (request, response) => {
         });
         await profile.save();
 
+        // Delete old cache
+        await deleteCacheByPattern(`profile:${profileId}*`);        
+
         // Response
         return response.status(200).json(new ApiResponse(200, profile, "Profile updated"));
     } 
@@ -147,6 +171,14 @@ const deleteProfile = async (request, response) => {
         const profile = await Profile.findByIdAndDelete(profileId).select("avatar name isKid");
         if(!profile) throw new ApiError(404, "Profile not found");
 
+        // Find user that hold this profile
+        const user = await User.findOne({ profiles:profileId }).select("_id");
+
+        // Delete old cache
+        await deleteCacheByPattern(`users*`);
+        await deleteCacheByPattern(`user:${user._id}*`);
+        await deleteCacheByPattern(`profile:${profileId}*`);        
+
         // Response
         return response.status(200).json(new ApiResponse(200, profile, "Profile deleted"));
     } 
@@ -166,6 +198,15 @@ const fetchWatchList = async (request, response) => {
 
         // Pagination options
         const { page, limit } = request.paginate;
+
+        // Build cache key
+        const cacheKey = `videos:watchlist:${profileId}:page=${page}:limit=${limit}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving watchlist videos from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Watchlist has been fetched"));
+        }            
 
         // Sort history
         const sortedHistory = [...profile.watchlist].sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt));
@@ -225,8 +266,7 @@ const fetchWatchList = async (request, response) => {
 
         // Execute query
         const watchlist = await Video.aggregatePaginate(aggregation, { page, limit });
-        if(!watchlist.docs.length) return response.status(200)
-        .json(new ApiResponse(200, { docs:0, totalDocs:0, totalPages:0 }, "Your watch list is empty"));
+        if(!watchlist.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "Your watch list is empty"));
 
         // Attach added at to each video
         watchlist.docs = watchlist.docs.map(video => {
@@ -234,8 +274,11 @@ const fetchWatchList = async (request, response) => {
             return { ...video, addedAt:matched ? matched.addedAt : null };
         });
 
+        // Set cache
+        await setCache(cacheKey, watchlist);
+
         // Response
-        return response.status(200).json(new ApiResponse(200, watchlist, "Watch list has been fetched"));
+        return response.status(200).json(new ApiResponse(200, watchlist, "Watchlist has been fetched"));
     } 
     catch (error) 
     {
@@ -253,6 +296,15 @@ const fetchWatchHistory = async (request, response) => {
 
         // Pagination options
         const { page, limit } = request.paginate;
+
+        // Build cache key
+        const cacheKey = `videos:watch-history:${profileId}:page=${page}:limit=${limit}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving watch history videos from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Watch history has been fetched"));
+        }         
 
         // Sort history
         const sortedHistory = [...profile.watchHistory].sort((a, b) => new Date(b.lastWatchedAt) - new Date(a.lastWatchedAt));
@@ -312,14 +364,16 @@ const fetchWatchHistory = async (request, response) => {
 
         // Execute query
         const watchHistory = await Video.aggregatePaginate(aggregation, { page, limit });
-        if(!watchHistory.docs.length) return response.status(200)
-        .json(new ApiResponse(200, { docs:0, totalDocs:0, totalPages:0 }, "Your watch history is empty"));
+        if(!watchHistory.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "Your watch history is empty"));
 
         // Attach lastWatchedAt to each video
         watchHistory.docs = watchHistory.docs.map(video => {
             const matched = sortedHistory.find(item => String(item?.videoId) === String(video?._id));
             return { ...video, lastWatchedAt:matched ? matched.lastWatchedAt : null };
         });
+
+        // Set cache
+        await setCache(cacheKey, watchHistory);
 
         // Response
         return response.status(200).json(new ApiResponse(200, watchHistory, "Watch history has been fetched"));
@@ -360,6 +414,8 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
                 { $addToSet:{ viewedBy:profileId }, $inc:{ viewsCount:1 } },
                 { lean:true }
             );
+
+            await deleteCacheByPattern(`videos*`);
         }
 
         // Check if already exists
@@ -385,7 +441,7 @@ const addVideoToProfileList = async (request, response, fieldName, successMessag
         const payload = { fieldName, total:profile[fieldName]?.length || 0 };
 
         // Delete old cache
-        await deleteCacheByPattern("video*");        
+        await deleteCacheByPattern(`profile:${profileId}*`);    
 
         // Response
         return response.status(200).json(new ApiResponse(200, payload, successMessage));
@@ -425,6 +481,9 @@ const removeVideoFromProfileList = async (request, response, fieldName, successM
         // Prepare payload
         const payload = { fieldName, total:updatedProfile[fieldName]?.length || 0 };
 
+        // Delete old cache
+        await deleteCacheByPattern(`profile:${profileId}*`);
+
         // Response
         return response.status(200).json(new ApiResponse(200, payload, successMessage));
     } 
@@ -453,6 +512,15 @@ const fetchLikedVideos = async (request, response) => {
         
         // Pagination options
         const { page, limit } = request.paginate;
+
+        // Build cache key
+        const cacheKey = `videos:likedVideos:${profileId}:page=${page}:limit=${limit}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving liked videos from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Liked videos have been fetched"));
+        }            
 
         // Aggregation
         const aggregation = Video.aggregate([
@@ -501,8 +569,10 @@ const fetchLikedVideos = async (request, response) => {
         const likedVideos = await Video.aggregatePaginate(aggregation, { page, limit });
 
         // If nout found
-        if(!likedVideos.docs.length) return response.status(200)
-        .json(new ApiResponse(200, { docs:0, totalDocs:0, totalPages:0 }, "Your liked video section is empty"));
+        if(!likedVideos.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "Your liked video section is empty"));
+
+        // Set cache
+        await setCache(cacheKey, likedVideos);
 
         // Response
         return response.status(200).json(new ApiResponse(200, likedVideos, "Liked videos have been fetched"));
@@ -522,6 +592,18 @@ const fetchRecommendedVideos = async (request, response) => {
         if(!profileId) throw new ApiError(401, "Unauthorized: Profile ID missing");
         if(!isValidObjectId(profileId)) throw new ApiError(400, "Invalid MongoDB ID");
 
+        // Pagination options
+        const { page, limit } = request.paginate;
+        
+        // Build cache key
+        const cacheKey = `videos:recommended:${profileId}:page=${page}:limit=${limit}`; 
+        const cachedData = await getCache(cacheKey);
+        if(cachedData)
+        {
+            console.log("Serving recommended videos from cache");
+            return response.status(200).json(new ApiResponse(200, cachedData, "Recommended videos fetched successfully"));
+        }         
+
         // Fetch profile
         const profile = await Profile.findById(profileId);
         if(!profile) throw new ApiError(404, "Profile not found");
@@ -534,9 +616,6 @@ const fetchRecommendedVideos = async (request, response) => {
 
         // Collect all preferred genres
         const preferredGenres = [...new Set(videos.flatMap(video => video.genres))];
-
-        // Pagination options
-        const { page, limit } = request.paginate;
 
         // Aggregation - Fetch recommended videos that share similar genres
         const aggregation = Video.aggregate([
@@ -573,8 +652,10 @@ const fetchRecommendedVideos = async (request, response) => {
         const recommendedVideos = await Video.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(!recommendedVideos.docs.length) return response.status(200)
-        .json(new ApiResponse(200, { docs:0, totalDocs:0, totalPages:0 }, "Your recommended video section is empty"));  
+        if(!recommendedVideos.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "Your recommended video section is empty"));  
+
+        // Set cache
+        await setCache(cacheKey, recommendedVideos);
 
         // Return response
         return response.status(200).json(new ApiResponse(200, recommendedVideos, "Recommended videos fetched successfully"));

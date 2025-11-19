@@ -30,7 +30,7 @@ const createUser = async (request, response) => {
         delete payload.password;
 
         // Delete old cache
-        await deleteCacheByPattern("user*");
+        await deleteCacheByPattern("users*");
 
         // Response
         return response.status(201).json(new ApiResponse(201, payload, "User created"));
@@ -79,7 +79,7 @@ const fetchAllUser = async (request, response) => {
         if(!users.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No user data available"));
 
         // Set cache
-        setCache(cacheKey, users);
+        await setCache(cacheKey, users);
 
         // Response
         return response.status(200).json(new ApiResponse(200, users, "Users have been fetched"));
@@ -111,7 +111,7 @@ const fetchSingleUser = async (request, response) => {
         if(!user) throw new ApiError(404, "User not found");
 
         // Set cache
-        setCache(cacheKey, user);
+        await setCache(cacheKey, user);
 
         // Response
         return response.status(200).json(new ApiResponse(200, user, "User fetched"));
@@ -135,7 +135,8 @@ const deleteUser = async (request, response) => {
         if(!user) throw new ApiError(404, "User not found");
 
         // Delete old cache
-        await deleteCacheByPattern("user*");
+        await deleteCacheByPattern("users*");
+        await deleteCacheByPattern(`user:${id}*`);
 
         // Response
         return response.status(200).json(new ApiResponse(200, user, "User deleted"));
