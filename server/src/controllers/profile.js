@@ -1,5 +1,5 @@
 const { emptyArray } = require("../constants");
-const Profile = require("../models/profile");
+const Profile = require("../models/profiles");
 const User = require("../models/user");
 const Video = require("../models/video");
 const { deleteCacheByPattern, setCache, getCache } = require("../redis/cache");
