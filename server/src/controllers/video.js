@@ -30,7 +30,7 @@ const createVideo = async (request, response) => {
         if(!payload) throw new ApiError(400, "Failed to create video");
 
         // Delete old cache
-        await deleteCacheByPattern("videos:*");
+        await deleteCacheByPattern("videos*");
 
         // Response
         return response.status(201).json(new ApiResponse(201, payload, "Video uploaded"));        
@@ -165,7 +165,8 @@ const addVideoToPublished = async (request, response) => {
         const message = video.isPublished ? "Video has been published" : "Video has removed from published";
 
         // Delete old cache
-        await deleteCacheByPattern("video*");        
+        await deleteCacheByPattern("videos*");    
+        await deleteCacheByPattern(`video:${videoId}*`);       
 
         // Response
         return response.status(200).json(new ApiResponse(200, { _id:videoId, isPublished:video.isPublished }, message));
@@ -193,7 +194,8 @@ const addVideoToFeatured = async (request, response) => {
         const message = video.isFeatured ? "Video has added to featured" : "Video has removed from featured";
 
         // Delete old cache
-        await deleteCacheByPattern("video*");      
+        await deleteCacheByPattern("videos*");    
+        await deleteCacheByPattern(`video:${videoId}*`);           
 
         // Response
         return response.status(200).json(new ApiResponse(200, { _id:videoId, isFeatured:video.isFeatured }, message));
@@ -480,7 +482,8 @@ const updateVideo = async (request, response) => {
         if(!result) throw new ApiError(404, "Video not found");
 
         // Delete old cache
-        await deleteCacheByPattern("video*");
+        await deleteCacheByPattern("videos*");    
+        await deleteCacheByPattern(`video:${id}*`);       
 
         // Response
         return response.status(200).json(new ApiResponse(200, result, "Video details has been updated")); 
@@ -515,7 +518,8 @@ const deleteVideo = async (request, response) => {
         await Video.findByIdAndDelete(id);
 
         // Delete old cache
-        await deleteCacheByPattern("video*");        
+        await deleteCacheByPattern("videos*");    
+        await deleteCacheByPattern(`video:${id}*`);                
 
         // Response
         return response.status(200).json(new ApiResponse(200, video, "Video has been deleted")); 
@@ -561,7 +565,8 @@ const likeVideo = async (request, response) => {
             const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };   
 
             // Delete old cache
-            await deleteCacheByPattern("video*");            
+            await deleteCacheByPattern("videos*");    
+            await deleteCacheByPattern(`video:${videoId}*`);           
 
             // Response
             return response.status(200).json(new ApiResponse(200, payload, "Like removed"));
@@ -573,7 +578,8 @@ const likeVideo = async (request, response) => {
             const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };
 
             // Delete old cache
-            await deleteCacheByPattern("video*");            
+            await deleteCacheByPattern("videos*");    
+            await deleteCacheByPattern(`video:${videoId}*`);                 
 
             // Response
             return response.status(200).json(new ApiResponse(200, payload, "Video liked"));             
@@ -620,7 +626,8 @@ const dislikeVideo = async (request, response) => {
             const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount }; 
             
             // Delete old cache
-            await deleteCacheByPattern("video*");  
+            await deleteCacheByPattern("videos*");    
+            await deleteCacheByPattern(`video:${videoId}*`); 
             
             // Response
             return response.status(200).json(new ApiResponse(200, payload, "Dislike removed"));
@@ -632,7 +639,8 @@ const dislikeVideo = async (request, response) => {
             const payload = { likesCount:result.likesCount, dislikesCount:result.dislikesCount };
 
             // Delete old cache
-            await deleteCacheByPattern("video*");     
+            await deleteCacheByPattern("videos*");    
+            await deleteCacheByPattern(`video:${videoId}*`);    
             
             // Response
             return response.status(200).json(new ApiResponse(200, payload, "Video disliked"));
