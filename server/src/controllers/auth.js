@@ -1,5 +1,5 @@
 const { isValidObjectId } = require("mongoose");
-const Profile = require("../models/profiles");
+const Profile = require("../models/profile");
 const User = require("../models/user");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
