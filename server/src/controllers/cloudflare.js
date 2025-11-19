@@ -1,4 +1,5 @@
 const LiveInput = require("../models/liveInput");
+const { deleteCacheByPattern } = require("../redis/cache");
 const { cloudflare } = require("../service/cloudflare");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
@@ -54,6 +55,9 @@ const generateLiveStreamKey = async (request, response) => {
         
         // Save in db
         await LiveInput.create(payload);
+
+        // Delete old cache
+        await deleteCacheByPattern("liveInputs*");
 
         // Response
         return response.status(200).json(new ApiResponse(200, liveData, "Live stream key generated"));
