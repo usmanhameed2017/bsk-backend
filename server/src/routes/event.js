@@ -1,3 +1,4 @@
+const { createEvent, fetchAllEvents, updateEvent, fetchSingleEvent, deleteEvent } = require("../controllers/event");
 const { authentication, authorization } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 
@@ -6,12 +7,13 @@ const eventRouter = require("express").Router();
 
 // Create event / Fetch events
 eventRouter.route("/")
-.post(authentication("admin"), authorization("admin"))
-.get(authentication("admin"), authorization("admin"), pagination);
+.post(authentication("admin"), authorization("admin"), createEvent)
+.get(authentication("admin"), authorization("admin"), pagination, fetchAllEvents);
 
-// Update genre / Delete genre
+// Fetch single event, Update event / Delete event
 eventRouter.route("/:id")
-.put(authentication("admin"), authorization("admin"))
-.delete(authentication("admin"), authorization("admin"));
+.get(authentication("admin"), authorization("admin"), fetchSingleEvent)
+.put(authentication("admin"), authorization("admin"), updateEvent)
+.delete(authentication("admin"), authorization("admin"), deleteEvent);
 
 module.exports = eventRouter;
