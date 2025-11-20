@@ -33,6 +33,7 @@ const metadataRouter = require("./routes/metadata");
 const analyticsRouter = require("./routes/analytics");
 const mailRouter = require("./routes/mail");
 const liveInputRouter = require("./routes/liveInput");
+const eventRouter = require("./routes/event");
 
 // Registered routes
 app.use("/api/v1/auth", authRouter);
@@ -49,6 +50,7 @@ app.use("/api/v1/metadata", metadataRouter);
 app.use("/api/v1/analytics", analyticsRouter);
 app.use("/api/v1/mail", mailRouter);
 app.use("/api/v1/liveInput", liveInputRouter);
+app.use("/api/v1/event", eventRouter);
 
 // App status check
 app.get("/api/v1/status", (request, response) => {
