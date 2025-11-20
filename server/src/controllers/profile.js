@@ -107,7 +107,7 @@ const savePreferences = async (request, response) => {
 
         // Save preferences
         profile.preferences.genres = [...new Set([...profile.preferences.genres, ...genres])];
-        if(profile.preferences.genres.length > 0) throw new ApiError(400, "You can select up to 5 genres only");
+        if(profile.preferences.genres.length > 5) throw new ApiError(400, "You can select up to 5 genres only");
         profile.havePreferences = true;
         await profile.save();
 
