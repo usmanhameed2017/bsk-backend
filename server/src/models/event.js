@@ -14,6 +14,13 @@ const eventSchema = new Schema({
     // Viewers - Watching (userId or profileId)
     members:[{ type: String }],
 
+    // Stream Info
+    uid:{ type:String, required:true, unique:true },
+    rtmps:{ url:{ type:String, required:true }, streamKey:{ type:String, required:true }},
+    playback:{ url:{ type:String, required:true }, streamKey:{ type:String, required:true } },
+    webRTC:{ publishUrl:{ type:String, required:true }, playUrl:{ type:String, required:true } },
+    streamUrl:{ type:String, required:true },
+
     // Event creator
     createdBy: { type:Schema.Types.ObjectId, ref:"Admin" }
 }, { timestamps:true });
