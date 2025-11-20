@@ -22,7 +22,7 @@ const userSchema = new Schema({
         endDate: { type: Date },
         isActive: { type: Boolean, default:false }, 
         status: { type: String, enum: ["inactive", "active", "canceled", "expired"], default: "inactive" },
-        type: { type: String, required: [true, "Please specify subscription type"] }
+        type: { type: String, default:"none" }
     },
 
     // Device & Login
