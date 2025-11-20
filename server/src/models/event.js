@@ -17,7 +17,7 @@ const eventSchema = new Schema({
     // Stream Info
     stream:{
         // Stream UID
-        uid:{ type:String, required:true, unique:true },
+        uid:{ type:String, required:true },
 
         // RTMPS
         rtmps:{ url:{ type:String, required:true }, streamKey:{ type:String, required:true }},
