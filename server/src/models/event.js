@@ -9,12 +9,10 @@ const eventSchema = new Schema({
     price: { type:Number, required:[true, "Event price is required"] },
     startDate: { type:Date },
     isLive: { type:Boolean, default:false },
+    thumbnailUrl: { type:String, default:"" },
 
-    // Viewers - Watching
-    members:[{
-        type: Schema.Types.ObjectId,
-        ref:"User"
-    }],
+    // Viewers - Watching (userId or profileId)
+    members:[{ type: String }],
 
     // Event creator
     createdBy: { type:Schema.Types.ObjectId, ref:"Admin" }
