@@ -23,7 +23,13 @@ const verifySubscription = async (request, response, next) => {
         if(new Date(subscription.endDate) < currentDate)
         {
             // Subscription expired
-            const user = await User.updateOne({ uid:uid }, { $set:{ "subscription.isActive":false, "subscription.status":"expired" } });
+            const user = await User.updateOne({ uid:uid }, { 
+                $set:{ 
+                    "subscription.isActive":false, 
+                    "subscription.status":"expired",
+                    "subscription.type":"none"
+                } 
+            });
 
             // Delete old cache
             await deleteCacheByPattern("users*");
