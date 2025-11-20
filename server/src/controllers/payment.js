@@ -163,9 +163,32 @@ const verifyStripePayment = async (request, response) => {
             // Get subscription dates
             const { startDate, endDate } = getSubscriptionDates(monthCount);
 
-            // Prepare payloads
-            const paymentPayload = { user:_id, gateway:"Stripe", subscriptionId:session.id, plan, description, amount:Number(amount), currency:"USD", metadata:session.metadata };
-            const subscriptionPayload = { gateway:"Stripe", subscriptionId:session.id, plan, description, amount:Number(amount), startDate, endDate, isActive:true, status:"active" };
+            // Payment payload
+            const paymentPayload = { 
+                user:_id, 
+                gateway:"Stripe", 
+                subscriptionId:session.id, 
+                plan, 
+                description, 
+                amount:Number(amount), 
+                currency:"USD", 
+                metadata:session.metadata,
+                subscriptionType:"global"
+            };
+
+            // Subscription payload
+            const subscriptionPayload = { 
+                gateway:"Stripe", 
+                subscriptionId:session.id, 
+                plan, 
+                description, 
+                amount:Number(amount), 
+                startDate, 
+                endDate, 
+                isActive:true, 
+                status:"active",
+                type:"global"
+            };
             
             // Save parallel
             const [payment, user] = await Promise.all([
@@ -298,9 +321,32 @@ const capturePayPalOrder = async (request, response) => {
             // Get subscription dates
             const { startDate, endDate } = getSubscriptionDates(monthCount);
 
-            // Prepare payloads
-            const paymentPayload = { user:_id, gateway:"PayPal", subscriptionId:token, plan, description, amount:Number(amount), currency:"USD", metadata:{} };
-            const subscriptionPayload = { gateway:"PayPal", subscriptionId:token, plan, description, amount:Number(amount), startDate, endDate, isActive:true, status:"active" };
+            // Payment payload
+            const paymentPayload = { 
+                user:_id, 
+                gateway:"PayPal", 
+                subscriptionId:token, 
+                plan, 
+                description, 
+                amount:Number(amount), 
+                currency:"USD", 
+                metadata:{},
+                subscriptionType:"global"
+            };
+
+            // Subscription paylaod
+            const subscriptionPayload = { 
+                gateway:"PayPal", 
+                subscriptionId:token, 
+                plan, 
+                description, 
+                amount:Number(amount), 
+                startDate, 
+                endDate, 
+                isActive:true, 
+                status:"active",
+                type:"global"
+            };
             
             // Save parallel
             const [payment, user] = await Promise.all([
