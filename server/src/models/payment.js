@@ -11,7 +11,7 @@ const paymentSchema = new Schema({
     amount: { type: Number, required: true },
     currency: { type: String, default: "USD" },
     metadata: { type: Object },
-    date: { type: Date, default: Date.now }
+    type: { type: String, required: [true, "Please specify subscription type"] }
 }, { timestamps: true });
 
 // Inject plugin
