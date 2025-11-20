@@ -181,10 +181,13 @@ const verifyStripePayment = async (request, response) => {
             await deleteCacheByPattern(`payments*`);
 
             // Response for mobile
-            if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
+            // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
+
+            // Response
+            return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
 
             // Response for desktop/web
-            return response.status(303).redirect(process.env.WEB_ORIGIN);
+            // return response.status(303).redirect(process.env.WEB_ORIGIN);
         } 
         else 
         {
@@ -313,10 +316,13 @@ const capturePayPalOrder = async (request, response) => {
             await deleteCacheByPattern(`payments*`);            
 
             // Response for mobile
-            if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
+            // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
+
+            // Response
+            return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
 
             // Response for desktop/web
-            return response.status(303).redirect(process.env.WEB_ORIGIN);            
+            // return response.status(303).redirect(process.env.WEB_ORIGIN);            
         } 
         else 
         {
