@@ -172,7 +172,7 @@ const deleteEvent = async (request, response) => {
 
         // Delete from cloudflare and db
         const [isDeleted, deletedEvent] = await Promise.all([
-            cloudflare.deleteLiveInput(event.stream.uid),
+            event.stream.uid ? cloudflare.deleteLiveInput(event.stream.uid) : Promise.resolve(),
             Event.findByIdAndDelete(id).lean()
         ]);
 
