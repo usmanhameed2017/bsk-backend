@@ -1,4 +1,5 @@
-const { createEvent, fetchAllEvents, updateEvent, fetchSingleEvent, deleteEvent, goLive, joinEvent } = require("../controllers/event");
+const { createEvent, fetchAllEvents, updateEvent, fetchSingleEvent, deleteEvent, goLive, joinEvent, leaveEvent,
+payForEventWithStripe, verifyStripePaymentForEvent, cancelStripePaymentForEvent } = require("../controllers/event");
 const { authentication, authorization } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 
@@ -16,10 +17,15 @@ eventRouter.route("/:id")
 .put(authentication("admin"), authorization("admin"), updateEvent)
 .delete(authentication("admin"), authorization("admin"), deleteEvent);
 
-// Go live
+// Go live / Join event / Leave event
 eventRouter.route("/:id/go-live").patch(authentication("admin"), authorization("admin"), goLive);
-
-// Join event
 eventRouter.route("/:id/join").patch(joinEvent);
+eventRouter.route("/:id/leave").patch(leaveEvent);
+
+/* ===================== PAYMENTS ===================== */
+// Stripe
+eventRouter.route("/:id/payment/stripe").post(payForEventWithStripe);
+eventRouter.route("/payment/stripe/success").get(verifyStripePaymentForEvent);
+eventRouter.route("/payment/stripe/cancel").get(cancelStripePaymentForEvent);
 
 module.exports = eventRouter;
