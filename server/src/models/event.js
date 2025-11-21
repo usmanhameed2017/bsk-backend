@@ -4,7 +4,7 @@ const aggregatePaginate = require("mongoose-aggregate-paginate-v2");
 // Schema
 const eventSchema = new Schema({
     // Basic Info
-    name: { type:String, required:[true, "Event name is required"], trim:true },
+    name: { type:String, required:[true, "Event name is required"], unique:[true, "This event name has already exist. Please try different event name"], trim:true },
     description: { type:String, trim:true },
     price: { type:Number, required:[true, "Event price is required"] },
     startDate: { type:Date },
