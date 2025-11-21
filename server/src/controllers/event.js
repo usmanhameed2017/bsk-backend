@@ -191,4 +191,29 @@ const deleteEvent = async (request, response) => {
     }
 };
 
-module.exports = { createEvent, fetchAllEvents, fetchSingleEvent, updateEvent, deleteEvent };
+// Go live
+const goLive = async (request, response) => {
+    try 
+    {
+        // Sanitize Video ID
+        const { id } = request.params;
+        if(!id) throw new ApiError(404, "Event ID is missing");
+        if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
+
+        const { isLive } = request.body;
+        const event = await Event.findByIdAndUpdate(id, { isLive }, { new:true });
+        if(!event) throw new ApiError(404, "Event not found");
+
+        // Message
+        const message = event.isLive ? "Event has been started" : "Event has ended";     
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, { _id:id, isLive:event.isLive }, message));
+    }
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createEvent, fetchAllEvents, fetchSingleEvent, updateEvent, deleteEvent, goLive };

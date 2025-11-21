@@ -1,4 +1,4 @@
-const { createEvent, fetchAllEvents, updateEvent, fetchSingleEvent, deleteEvent } = require("../controllers/event");
+const { createEvent, fetchAllEvents, updateEvent, fetchSingleEvent, deleteEvent, goLive } = require("../controllers/event");
 const { authentication, authorization } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 
@@ -15,5 +15,8 @@ eventRouter.route("/:id")
 .get(authentication("admin"), authorization("admin"), fetchSingleEvent)
 .put(authentication("admin"), authorization("admin"), updateEvent)
 .delete(authentication("admin"), authorization("admin"), deleteEvent);
+
+// Go live
+eventRouter.route("/:id/go-live").patch(authentication("admin"), authorization("admin"), goLive);
 
 module.exports = eventRouter;
