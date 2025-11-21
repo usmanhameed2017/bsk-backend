@@ -1,11 +1,240 @@
-import React from 'react';
+import ReactDataTable from "../../components/DataTable";
+import { FaEdit, FaEye, FaPlus, FaTrash } from "react-icons/fa";
+import { Row, Col } from 'react-bootstrap';
+import Animation from "../../components/Animation";
+import { useCallback, useEffect, useState } from "react";
+import ModalBS from "../../components/Modal";
+import FormBS from "../../components/Form";
+import Loader from "../../components/Loader";
+import { useAuth } from "../../context/auth";
+import * as Yup from "yup";
+import sweetAlert from "../../utils/sweetAlert2";
+import api from "../../service/axios";
+import Input from "../../components/InputFields";
+import ButtonSecondary from "../../components/Button/ButtonSecondary";
 
 function Events() 
-{
+{    
+    // Context
+    const { savingChanges } = useAuth();
+
+    // States
+    const [events, setEvents] = useState({ docs:[] });
+    const [search, setSearch] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [limit, setLimit] = useState(10);
+    const [showModal, setShowModal] = useState(false);
+    const [editFormValues, setEditFormValues] = useState(null);
+    const [formType, setFormType] = useState("");
+    const [reload, setReload] = useState(0);
+
+    // Debounce technique
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(search);
+            setCurrentPage(1);
+        }, 800);
+        return () => clearTimeout(timer);
+    }, [search]);
+
+    // Fetch events
+    useEffect(() => {
+        api.get({ url:`/event?page=${currentPage}&limit=${limit}&search=${debouncedSearch}` })
+        .then((response) => setEvents(response.data))
+        .catch(error => {
+            setEvents({ docs:[] });
+            console.log(error.message);
+        });
+    },[currentPage, limit, debouncedSearch, reload]);    
+
+    // Launch modal for add
+    const launchModal = useCallback(() => {
+        setFormType("create");
+        setEditFormValues(null);
+        setShowModal(true);
+    },[]);
+    
+    // Launch modal for edit
+    const edit = useCallback((payload) => {
+        setFormType("edit")
+        setEditFormValues(payload);
+        setShowModal(true);
+    },[]); 
+
+    // Close modal
+    const handleCloseModal = useCallback(() => setShowModal(false), []);    
+    
+    // Add & Edit
+    const handleSubmit = useCallback(async (payload, action) => {
+        try
+        {
+            if(formType === "create")
+            {
+                delete payload?._id;
+                await api.post({ url:"/event", payload });
+                action.resetForm();
+            }
+            else
+            {
+                await api.put({ url:`/event/${payload?._id}`, payload });
+            }
+            setReload(prev => prev + 1);
+            setShowModal(false);
+        }
+        catch(error)
+        {
+            console.log(error.message);
+        } 
+    },[formType]);  
+    
+    // Delete
+    const drop = useCallback(async (id) => {
+        sweetAlert.confirm({ fn:async () => {
+            try 
+            {
+                await api.delete({ url: `/event/${id}` });
+                setReload(prev => prev + 1);
+            } 
+            catch (error) 
+            {
+                console.log(error.message);
+            } 
+        } });
+    },[]);    
+
+    // Columns
+    const columns = [
+        { name: "SR.NO", cell: (row, index) => events.pagingCounter + index, sortable: true, width:"120px" },
+        { name: "Name", selector: row => row.name, sortable:true, width:"220px" },
+        { name: "Description", selector: row => row.description || "-", width:"280px" },
+        { name: "Price", selector: row => `$${row.price?.toFixed(2)}` || "-" },
+        { name: "Start Date", selector: row => row?.startDate || "-" },
+        { name: "Live Status", selector: row => row?.isLive ? "Connected" : "Disconnected" },
+        { name: "Thumbnail", selector: row => row?.thumbnailUrl || "-" },
+        { 
+            name: "Operations",
+            width:"400px",
+            cell: row =>  ( 
+                <div style={{ display:"flex", gap:"8px" }}>
+                    <ButtonSecondary onClick={() => edit(row)}> <FaEye /> View </ButtonSecondary>
+                    <ButtonSecondary onClick={() => edit(row)}> <FaEdit /> Edit </ButtonSecondary>
+                    <ButtonSecondary onClick={() => drop(row?._id)}> <FaTrash /> Delete </ButtonSecondary>
+                </div>
+            )
+        }        
+    ]; 
+
+    // Initial values
+    const initialValues = {
+        _id: editFormValues?._id || "",
+        name: editFormValues?.name || "",
+        description: editFormValues?.description || "",
+        price: editFormValues?.price || "",
+        startDate: editFormValues?.startDate ? new Date(editFormValues.startDate).toISOString().slice(0, 16): "",
+    };
+
+    // Validation schema
+    const validationSchema = Yup.object({
+        // Name
+        name: Yup.string()
+        .min(3, "Event name must be at least 3 characters long")
+        .max(30, "Event name must not be longer than 30 characters")
+        .required("Event name is required"),
+
+        // Description
+        description: Yup.string()
+        .max(500, "Event name must not be longer than 500 characters"),
+
+        // Price
+        price: Yup.number()
+        .typeError("Price must be a valid number")
+        .integer("Price must be an integer")
+        .min(1, "Price cannot be negative")
+        .required("Price is required"),
+        
+        // Start Date
+        startDate: Yup.date()
+        .typeError("Start date must be a valid date")
+        .min(new Date(Date.now() + 1 * 60 * 1000), "Start date cannot be in the past or the current time")
+        .required("Start date is required"),
+    });
+
     return (
-        <div>
-            Events
-        </div>
+        <>
+            {/* Modal Launcher Button */}
+            <Row className='mb-3'>
+                <Col>
+                    <Animation type="normal">
+                        <div className='float-end'> 
+                            <ButtonSecondary onClick={launchModal}> 
+                                <FaPlus /> Add New 
+                            </ButtonSecondary> 
+                        </div>
+                    </Animation>
+                </Col>
+            </Row>
+
+            {/* Table */}
+            <Row>
+                <Col>
+                    <ReactDataTable 
+                    title={`📅 Events`}
+                    columns={columns}
+                    docs={events.docs}
+                    totalDocs={events.totalDocs}
+                    limit={limit}
+                    setLimit={setLimit}
+                    search={search}
+                    setSearch={setSearch}
+                    setCurrentPage={setCurrentPage} />                         
+                </Col>
+            </Row>
+
+            {/* Modal */}
+            <ModalBS showModal={showModal} handleCloseModal={handleCloseModal}
+            modalTitle={ formType === "create" ? "Add Event" : "Edit Event" }>
+                {/* Form */}
+                <FormBS initialValues={initialValues} validationSchema={validationSchema} handlerFunction={handleSubmit}>
+                    {/* Name */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="name"> Name </label>
+                        <Input type="text" name="name" className={`form-control`} placeholder="Enter Name" />
+                    </div>
+
+                    {/* Description */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="description"> Description </label>
+                        <Input type="textarea" name="description" rows={3} className={`form-control`} placeholder="Enter Description" />
+                    </div>
+
+                    {/* Price */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="price"> Price </label>
+                        <Input type="number" name="price" className={`form-control`} placeholder="Enter Price" />
+                    </div>   
+
+                    {/* Start Date */}
+                    <div className="form-group mb-2">
+                        <label htmlFor="startDate"> Start Date </label>
+                        <Input type="datetime-local" name="startDate" className={`form-control`} placeholder="Enter Price" />
+                    </div>                                                                                 
+
+                    {/* Buttons */}
+                    <div className="form-group mt-3 d-flex align-items-center gap-2">
+                        <ButtonSecondary type="submit" disabled={savingChanges === true}> Save Changes </ButtonSecondary>
+                        <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
+                    </div>
+
+                    {/* Loader */}
+                    {/* {savingChanges && (
+                        <div className="form-group mt-3 d-flex align-items-center">
+                            <Loader size='small' text={`Saving changes...`} />
+                        </div>
+                    )}                      */}
+                </FormBS>
+            </ModalBS>               
+        </>
     );
 }
 
