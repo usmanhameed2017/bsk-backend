@@ -7,6 +7,7 @@ const { cloudflare } = require("../service/cloudflare");
 
 // Create event
 const createEvent = async (request, response) => {
+    let streamData;
     try 
     {
         // Get fields
@@ -16,7 +17,7 @@ const createEvent = async (request, response) => {
         if(!Number(price) || Number(price) <= 0) throw new ApiError(400, "Price cannot be negative");
 
         // Generate live stream key from Cloudflare
-        const streamData = await cloudflare.generateLiveStreamKey(name);
+        streamData = await cloudflare.generateLiveStreamKey(name);
         if(!streamData) throw new ApiError(500, "Failed to generate live stream key");  
 
         // Prepare payload
@@ -55,6 +56,7 @@ const createEvent = async (request, response) => {
     } 
     catch(error) 
     {
+        await cloudflare.deleteLiveInput(streamData?.uid);
         throw error;
     }
 };
