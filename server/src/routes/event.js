@@ -9,7 +9,7 @@ const eventRouter = require("express").Router();
 // Create event / Fetch events
 eventRouter.route("/")
 .post(authentication("admin"), authorization("admin"), createEvent)
-.get(authentication("admin"), authorization("admin"), pagination, fetchAllEvents);
+.get(pagination, fetchAllEvents);
 
 // Fetch single event, Update event / Delete event
 eventRouter.route("/:id")
