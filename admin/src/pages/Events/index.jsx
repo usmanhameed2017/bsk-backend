@@ -101,17 +101,51 @@ function Events()
                 console.log(error.message);
             } 
         } });
-    },[]);    
+    },[]);  
+    
+    // Handle toggle live
+    const handleToggleLive = useCallback(async ({ _id, isLive }) => {
+        try 
+        {
+            const updatedStatus = !isLive;
+            setEditFormValues({ ...editFormValues, isLive:updatedStatus });
+            // Update optimistically
+            setEvents(prev => ({
+                ...prev,
+                docs: prev.docs.map(event =>
+                    event._id === _id ? { ...event, isLive: updatedStatus } : event
+                )
+            }));
+
+            console.log("Go live", updatedStatus)
+            await api.patch({ url:`event/${_id}/go-live`, payload:{ isLive:updatedStatus } });
+            setReload(prev => !prev);
+        } 
+        catch(error) 
+        {
+            console.log("Failed to set video to featured:", error.message);
+        }
+    },[]);     
 
     // Columns
     const columns = [
         { name: "SR.NO", cell: (row, index) => events.pagingCounter + index, sortable: true, width:"120px" },
         { name: "Name", selector: row => row.name, sortable:true, width:"220px" },
-        { name: "Description", selector: row => row.description || "-", width:"280px" },
         { name: "Price", selector: row => `$${row.price?.toFixed(2)}` || "-" },
         { name: "Start Date", selector: row => row?.startDate || "-" },
-        { name: "Live Status", selector: row => row?.isLive ? "Connected" : "Disconnected" },
+        { name: "Live Status", selector: row => row?.isLive ? "🟢 Connected" : "🔴 Disconnected" },
         { name: "Thumbnail", selector: row => row?.thumbnailUrl || "-" },
+        // Live check
+        {
+            name: "Go Live",
+            width: "120px",
+            cell: row => (
+                <label className="switch">
+                    <input type="checkbox" checked={row?.isLive} onChange={() => handleToggleLive(row)} />
+                    <span className="slider round"></span>
+                </label>
+            ),
+        },        
         { 
             name: "Operations",
             width:"400px",
