@@ -4,6 +4,9 @@ const Event = require("../models/event");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const { cloudflare } = require("../service/cloudflare");
+const User = require("../models/user");
+const Profile = require("../models/profile");
+const EventAccess = require("../models/eventAccess");
 
 // Create event
 const createEvent = async (request, response) => {
@@ -195,7 +198,7 @@ const deleteEvent = async (request, response) => {
 const goLive = async (request, response) => {
     try 
     {
-        // Sanitize Video ID
+        // Sanitize Event ID
         const { id } = request.params;
         if(!id) throw new ApiError(404, "Event ID is missing");
         if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
@@ -216,4 +219,68 @@ const goLive = async (request, response) => {
     }
 };
 
-module.exports = { createEvent, fetchAllEvents, fetchSingleEvent, updateEvent, deleteEvent, goLive };
+// Go live
+const joinEvent = async (request, response) => {
+    let memberId;
+    try 
+    {
+        // Get IDs
+        const { id:eventId } = request.params;
+        const { uid = null, profileId = null } = request.body;
+
+        // Sanitize event and user IDS
+        if(!eventId) throw new ApiError(400, "Event ID is missing");
+        if(!uid) throw new ApiError(400, "Firebase ID is missing");
+        if(!isValidObjectId(eventId)) throw new ApiError(400, "Event ID is not a valid MongoDB ID");
+
+        // Find event and user
+        const [event, user] = await Promise.all([
+            Event.findById(eventId),
+            User.findOne({ uid })
+        ]);
+        if(!event) throw new ApiError(404, "Event not found! Invalid Event ID");
+        if(!user) throw new ApiError(404, "User not found! Invalid Firebase ID");
+
+        // Subscription based validation
+        const { subscription } = user;
+        if(!subscription.isActive) throw new ApiError(403, "No active subscription found"); 
+
+        if(subscription.type === "global")
+        {
+            // Sanitize profile ID
+            if(!profileId) throw new ApiError(400, "Profile ID is missing");
+            if(!isValidObjectId(profileId)) throw new ApiError(400, "Profile ID is not a valid MongoDB ID");
+
+            // Find profile
+            const profile = await Profile.findById(profileId);
+            if(!profile) throw new ApiError(404, "Profile not found");
+            memberId = profileId;
+        }
+        else if(subscription.type === "event")
+        {
+            const access = await EventAccess.findOne({ eventId:eventId, userId:user._id });
+            if(!access) throw new ApiError(403, "Access denied! Please purchase this event to continue");
+            memberId = user._id;
+        }
+        else
+        {
+            throw new ApiError(403, "You do not have access to events. Please complete the payment first.");
+        }
+
+        // If event is not live
+        if(!event.isLive) throw new ApiError(400, "The event is not live at the moment");         
+
+        // Push member to event members array
+        const join = await Event.findByIdAndUpdate(eventId, { $addToSet:{ members:memberId } });
+        if(!join) throw new ApiError(500, "Failed to join event!");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, null, `You have joined to ${event.name}`));
+    }
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createEvent, fetchAllEvents, fetchSingleEvent, updateEvent, deleteEvent, goLive, joinEvent };
