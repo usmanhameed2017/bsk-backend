@@ -44,7 +44,11 @@ const createEvent = async (request, response) => {
 
         // Create in DB
         const event = await Event.create(payload);
-        if(!event) throw new ApiError(400, "Failed to create event");
+        if(!event)
+        {
+            await cloudflare.deleteLiveInput(streamData.uid);
+            throw new ApiError(400, "Failed to create event");
+        }
 
         // Response
         return response.status(201).json(new ApiResponse(201, event, "Event has been created"));
@@ -162,9 +166,19 @@ const deleteEvent = async (request, response) => {
         const id = request.params.id;
         if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
-        // Delete
-        const event = await Event.findByIdAndDelete(id).select("name description price startDate isLive thumbnailUrl createdBy").lean();
-        if(!event) throw new ApiError(404, "Event not found");       
+        // Find event
+        const event = await Event.findById(id)
+        if(!event) throw new ApiError(404, "Event not found");
+
+        // Delete from cloudflare and db
+        const [isDeleted, deletedEvent] = await Promise.all([
+            cloudflare.deleteLiveInput(event.stream.uid),
+            Event.findByIdAndDelete(id).lean()
+        ]);
+
+        // Validate
+        if(!isDeleted) throw new ApiError(500, "Failed to delete live input from cloudlfare");
+        if(!deletedEvent) throw new ApiError(500, "Failed to delete event from database");
 
         // Response
         return response.status(200).json(new ApiResponse(200, event, "Event has been deleted"));
