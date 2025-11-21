@@ -8,13 +8,22 @@ const { isValidObjectId, Types } = require("mongoose");
 
 // Create video
 const createVideo = async (request, response) => {
+    // Sanitize required fields
+    const { title, video } = request.body;
+    if(!title)
+    {
+        await cloudflare.deleteVideo(video.uid);
+        throw new ApiError(400, "Video title is required");
+    }
+
+    if(!video?.url)
+    {
+        await cloudflare.deleteVideo(video.uid);
+        throw new ApiError(400, "Video url is required");
+    }
+
     try 
     {
-        // Sanitize required fields
-        const { title, video } = request.body;
-        if(!title) throw new ApiError(400, "Video title is required");
-        if(!video?.url) throw new ApiError(400, "Video url is required");
-
         // Set video and thumbnail url
         request.body.video.url = video.url?.replace("{{customerCode}}", process.env.CUSTOMER_CODE);
         request.body.video.thumbnailUrl = video.thumbnailUrl?.replace("{{customerCode}}", process.env.CUSTOMER_CODE);
@@ -27,7 +36,11 @@ const createVideo = async (request, response) => {
 
         // Creation check with minimal data
         const payload = await Video.findById(result._id).select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured");
-        if(!payload) throw new ApiError(400, "Failed to create video");
+        if(!payload)
+        {
+            await cloudflare.deleteVideo(video.uid);
+            throw new ApiError(400, "Failed to create video");
+        }
 
         // Delete old cache
         await deleteCacheByPattern("videos*");
@@ -37,6 +50,7 @@ const createVideo = async (request, response) => {
     } 
     catch(error) 
     {
+        await cloudflare.deleteVideo(video.uid);
         throw error;
     }
 };
