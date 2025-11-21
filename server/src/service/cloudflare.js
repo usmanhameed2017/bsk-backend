@@ -44,7 +44,7 @@ class CloudFlareService
     }
 
     // Delete video from cloudflare
-    async deleteVideo(fileId)
+    async deleteVideo(videoId)
     {
         try 
         {
@@ -52,18 +52,18 @@ class CloudFlareService
             if(!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_TOKEN) throw new ApiError(500, "Cloudflare credentials not configured");
 
             // Base url
-            const baseUrl = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/stream/${fileId}`;      
+            const baseUrl = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/stream/${videoId}`;      
 
             // Header configuration
             const headers = { Authorization:`Bearer ${CLOUDFLARE_TOKEN}` };
 
-            // Delete file
+            // Delete video
             await axios.delete(baseUrl, { headers:headers });
             return true;        
         } 
         catch(error) 
         {
-            console.log("Failed to delete file from cloudflare:", error.message);
+            console.log("Failed to delete video from cloudflare:", error.message);
             return false;
         }
     }
@@ -88,6 +88,31 @@ class CloudFlareService
             console.error('Error creating live input:', error.message);
         }
     }
+
+    // Delete live input from cloudflare
+    async deleteLiveInput(liveInputId)
+    {
+        try 
+        {
+            // Validate env configuration
+            if(!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_TOKEN) throw new ApiError(500, "Cloudflare credentials not configured");
+
+            // Base url
+            const baseUrl = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/stream/live_inputs/${liveInputId}`;      
+
+            // Header configuration
+            const headers = { Authorization:`Bearer ${CLOUDFLARE_TOKEN}` };
+
+            // Delete live input
+            await axios.delete(baseUrl, { headers:headers });
+            return true;        
+        } 
+        catch(error) 
+        {
+            console.log("Failed to delete live input from cloudflare:", error.message);
+            return false;
+        }
+    }    
 }
 
 // Instance
