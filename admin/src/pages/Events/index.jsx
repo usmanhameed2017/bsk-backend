@@ -40,7 +40,7 @@ function Events()
 
     // Fetch events
     useEffect(() => {
-        api.get({ url:`/event?page=${currentPage}&limit=${limit}&search=${debouncedSearch}` })
+        api.get({ url:`/event?role=admin&?page=${currentPage}&limit=${limit}&search=${debouncedSearch}` })
         .then((response) => setEvents(response.data))
         .catch(error => {
             setEvents({ docs:[] });
