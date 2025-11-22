@@ -113,7 +113,7 @@ const createStripeCheckoutSession = async (request, response) => {
                 },
                 quantity: 1,
             }],
-            metadata: { _id:String(user._id), plan:name, description, monthCount, amount:price, deviceType:deviceType },
+            metadata: { userId:String(user._id), plan:name, description, monthCount, amount:price, deviceType:deviceType },
             success_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/cancel`
         });
@@ -155,15 +155,15 @@ const verifyStripePayment = async (request, response) => {
         if(session.payment_status === "paid") 
         {
             // Get metadata
-            const { _id, plan, description, monthCount, amount, deviceType } = session.metadata;
-            if(!isValidObjectId(_id)) throw new ApiError(400, "Invalid Mongodb ID inside metadata");
+            const { userId, plan, description, monthCount, amount, deviceType } = session.metadata;
+            if(!isValidObjectId(userId)) throw new ApiError(400, "Invalid Mongodb ID inside metadata");
 
             // Get subscription dates
             const { startDate, endDate } = getSubscriptionDates(monthCount);
 
             // Payment payload
             const paymentPayload = { 
-                user:_id, 
+                user:userId, 
                 gateway:"Stripe", 
                 transactionId:session.id, 
                 plan, 
@@ -191,7 +191,7 @@ const verifyStripePayment = async (request, response) => {
             // Save parallel
             const [payment, user] = await Promise.all([
                 Payment.create(paymentPayload),
-                User.findByIdAndUpdate(_id, { subscription:subscriptionPayload }, { new:true }),
+                User.findByIdAndUpdate(userId, { subscription:subscriptionPayload }, { new:true }),
             ]);
 
             // Validate payment and user
@@ -272,7 +272,7 @@ const createPayPalOrder = async (request, response) => {
             }],
             application_context: {
                 brand_name: "BSK-TV",
-                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?_id=${user._id}&plan=${name}&description=${encodeURIComponent(description)}&monthCount=${monthCount}&amount=${price}&deviceType=${deviceType}`,
+                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?userId=${user._id}&plan=${name}&description=${encodeURIComponent(description)}&monthCount=${monthCount}&amount=${price}&deviceType=${deviceType}`,
                 cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/cancel`,
             },
         });
@@ -297,9 +297,9 @@ const capturePayPalOrder = async (request, response) => {
     try 
     {
         // Get token from query string
-        const { token, _id, plan, description, monthCount, amount, deviceType } = request.query;
-        if(!token || !_id || !plan) throw new ApiError(400, "Missing required fields");
-        if(!isValidObjectId(_id)) throw new ApiError(400, "Invalid Mongodb ID inside query paramter");
+        const { token, userId, plan, description, monthCount, amount, deviceType } = request.query;
+        if(!token || !userId || !plan) throw new ApiError(400, "Missing required fields");
+        if(!isValidObjectId(userId)) throw new ApiError(400, "Invalid Mongodb ID inside query paramter");
 
         // Create capture request
         const captureRequest = new paypal.orders.OrdersCaptureRequest(token);
@@ -319,7 +319,7 @@ const capturePayPalOrder = async (request, response) => {
 
             // Payment payload
             const paymentPayload = { 
-                user:_id, 
+                user:userId, 
                 gateway:"PayPal", 
                 transactionId:token, 
                 plan, 
@@ -347,7 +347,7 @@ const capturePayPalOrder = async (request, response) => {
             // Save parallel
             const [payment, user] = await Promise.all([
                 Payment.create(paymentPayload),
-                User.findByIdAndUpdate(_id, { subscription:subscriptionPayload }, { new:true }),
+                User.findByIdAndUpdate(userId, { subscription:subscriptionPayload }, { new:true }),
             ]);
 
             // Validate payment and user
