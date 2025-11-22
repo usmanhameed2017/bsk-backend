@@ -50,7 +50,7 @@ const fetchAllPayments = async (request, response) => {
                 }
             },
             { $sort:{ createdAt:-1 } },
-            { $project:{ subscriptionId:0, metadata:0, date:0, updatedAt:0, __v:0, user:0 } }
+            { $project:{ transactionId:0, metadata:0, date:0, updatedAt:0, __v:0, user:0 } }
         ]);
 
         // Execute query
@@ -71,23 +71,18 @@ const createStripeCheckoutSession = async (request, response) => {
     try 
     {
         // Get data from frontend
-        const { uid, plan, description = "-", monthCount, amount } = request.body;
-
-        // Sanitize data
-        if(!uid) throw new ApiError(404, "Firebase ID is required");
-        if(!plan) throw new ApiError(404, "Payment plan is required");
-        if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
-        if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
+        const { uid, subscriptionsId } = request.params;
+        if(!uid) throw new ApiError(400, "Firebase ID is required");
+        if(!subscriptionsId) throw new ApiError(400, "Subscription ID is required");
+        if(!isValidObjectId(subscriptionsId)) throw new ApiError(400, "Subscription ID is not a valid MongoDB ID");
 
         // Validate user and subscription data through server
         const [user, subscription] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
-            Subscription.findOne({ name:plan }).select("-_id name monthCount price").lean()
+            Subscription.findById(subscriptionsId).select("-_id name monthCount price").lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
-        if(!subscription) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
-        if(Number(monthCount) !== Number(subscription.monthCount)) throw new ApiError(400, "Month count mismatch");
-        if(Number(amount) !== Number(subscription.price)) throw new ApiError(400, "Amount mismatch");
+        if(!subscription) throw new ApiError(404, `Subscription not found! Invalid subscription ID`);
 
         // Detect device type
         const { deviceType } = deviceDetector(request);
@@ -106,7 +101,7 @@ const createStripeCheckoutSession = async (request, response) => {
                     product_data: { 
                         name: `${plan} Plan`,
                         description: "BSK-TV Streaming Platform – Enjoy ad-free HD entertainment.",
-                        images: ["https://ik.imagekit.io/usman2017/bskTvLogo.png?updatedAt=1762003295376"],
+                        images: ["https://ik.imagekit.io/usman2017/bskTvLogo.png"],
                         metadata:{
                             brand: "BSK-TV",
                             category: "Streaming Subscription"
@@ -150,7 +145,7 @@ const verifyStripePayment = async (request, response) => {
         if(!session || !session.id) throw new ApiError(404, "Session not found");
 
         // Prevent dual payment
-        const existing = await Payment.findOne({ subscriptionId: session.id });
+        const existing = await Payment.findOne({ transactionId: session.id });
         if(existing) return response.status(200).json(new ApiResponse(200, null, "Payment already processed"));
 
         // Check payment status
@@ -167,7 +162,7 @@ const verifyStripePayment = async (request, response) => {
             const paymentPayload = { 
                 user:_id, 
                 gateway:"Stripe", 
-                subscriptionId:session.id, 
+                transactionId:session.id, 
                 plan, 
                 description, 
                 amount:Number(amount), 
@@ -179,7 +174,7 @@ const verifyStripePayment = async (request, response) => {
             // Subscription payload
             const subscriptionPayload = { 
                 gateway:"Stripe", 
-                subscriptionId:session.id, 
+                transactionId:session.id, 
                 plan, 
                 description, 
                 amount:Number(amount), 
@@ -313,7 +308,7 @@ const capturePayPalOrder = async (request, response) => {
         const capture = await paypalClient.execute(captureRequest);
 
         // Prevent dual payment
-        const existing = await Payment.findOne({ subscriptionId: token });
+        const existing = await Payment.findOne({ transactionId: token });
         if(existing) return response.status(200).json(new ApiResponse(200, null, "Payment already processed"));        
 
         if(capture.result.status === "COMPLETED") 
@@ -325,7 +320,7 @@ const capturePayPalOrder = async (request, response) => {
             const paymentPayload = { 
                 user:_id, 
                 gateway:"PayPal", 
-                subscriptionId:token, 
+                transactionId:token, 
                 plan, 
                 description, 
                 amount:Number(amount), 
@@ -337,7 +332,7 @@ const capturePayPalOrder = async (request, response) => {
             // Subscription paylaod
             const subscriptionPayload = { 
                 gateway:"PayPal", 
-                subscriptionId:token, 
+                transactionId:token, 
                 plan, 
                 description, 
                 amount:Number(amount), 
