@@ -349,27 +349,36 @@ const leaveEvent = async (request, response) => {
 const payForEventWithStripe = async (request, response) => {
     try 
     {
-        // Sanitize Event ID
-        const { id:eventId } = request.params;
-        if(!eventId) throw new ApiError(404, "Event ID is missing");
+        // Sanitize IDs
+        const { id:eventId, uid } = request.params;
+        if(!uid) throw new ApiError(400, "Firebase ID is required");
+        if(!eventId) throw new ApiError(404, "Event ID is required");
         if(!isValidObjectId(eventId)) throw new ApiError(400, "Event ID is not a valid MongoDB ID");
 
-        // Get data
-        const { uid, eventName, description = "-", amount } = request.body;
-        if(!uid) throw new ApiError(404, "Firebase ID is required");
-        if(!eventName) throw new ApiError(400, "Event name is required");
-        if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
-
-        // Validate user and subscription data through server
+        // Find event and user
         const [event, user] = await Promise.all([
             Event.findById(eventId).lean(),
-            User.findOne({ uid:uid }).select("_id").lean(),
+            User.findOne({ uid:uid }).select("_id subscription").lean(),
         ]);
 
-        if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
+        // Validate event and user
+        if(!user) throw new ApiError(404, "User not found! Invalid Firebase ID");
         if(!event) throw new ApiError(404, "Event not found! Invalid Event ID");
-        if(eventName !== event.name) throw new ApiError(400, "Event name mismatch");
-        if(Number(amount) !== Number(event.price)) throw new ApiError(400, "Amount mismatch");
+
+        // Prevent multiple payments
+        const hasPaid = await EventAccess.findOne({ eventId:eventId, userId:user._id }).lean();
+        if(hasPaid) return response.status(200).json(new ApiResponse(200, null, "You've already paid for this event"));
+
+        // Prevent users with active global subscription type
+        const { subscription } = user;
+        if(subscription.isActive && subscription.status === "active" && subscription.type === "global")
+        {
+            return response.status(200)
+            .json(new ApiResponse(200, null, "User with active global subscription type aren't suppose to pay for events"));
+        }
+
+        // Extract event info
+        const { name, description, price } = event;
 
         // Detect device type
         const { deviceType } = deviceDetector(request);
@@ -384,10 +393,10 @@ const payForEventWithStripe = async (request, response) => {
             line_items: [{
                 price_data: {
                     currency: "usd",
-                    unit_amount: amount * 100,
+                    unit_amount: price * 100,
                     product_data: { 
-                        name: `${eventName} Event`,
-                        description: "BSK-TV Streaming Platform – Enjoy ad-free HD entertainment.",
+                        name: `${name} Event`,
+                        description: description,
                         images: ["https://ik.imagekit.io/usman2017/bskTvLogo.png"],
                         metadata:{
                             brand: "BSK-TV",
@@ -397,7 +406,7 @@ const payForEventWithStripe = async (request, response) => {
                 },
                 quantity: 1,
             }],
-            metadata: { _id:String(user._id), eventId:(String(eventId)), eventName, description, amount, deviceType },
+            metadata: { userId:String(user._id), eventId:(String(eventId)), name, description, amount:price, deviceType },
             success_url: `${process.env.BACKEND_URL}/api/v1/event/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.BACKEND_URL}/api/v1/event/payment/stripe/cancel`
         });
@@ -406,7 +415,7 @@ const payForEventWithStripe = async (request, response) => {
         if(!session) throw new ApiError(400, "Stripe session creation failed");
 
         // Response
-        return response.status(200).json(new ApiResponse(200, session.url, "Checkout url generated for event-based subscription"));
+        return response.status(200).json(new ApiResponse(200, session.url, `Checkout url generated for ${name} Event`));
     } 
     catch (error) 
     {
@@ -439,15 +448,15 @@ const verifyStripePaymentForEvent = async (request, response) => {
         if(session.payment_status === "paid") 
         {
             // Get metadata
-            const { _id, eventId, eventName, description, amount, deviceType } = session.metadata;
-            if(!isValidObjectId(_id)) throw new ApiError(400, "Invalid Mongodb ID inside metadata of event-based stripe payment");
+            const { userId, eventId, name, description, amount, deviceType } = session.metadata;
+            if(!isValidObjectId(userId)) throw new ApiError(400, "Invalid Mongodb ID inside metadata of event-based stripe payment");
 
             // Payment payload
             const paymentPayload = { 
-                user:_id, 
+                user:userId, 
                 gateway:"Stripe", 
                 transactionId:session.id, 
-                plan:"Event",
+                plan:`Event - ${name}`,
                 description, 
                 amount:Number(amount), 
                 currency:"USD", 
@@ -459,7 +468,7 @@ const verifyStripePaymentForEvent = async (request, response) => {
             const subscriptionPayload = { 
                 gateway:"Stripe", 
                 transactionId:session.id, 
-                plan:"Event", 
+                plan:`Event - ${name}`, 
                 description, 
                 amount:Number(amount), 
                 isActive:true, 
@@ -470,8 +479,8 @@ const verifyStripePaymentForEvent = async (request, response) => {
             // Save parallel
             const [payment, user, eventAccess] = await Promise.all([
                 Payment.create(paymentPayload),
-                User.findByIdAndUpdate(_id, { subscription:subscriptionPayload }, { new:true }),
-                EventAccess.create({ eventId:eventId, userId:_id })
+                User.findByIdAndUpdate(userId, { subscription:subscriptionPayload }, { new:true }),
+                EventAccess.create({ eventId:eventId, userId:userId })
             ]);
 
             // Validate payment and user
@@ -486,7 +495,7 @@ const verifyStripePaymentForEvent = async (request, response) => {
             // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
 
             // Response
-            return response.status(200).json(new ApiResponse(200, null, `Payment verified & subscription activated for ${eventName} event`));
+            return response.status(200).json(new ApiResponse(200, null, `Payment verified & subscription activated for ${name} event`));
 
             // Response for desktop/web
             // return response.status(303).redirect(process.env.WEB_ORIGIN);
@@ -507,8 +516,178 @@ const cancelStripePaymentForEvent = async (request, response) => {
     throw new ApiError(400, "Stripe payment failed");
 };
 
+// PayPal environment setup
+const environment = isProduction
+? new paypal.core.LiveEnvironment(process.env.PAYPAL_CLIENT_ID, process.env.PAYPAL_CLIENT_SECRET)
+: new paypal.core.SandboxEnvironment(process.env.PAYPAL_CLIENT_ID, process.env.PAYPAL_CLIENT_SECRET);
+
+// PayPal client
+const paypalClient = new paypal.core.PayPalHttpClient(environment);
+
+// Pay for event (PayPal)
+const payForEventWithPaypal = async (request, response) => {
+    try 
+    {
+        // Sanitize IDs
+        const { id:eventId, uid } = request.params;
+        if(!uid) throw new ApiError(400, "Firebase ID is required");
+        if(!eventId) throw new ApiError(404, "Event ID is required");
+        if(!isValidObjectId(eventId)) throw new ApiError(400, "Event ID is not a valid MongoDB ID");
+
+        // Find event and user
+        const [event, user] = await Promise.all([
+            Event.findById(eventId).lean(),
+            User.findOne({ uid:uid }).select("_id subscription").lean(),
+        ]);
+
+        // Validate event and user
+        if(!user) throw new ApiError(404, "User not found! Invalid Firebase ID");
+        if(!event) throw new ApiError(404, "Event not found! Invalid Event ID");
+
+        // Prevent multiple payments
+        const hasPaid = await EventAccess.findOne({ eventId:eventId, userId:user._id }).lean();
+        if(hasPaid) return response.status(200).json(new ApiResponse(200, null, "You've already paid for this event"));
+
+        // Prevent users with active global subscription type
+        const { subscription } = user;
+        if(subscription.isActive && subscription.status === "active" && subscription.type === "global")
+        {
+            return response.status(200)
+            .json(new ApiResponse(200, null, "User with active global subscription type aren't suppose to pay for events"));
+        }
+
+        // Extract event info
+        const { name, description, price } = event;
+
+        // Detect device type
+        const { deviceType } = deviceDetector(request);     
+
+        // Create order request
+        const orderRequest = new paypal.orders.OrdersCreateRequest();
+        orderRequest.requestBody({
+            intent: "CAPTURE",
+            purchase_units: [{
+                amount: {
+                    currency_code: "USD",
+                    value: Number(price).toFixed(2),
+                },
+                description: `${name} Event`,
+                custom_id: user._id.toString(),
+            }],
+            application_context: {
+                brand_name: "BSK-TV",
+                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?eventId=${eventId}userId=${user._id}&name=${name}&description=${encodeURIComponent(description)}&amount=${price}&deviceType=${encodeURIComponent(deviceType)}`,
+                cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/cancel`,
+            },
+        });
+
+        // Execute order request
+        const order = await paypalClient.execute(orderRequest);
+
+        // Get approval link
+        const approvalLink = order?.result?.links?.find(link => link?.rel === "approve")?.href;
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, { approvalLink, orderId:order.result.id }, `PayPal order created for ${name} Event`));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+// Verify Payment Success
+const verifyPaypalPaymentForEvent = async (request, response) => {
+    try 
+    {
+        // Get token from query string
+        const { token, eventId, userId, name, description, amount, deviceType } = request.query;
+        if(!token || eventId || !userId || !name) throw new ApiError(400, "Missing required fields");
+        if(!isValidObjectId(userId)) throw new ApiError(400, "Invalid Mongodb ID inside query paramter");
+
+        // Create capture request
+        const captureRequest = new paypal.orders.OrdersCaptureRequest(token);
+        captureRequest.requestBody({});
+
+        // Execute capture request
+        const capture = await paypalClient.execute(captureRequest);
+
+        // Prevent dual payment
+        const existing = await Payment.findOne({ transactionId: token });
+        if(existing) return response.status(200).json(new ApiResponse(200, null, "Payment already processed"));        
+
+        if(capture.result.status === "COMPLETED") 
+        {
+            // Payment payload
+            const paymentPayload = { 
+                user:userId, 
+                gateway:"PayPal", 
+                transactionId:token, 
+                plan:`Event - ${name}`, 
+                description, 
+                amount:Number(amount), 
+                currency:"USD", 
+                metadata:{},
+                subscriptionType:"event"
+            };
+
+            // Subscription paylaod
+            const subscriptionPayload = { 
+                gateway:"PayPal", 
+                transactionId:token, 
+                plan:`Event - ${name}`, 
+                description, 
+                amount:Number(amount), 
+                startDate, 
+                endDate, 
+                isActive:true, 
+                status:"active",
+                type:"event"
+            };
+            
+            // Save parallel
+            const [payment, user, eventAccess] = await Promise.all([
+                Payment.create(paymentPayload),
+                User.findByIdAndUpdate(userId, { subscription:subscriptionPayload }, { new:true }),
+                EventAccess.create({ eventId:eventId, userId:userId })
+            ]);
+
+            // Validate payment and user
+            if(!payment) throw new ApiError(400, "Failed to add payment in DB")
+            if(!user) throw new ApiError(400, "Failed to save subscription in DB");
+            if(!eventAccess) throw new ApiError(400, "Failed to save subscription in event access");
+
+            // Delete old cache
+            await deleteCacheByPattern(`payments*`);           
+
+            // Response for mobile
+            // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
+
+            // Response
+            return response.status(200).json(new ApiResponse(200, null, `Payment captured & your ${name} Event subscription has been activated successfully`));
+
+            // Response for desktop/web
+            // return response.status(303).redirect(process.env.WEB_ORIGIN);            
+        } 
+        else 
+        {
+            throw new ApiError(400, "Payment not completed");
+        }
+    } 
+    catch (error) 
+    {
+        throw error;
+    }
+};
+
+// PayPal cancel payment
+const cancelPaypalPaymentForEvent = async (request, response) => {
+    throw new ApiError(400, "PayPal payment failed");
+};
+
 module.exports = { 
     createEvent, fetchAllEvents, fetchSingleEvent, updateEvent, deleteEvent, 
     goLive, joinEvent, leaveEvent,
-    payForEventWithStripe, verifyStripePaymentForEvent, cancelStripePaymentForEvent 
+    payForEventWithStripe, verifyStripePaymentForEvent, cancelStripePaymentForEvent,
+    payForEventWithPaypal, verifyPaypalPaymentForEvent, cancelPaypalPaymentForEvent
 };

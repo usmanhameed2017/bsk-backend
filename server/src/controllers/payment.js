@@ -272,7 +272,7 @@ const createPayPalOrder = async (request, response) => {
             }],
             application_context: {
                 brand_name: "BSK-TV",
-                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?userId=${user._id}&plan=${name}&description=${encodeURIComponent(description)}&monthCount=${monthCount}&amount=${price}&deviceType=${deviceType}`,
+                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?userId=${user._id}&plan=${name}&description=${encodeURIComponent(description)}&monthCount=${monthCount}&amount=${price}&deviceType=${encodeURIComponent(deviceType)}`,
                 cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/cancel`,
             },
         });

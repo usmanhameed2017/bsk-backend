@@ -1,5 +1,6 @@
 const { createEvent, fetchAllEvents, updateEvent, fetchSingleEvent, deleteEvent, goLive, joinEvent, leaveEvent,
-payForEventWithStripe, verifyStripePaymentForEvent, cancelStripePaymentForEvent } = require("../controllers/event");
+payForEventWithStripe, verifyStripePaymentForEvent, cancelStripePaymentForEvent, 
+payForEventWithPaypal, verifyPaypalPaymentForEvent, cancelPaypalPaymentForEvent, } = require("../controllers/event");
 const { authentication, authorization } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 
@@ -22,10 +23,15 @@ eventRouter.route("/:id/go-live").patch(authentication("admin"), authorization("
 eventRouter.route("/:id/join").patch(joinEvent);
 eventRouter.route("/:id/leave").patch(leaveEvent);
 
-/* ===================== PAYMENTS ===================== */
+/* =========================== PAYMENT GATEWAYS =========================== */
 // Stripe
-eventRouter.route("/:id/payment/stripe").post(payForEventWithStripe);
+eventRouter.route("/:id/user/:uid/payment/stripe").get(payForEventWithStripe);
 eventRouter.route("/payment/stripe/success").get(verifyStripePaymentForEvent);
 eventRouter.route("/payment/stripe/cancel").get(cancelStripePaymentForEvent);
+
+// PayPal
+eventRouter.route("/:id/user/:uid/payment/paypal").get(payForEventWithPaypal);
+eventRouter.route("/payment/paypal/success").get(verifyPaypalPaymentForEvent);
+eventRouter.route("/payment/paypal/cancel").get(cancelPaypalPaymentForEvent);
 
 module.exports = eventRouter;
