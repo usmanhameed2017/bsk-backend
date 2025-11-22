@@ -73,11 +73,22 @@ const createEvent = async (request, response) => {
 const fetchAllEvents = async (request, response) => {
     try 
     {
+        const { role = null } = request.query;
+        if(!role) throw new ApiError(400, "The user's role is required to process this request");
+        if(role !== "user" && role !== "admin") throw new ApiError(400, "Invalid user role! Allowed roles: user, admin");
+
         // Pagination options
         const { page, limit, search } = request.paginate;
 
         // Search filter
-        const searchFilter = search ? { name:{ $regex:search, $options:"i" } } : {};         
+        const searchFilter = search ? { name:{ $regex:search, $options:"i" } } : {};
+        
+        // Set projection
+        let projection = { members:0, __v:0, updatedAt:0 };
+        if(role !== "admin")
+        {
+            projection.stream = 0;
+        }
 
         // Aggregation
         const aggregation = Event.aggregate([
@@ -96,10 +107,15 @@ const fetchAllEvents = async (request, response) => {
             { $unwind:"$createdBy" },
             {
                 $addFields:{
-                    createdBy:"$createdBy.username"
+                    createdBy:"$createdBy.username",
+                    viewersWatching:{
+                        $size:"$members"
+                    },
+                    streamUrl:"$stream.streamUrl"
                 }
             },
             { $sort:{ createdAt:-1 } },
+            { $project:projection }
         ]);
 
         // Execute query
