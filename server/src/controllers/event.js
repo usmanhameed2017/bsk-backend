@@ -432,7 +432,7 @@ const verifyStripePaymentForEvent = async (request, response) => {
         if(!session || !session.id) throw new ApiError(404, "Session not found");
 
         // Prevent dual payment
-        const existing = await Payment.findOne({ subscriptionId: session.id });
+        const existing = await Payment.findOne({ transactionId: session.id });
         if(existing) return response.status(200).json(new ApiResponse(200, null, "Payment already processed"));
 
         // Check payment status
@@ -446,7 +446,7 @@ const verifyStripePaymentForEvent = async (request, response) => {
             const paymentPayload = { 
                 user:_id, 
                 gateway:"Stripe", 
-                subscriptionId:session.id, 
+                transactionId:session.id, 
                 plan:"Event",
                 description, 
                 amount:Number(amount), 
@@ -458,7 +458,7 @@ const verifyStripePaymentForEvent = async (request, response) => {
             // Subscription payload
             const subscriptionPayload = { 
                 gateway:"Stripe", 
-                subscriptionId:session.id, 
+                transactionId:session.id, 
                 plan:"Event", 
                 description, 
                 amount:Number(amount), 
