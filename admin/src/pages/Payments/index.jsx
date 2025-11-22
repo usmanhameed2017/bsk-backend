@@ -34,9 +34,8 @@ function Payments()
     // Columns
     const columns = [
         { name: "SR.NO", cell: (row, index) => payments.pagingCounter + index, sortable: true, width:"120px" },
-        { name: "Email", selector: row => row.userEmail || "-", width:"370px" },
+        { name: "Email", selector: row => row.userEmail || "-", width:"350px" },
         { name: "Contact", selector: row => row.userPhone || "-" },
-        { name: "Description", selector: row => row.description || "-" },
         { name: "Package", selector: row => row.plan },
         { name: "Amount", selector: row => row?.amount || 0 },
         { name: "Gateway", selector: row => row?.gateway },
