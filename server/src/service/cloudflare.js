@@ -113,6 +113,43 @@ class CloudFlareService
             return false;
         }
     }    
+
+    // Generate Cloudflare Image Direct Upload URL
+    async generateImageDirectUploadURL()
+    {
+        try 
+        {
+            // Validate env configuration
+            if(!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_TOKEN) throw new ApiError(500, "Cloudflare credentials not configured");
+
+            // Base url
+            const url = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/images/v2/direct_upload`;
+
+            // Header configuration
+            const headers = {
+                Authorization: `Bearer ${CLOUDFLARE_TOKEN}`,
+                "Content-Type": "application/json"
+            };
+
+            // Request body
+            const body = { requireSignedURLs: false };
+
+            // Get direct upload url
+            const response = await axios.post(url, body, { headers });
+
+            // Validate
+            if(!response.data?.success) throw new ApiError(500, "Failed to generate image upload URL");
+
+            // Return payload
+            return { uploadURL:response.data.result.uploadURL, id:response.data.result.id };
+        } 
+        catch(error) 
+        {
+            console.log("Failed to generate image upload URL:", error.message);
+            return null;
+        }
+    }
+
 }
 
 // Instance

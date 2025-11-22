@@ -69,4 +69,27 @@ const generateLiveStreamKey = async (request, response) => {
     }
 };
 
-module.exports = { generateVideoDirectUploadURL, generateLiveStreamKey };
+// Generate direct upload url for image
+const generateImageDirectUploadURL = async (request, response) => {
+    try 
+    {
+        // Generate link
+        const data = await cloudflare.generateImageDirectUploadURL();
+        if(!data) throw new ApiError(500, "Failed to generate upload URL");
+
+        const { uploadURL, id } = data;
+        if(!uploadURL) throw new ApiError(500, "Upload URL missing");
+        if(!id) throw new ApiError(500, "Image ID missing");
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, { uploadURL, id }, "Image upload URL generated"));
+    } 
+    catch (error)
+    {
+        console.error(error.response?.data || error.message);
+        throw new ApiError(500, error.message);
+    }
+};
+
+
+module.exports = { generateVideoDirectUploadURL, generateLiveStreamKey, generateImageDirectUploadURL };
