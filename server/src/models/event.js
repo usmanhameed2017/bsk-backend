@@ -9,7 +9,7 @@ const eventSchema = new Schema({
     price: { type:Number, required:[true, "Event price is required"] },
     startDate: { type:Date },
     isLive: { type:Boolean, default:false },
-    thumbnailUrl: { 
+    thumbnail: { 
         url: { type:String },
         id: { type:String }
     },
