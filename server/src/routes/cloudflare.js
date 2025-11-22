@@ -1,4 +1,4 @@
-const { generateVideoDirectUploadURL, generateLiveStreamKey } = require("../controllers/cloudflare");
+const { generateVideoDirectUploadURL, generateLiveStreamKey, generateImageDirectUploadURL } = require("../controllers/cloudflare");
 const { authentication, authorization } = require("../middlewares/auth");
 
 // Router instance
@@ -11,6 +11,6 @@ cloudflareRouter.route("/video/generate-upload-url").post(authentication("admin"
 cloudflareRouter.route("/video/generate-live-key").post(authentication("admin"), authorization("admin"), generateLiveStreamKey);
 
 // Generate Direct Upload URL For Image
-cloudflareRouter.route("/image/generate-upload-url").get(authentication("admin"), authorization("admin"), generateLiveStreamKey);
+cloudflareRouter.route("/image/generate-upload-url").get(authentication("admin"), authorization("admin"), generateImageDirectUploadURL);
 
 module.exports = cloudflareRouter;

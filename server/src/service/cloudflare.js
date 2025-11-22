@@ -126,16 +126,10 @@ class CloudFlareService
             const url = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/images/v2/direct_upload`;
 
             // Header configuration
-            const headers = {
-                Authorization: `Bearer ${CLOUDFLARE_TOKEN}`,
-                "Content-Type": "application/json"
-            };
-
-            // Request body
-            const body = { requireSignedURLs: false };
+            const headers = { Authorization: `Bearer ${CLOUDFLARE_TOKEN}` };
 
             // Get direct upload url
-            const response = await axios.post(url, body, { headers });
+            const response = await axios.post(url, null, { headers });
 
             // Validate
             if(!response.data?.success) throw new ApiError(500, "Failed to generate image upload URL");
