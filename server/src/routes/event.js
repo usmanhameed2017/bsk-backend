@@ -7,10 +7,11 @@ const { pagination } = require("../middlewares/pagination");
 // Router instance
 const eventRouter = require("express").Router();
 
-// Create event / Fetch events
-eventRouter.route("/")
-.post(authentication("admin"), authorization("admin"), createEvent)
-.get(pagination, fetchAllEvents);
+// Create event
+eventRouter.route("/").post(authentication("admin"), authorization("admin"), createEvent);
+
+// Fetch all events based on roles
+eventRouter.route("/:role").get(pagination, fetchAllEvents);
 
 // Fetch single event, Update event / Delete event
 eventRouter.route("/:id")
