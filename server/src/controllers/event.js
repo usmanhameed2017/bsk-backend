@@ -19,7 +19,7 @@ const createEvent = async (request, response) => {
     try 
     {
         // Get fields
-        const { name, description, price, startDate, thumbnail = "" } = request.body;
+        const { name, description, price, startDate, thumbnail = null } = request.body;
 
         // Validate price
         if(!Number(price) || Number(price) <= 0) throw new ApiError(400, "Price cannot be negative");
