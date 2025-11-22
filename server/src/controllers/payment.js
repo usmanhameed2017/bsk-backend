@@ -71,18 +71,21 @@ const createStripeCheckoutSession = async (request, response) => {
     try 
     {
         // Get data from frontend
-        const { uid, subscriptionsId } = request.params;
+        const { uid, subscriptionId } = request.params;
         if(!uid) throw new ApiError(400, "Firebase ID is required");
-        if(!subscriptionsId) throw new ApiError(400, "Subscription ID is required");
-        if(!isValidObjectId(subscriptionsId)) throw new ApiError(400, "Subscription ID is not a valid MongoDB ID");
+        if(!subscriptionId) throw new ApiError(400, "Subscription ID is required");
+        if(!isValidObjectId(subscriptionId)) throw new ApiError(400, "Subscription ID is not a valid MongoDB ID");
 
         // Validate user and subscription data through server
         const [user, subscription] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
-            Subscription.findById(subscriptionsId).select("-_id name monthCount price").lean()
+            Subscription.findById(subscriptionId).lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
         if(!subscription) throw new ApiError(404, `Subscription not found! Invalid subscription ID`);
+
+        // Extract subscription info
+        const { name, description, monthCount, price } = subscription;
 
         // Detect device type
         const { deviceType } = deviceDetector(request);
@@ -97,10 +100,10 @@ const createStripeCheckoutSession = async (request, response) => {
             line_items: [{
                 price_data: {
                     currency: "usd",
-                    unit_amount: amount * 100,
+                    unit_amount: price * 100,
                     product_data: { 
-                        name: `${plan} Plan`,
-                        description: "BSK-TV Streaming Platform – Enjoy ad-free HD entertainment.",
+                        name: `${name} Plan`,
+                        description: description,
                         images: ["https://ik.imagekit.io/usman2017/bskTvLogo.png"],
                         metadata:{
                             brand: "BSK-TV",
@@ -110,7 +113,7 @@ const createStripeCheckoutSession = async (request, response) => {
                 },
                 quantity: 1,
             }],
-            metadata: { _id:String(user._id), plan, description, monthCount, amount:amount, deviceType:deviceType },
+            metadata: { _id:String(user._id), plan:name, description, monthCount, amount:price, deviceType:deviceType },
             success_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/cancel`
         });
@@ -202,7 +205,7 @@ const verifyStripePayment = async (request, response) => {
             // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
 
             // Response
-            return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
+            return response.status(200).json(new ApiResponse(200, null, `Payment verified & your ${plan} subscription has been activated successfully`));
 
             // Response for desktop/web
             // return response.status(303).redirect(process.env.WEB_ORIGIN);
@@ -236,26 +239,24 @@ const createPayPalOrder = async (request, response) => {
     try 
     {
         // Get data from frontend
-        const { uid, plan, description = "-", monthCount, amount } = request.body;
-
-        // Sanitize data
-        if(!uid) throw new ApiError(404, "Firebase ID is required");
-        if(!plan) throw new ApiError(404, "Payment plan is required");
-        if(!monthCount || monthCount <= 0) throw new ApiError(404, "Month count duration is required");
-        if(!amount || amount <= 0) throw new ApiError(404, "Amount is required");
+        const { uid, subscriptionId } = request.params;
+        if(!uid) throw new ApiError(400, "Firebase ID is required");
+        if(!subscriptionId) throw new ApiError(400, "Subscription ID is required");
+        if(!isValidObjectId(subscriptionId)) throw new ApiError(400, "Subscription ID is not a valid MongoDB ID");
 
         // Validate user and subscription data through server
         const [user, subscription] = await Promise.all([
             User.findOne({ uid:uid }).select("_id").lean(),
-            Subscription.findOne({ name:plan }).select("-_id name monthCount price").lean()
+            Subscription.findById(subscriptionId).lean()
         ]);
         if(!user) throw new ApiError(404, "User not found! Invalid firebase ID");
-        if(!subscription) throw new ApiError(400, `Invalid subscription plan name. No subscription plan exists such as ${plan}`);
-        if(Number(monthCount) !== Number(subscription.monthCount)) throw new ApiError(400, "Month count mismatch");
-        if(Number(amount) !== Number(subscription.price)) throw new ApiError(400, "Amount mismatch");
+        if(!subscription) throw new ApiError(404, `Subscription not found! Invalid subscription ID`);
+
+        // Extract subscription info
+        const { name, description, monthCount, price } = subscription;
 
         // Detect device type
-        const { deviceType } = deviceDetector(request);        
+        const { deviceType } = deviceDetector(request);      
 
         // Create order request
         const orderRequest = new paypal.orders.OrdersCreateRequest();
@@ -264,14 +265,14 @@ const createPayPalOrder = async (request, response) => {
             purchase_units: [{
                 amount: {
                     currency_code: "USD",
-                    value: Number(amount).toFixed(2),
+                    value: Number(price).toFixed(2),
                 },
-                description: `${plan} Plan`,
+                description: `${name} Plan`,
                 custom_id: user._id.toString(),
             }],
             application_context: {
                 brand_name: "BSK-TV",
-                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?_id=${user._id}&plan=${plan}&description=${description}&monthCount=${monthCount}&amount=${amount}&deviceType=${deviceType}`,
+                return_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/capture-order?_id=${user._id}&plan=${name}&description=${description}&monthCount=${monthCount}&amount=${price}&deviceType=${deviceType}`,
                 cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/paypal/cancel`,
             },
         });
