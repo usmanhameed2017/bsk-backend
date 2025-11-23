@@ -13,6 +13,7 @@ import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { cloudflare } from "../../service/cloudflare";
 import UploadProgress from "../../components/UploadProgress";
+import { useNavigate } from "react-router-dom";
 
 function Events() 
 {    
@@ -31,6 +32,9 @@ function Events()
     const [reload, setReload] = useState(0);
     const [uploadingStatus, setUploadingStatus] = useState("none");
     const [progress, setProgress] = useState(0);
+
+    // Navigator
+    const navigate = useNavigate();
 
     // Create reference
     const fileInputRef = useRef(null); 
@@ -123,6 +127,11 @@ function Events()
             } 
         } });
     },[]);  
+
+    // View event
+    const view = useCallback((payload) => {
+        navigate("/dashboard/events/view", { state:payload });
+    },[]);
     
     // Handle toggle live
     const handleToggleLive = useCallback(async ({ _id, isLive }) => {
@@ -176,7 +185,7 @@ function Events()
             width:"400px",
             cell: row =>  ( 
                 <div style={{ display:"flex", gap:"8px" }}>
-                    <ButtonSecondary onClick={() => edit(row)}> <FaEye /> View </ButtonSecondary>
+                    <ButtonSecondary onClick={() => view(row)}> <FaEye /> View </ButtonSecondary>
                     <ButtonSecondary onClick={() => edit(row)}> <FaEdit /> Edit </ButtonSecondary>
                     <ButtonSecondary onClick={() => drop(row?._id)}> <FaTrash /> Delete </ButtonSecondary>
                 </div>
