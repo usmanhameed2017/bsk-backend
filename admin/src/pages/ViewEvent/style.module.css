@@ -22,7 +22,7 @@
 
 .bannerOverlay {
   background: rgba(0,0,0,0.6);
-  width: 80%;
+  width: 100%;
   padding: 20px;
   border-radius: 0 0 12px 12px;
 }
@@ -48,6 +48,39 @@
   background: #111;
   padding: 15px;
   border-radius: 10px;
+}
+
+/* Half-width widgets */
+.row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.widgetHalf {
+  flex: 1 1 calc(50% - 10px);
+  background: #111;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.widgetHalf h3 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+}
+
+.widgetHalf p {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #ff3333;
+}
+
+@media (max-width: 768px) {
+  .widgetHalf {
+    flex: 1 1 100%;
+  }
 }
 
 /* Description */
