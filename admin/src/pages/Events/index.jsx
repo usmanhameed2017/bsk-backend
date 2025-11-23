@@ -1,17 +1,18 @@
 import ReactDataTable from "../../components/DataTable";
-import { FaEdit, FaEye, FaPlus, FaTrash } from "react-icons/fa";
+import { FaCloudUploadAlt, FaEdit, FaEye, FaPlus, FaTrash } from "react-icons/fa";
 import { Row, Col } from 'react-bootstrap';
 import Animation from "../../components/Animation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ModalBS from "../../components/Modal";
 import FormBS from "../../components/Form";
-import Loader from "../../components/Loader";
 import { useAuth } from "../../context/auth";
 import * as Yup from "yup";
 import sweetAlert from "../../utils/sweetAlert2";
 import api from "../../service/axios";
 import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
+import { cloudflare } from "../../service/cloudflare";
+import UploadProgress from "../../components/UploadProgress";
 
 function Events() 
 {    
@@ -28,6 +29,11 @@ function Events()
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
     const [reload, setReload] = useState(0);
+    const [uploadingStatus, setUploadingStatus] = useState("none");
+    const [progress, setProgress] = useState(0);
+
+    // Create reference
+    const fileInputRef = useRef(null); 
 
     // Debounce technique
     useEffect(() => {
@@ -71,8 +77,23 @@ function Events()
         {
             if(formType === "create")
             {
+                if(payload?.image)
+                {
+                    // Get direct upload url for images
+                    setUploadingStatus("preparing");
+                    const { id, uploadURL } = (await api.get({ url:"/cloudflare/image/generate-upload-url" })).data;
+
+                    // Upload to cloudflare
+                    setUploadingStatus("uploading");
+                    await cloudflare.uploadImage(payload.image, uploadURL, (percent) => {
+                        setProgress(percent);
+                    });
+                    payload.thumbnail = { id:id };
+                }
+
                 delete payload?._id;
                 await api.post({ url:"/event", payload });
+                setUploadingStatus("completed");
                 action.resetForm();
             }
             else
@@ -134,7 +155,11 @@ function Events()
         { name: "Price", selector: row => `$${row.price?.toFixed(2)}` || "-" },
         { name: "Start Date", selector: row => row?.startDate || "-" },
         { name: "Live Status", selector: row => row?.isLive ? "🟢 Connected" : "🔴 Disconnected" },
-        { name: "Thumbnail", selector: row => row?.thumbnailUrl || "-" },
+        {
+            name: "Thumbnail",
+            width: "150px",
+            cell: (row) => <img src={row?.thumbnail?.url} alt="thumbnail" style={{ width:"60px", height:"60px", borderRadius:"8px", objectFit:"cover" }} />
+        },
         // Live check
         {
             name: "Go Live",
@@ -252,20 +277,38 @@ function Events()
                     <div className="form-group mb-2">
                         <label htmlFor="startDate"> Start Date </label>
                         <Input type="datetime-local" name="startDate" className={`form-control`} placeholder="Enter Price" />
-                    </div>                                                                                 
+                    </div>
+
+                    {/* Thumbnail URL */}
+                    <div className="form-group mb-2 d-none">
+                        <label htmlFor="thumbnail"> Upload Thumbnail </label>
+                        <Input ref={fileInputRef} type="file" name="image" className="form-control" accept={`image/*`} required={formType === "create"} />
+                    </div>
+
+                    {/* Upload Thumbnail Button */}
+                    {formType === "create" && (
+                    <div className="form-group mt-3 mb-3 d-flex">
+                        <ButtonSecondary type="button" disabled={uploadingStatus !== "none"}
+                        onClick={ () => fileInputRef.current.click() }>
+                           <FaCloudUploadAlt size={25} /> Upload Thumbnail
+                        </ButtonSecondary>
+                    </div>                         
+                    )}  
+
+                    {uploadingStatus === "preparing" && (
+                    <div>
+                        <label> Initializing your event... </label>
+                    </div>                          
+                    )}
+
+                    {/* Progress Bar */}
+                    <UploadProgress uploadingStatus={uploadingStatus} setUploadingStatus={setUploadingStatus} progress={progress} />                                                                                                                       
 
                     {/* Buttons */}
                     <div className="form-group mt-3 d-flex align-items-center gap-2">
-                        <ButtonSecondary type="submit" disabled={savingChanges === true}> Save Changes </ButtonSecondary>
+                        <ButtonSecondary type="submit" disabled={uploadingStatus !== "none" || savingChanges === true}> Save Changes </ButtonSecondary>
                         <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
                     </div>
-
-                    {/* Loader */}
-                    {/* {savingChanges && (
-                        <div className="form-group mt-3 d-flex align-items-center">
-                            <Loader size='small' text={`Saving changes...`} />
-                        </div>
-                    )}                      */}
                 </FormBS>
             </ModalBS>               
         </>
