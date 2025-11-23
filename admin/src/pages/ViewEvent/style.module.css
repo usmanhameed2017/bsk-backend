@@ -1,0 +1,124 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  padding: 20px;
+  background-color: #000000;
+  color: #ff3333;
+  height: 100%;
+}
+
+/* Banner */
+.banner {
+  width: 100%;
+  height: 250px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bannerOverlay {
+  background: rgba(0,0,0,0.6);
+  width: 80%;
+  padding: 20px;
+  border-radius: 0 0 12px 12px;
+}
+
+.bannerOverlay h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.bannerOverlay p {
+  margin: 5px 0 0;
+}
+
+/* Event Metadata */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.meta div {
+  flex: 1 1 200px;
+  background: #111;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+/* Description */
+.description {
+  background: #111;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.description h3 {
+  margin-top: 0;
+}
+
+/* Stream Info */
+.streamInfo {
+  background: #111;
+  padding: 20px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.streamInfo h3 {
+  margin-top: 0;
+}
+
+.streamField {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #222;
+  padding: 10px 15px;
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.streamField code {
+  word-break: break-all;
+}
+
+.copyIcon {
+  cursor: pointer;
+  margin-left: 10px;
+  color: #ff3333;
+  transition: transform 0.2s ease;
+}
+
+.copyIcon:hover {
+  transform: scale(1.2);
+}
+
+/* No data */
+.noData {
+  text-align: center;
+  color: #ff3333;
+  font-size: 1.2rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .meta {
+    flex-direction: column;
+  }
+
+  .streamField {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .streamField span {
+    margin-bottom: 5px;
+  }
+}
