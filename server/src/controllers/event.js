@@ -16,29 +16,30 @@ const { deleteCacheByPattern } = require("../redis/cache");
 // Create event
 const createEvent = async (request, response) => {
     let streamData;
+    let imageId = request.body.thumbnail?.id;
     try 
     {
         // Get fields
-        const { name, description, price, startDate, thumbnail = null } = request.body;
+        const { name, price } = request.body;
+        request.body.createdBy = request.user._id;
 
-        // Validate price
+        // Validate name and price
+        if(!name) throw new ApiError(400, "Event name is required");
         if(!Number(price) || Number(price) <= 0) throw new ApiError(400, "Price cannot be negative");
 
         // Generate live stream key from Cloudflare
         streamData = await cloudflare.generateLiveStreamKey(name);
-        if(!streamData) throw new ApiError(500, "Failed to generate live stream key");  
+        if(!streamData)
+        {
+            await cloudflare.deleteImage(imageId);
+            throw new ApiError(500, "Failed to generate live stream key");  
+        }
 
-        // Prepare payload
-        const payload = { 
-            // Metadata
-            name, 
-            description, 
-            price:Number(price), 
-            startDate, 
-            thumbnail,
-            createdBy:request.user._id,
+        // Set thumbnail
+        if(imageId) request.body.thumbnail.url = `https://imagedelivery.net/${process.env.ACCOUNT_HASH}/${imageId}/public`;
 
-            // Stream fields
+        // Prepare payload for stream info
+        const streamPayload = {
             stream:{
                 uid: streamData.uid, 
                 rtmps: streamData.rtmps, 
@@ -52,9 +53,10 @@ const createEvent = async (request, response) => {
         };
 
         // Create in DB
-        const event = await Event.create(payload);
+        const event = await Event.create({ ...request.body, ...streamPayload });
         if(!event)
         {
+            await cloudflare.deleteImage(imageId);
             await cloudflare.deleteLiveInput(streamData.uid);
             throw new ApiError(400, "Failed to create event");
         }
@@ -64,6 +66,7 @@ const createEvent = async (request, response) => {
     } 
     catch(error) 
     {
+        await cloudflare.deleteImage(imageId);
         await cloudflare.deleteLiveInput(streamData?.uid);
         throw error;
     }
@@ -197,13 +200,15 @@ const deleteEvent = async (request, response) => {
         if(!event) throw new ApiError(404, "Event not found");
 
         // Delete from cloudflare and db
-        const [isDeleted, deletedEvent] = await Promise.all([
+        const [isDeletedLiveInputs, isDeletedImage, deletedEvent] = await Promise.all([
             event.stream.uid ? cloudflare.deleteLiveInput(event.stream.uid) : Promise.resolve(),
+            event.thumbnail?.id ? cloudflare.deleteImage(event.thumbnail?.id) : Promise.resolve(),
             Event.findByIdAndDelete(id).lean()
         ]);
 
         // Validate
-        if(!isDeleted) throw new ApiError(500, "Failed to delete live input from cloudlfare");
+        if(!isDeletedLiveInputs) throw new ApiError(500, "Failed to delete live input from cloudlfare");
+        if(!isDeletedImage) throw new ApiError(500, "Failed to delete thmubnail image from cloudlfare");
         if(!deletedEvent) throw new ApiError(500, "Failed to delete event from database");
 
         // Response
