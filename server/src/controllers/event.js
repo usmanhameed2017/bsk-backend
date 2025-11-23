@@ -87,10 +87,11 @@ const fetchAllEvents = async (request, response) => {
         const searchFilter = search ? { name:{ $regex:search, $options:"i" } } : {};
         
         // Set projection
-        let projection = { members:0, __v:0, updatedAt:0 };
+        let projection = { members:0, __v:0, updatedAt:0, thumbnail:0, EventAccess:0 };
         if(role !== "admin")
         {
             projection.stream = 0;
+            projection.thumbnail = 0;
         }
 
         // Aggregation
@@ -109,11 +110,20 @@ const fetchAllEvents = async (request, response) => {
             },
             { $unwind:"$createdBy" },
             {
+                $lookup:{
+                    from:"eventaccesses",
+                    localField:"_id",
+                    foreignField:"eventId",
+                    as:"EventAccess"
+                }
+            },
+            {
                 $addFields:{
                     createdBy:"$createdBy.username",
-                    viewersWatching:{
-                        $size:"$members"
-                    },
+                    viewersWatching: { $size:"$members" },
+                    soldOuts:{ $size:"$EventAccess" },
+                    revenueGeneratedByThisEvent: { $multiply: [{ $size: "$EventAccess" }, "$price"] },
+                    thumbnailUrl:"$thumbnail.url",
                     streamUrl:"$stream.streamUrl"
                 }
             },
@@ -196,20 +206,18 @@ const deleteEvent = async (request, response) => {
         if(!isValidObjectId(id)) throw new ApiError(400, "Invalid mongodb ID");
 
         // Find event
-        const event = await Event.findById(id)
+        const event = await Event.findByIdAndDelete(id);
         if(!event) throw new ApiError(404, "Event not found");
 
         // Delete from cloudflare and db
-        const [isDeletedLiveInputs, isDeletedImage, deletedEvent] = await Promise.all([
+        const [isDeletedLiveInputs, isDeletedImage] = await Promise.all([
             event.stream.uid ? cloudflare.deleteLiveInput(event.stream.uid) : Promise.resolve(),
             event.thumbnail?.id ? cloudflare.deleteImage(event.thumbnail?.id) : Promise.resolve(),
-            Event.findByIdAndDelete(id).lean()
         ]);
 
-        // Validate
-        if(!isDeletedLiveInputs) throw new ApiError(500, "Failed to delete live input from cloudlfare");
-        if(!isDeletedImage) throw new ApiError(500, "Failed to delete thmubnail image from cloudlfare");
-        if(!deletedEvent) throw new ApiError(500, "Failed to delete event from database");
+        // Confirm deletion
+        if(!isDeletedLiveInputs) throw new ApiError(500, "Failed to delete live input from cloudflare");
+        if(!isDeletedImage) throw new ApiError(500, "Failed to delete thmubnail image from cloudflare");
 
         // Response
         return response.status(200).json(new ApiResponse(200, event, "Event has been deleted"));
