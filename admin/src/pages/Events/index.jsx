@@ -167,7 +167,7 @@ function Events()
         {
             name: "Thumbnail",
             width: "150px",
-            cell: (row) => <img src={row?.thumbnail?.url} alt="thumbnail" style={{ width:"60px", height:"60px", borderRadius:"8px", objectFit:"cover" }} />
+            cell: (row) => <img src={row?.thumbnailUrl} alt="thumbnail" style={{ width:"60px", height:"60px", borderRadius:"8px", objectFit:"cover" }} />
         },
         // Live check
         {

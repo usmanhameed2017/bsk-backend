@@ -17,12 +17,12 @@ function ViewEvent()
     };
 
     // Extract info
-    const { name, description, price, startDate, createdBy, createdAt, thumbnail, stream, viewersWatching } = state;
+    const { name, description, price, startDate, createdBy, createdAt, thumbnailUrl, stream, viewersWatching } = state;
     return (
         <Animation type="page">
             <div className={styles.container}>
                 {/* Banner */}
-                <div className={styles.banner} style={{ backgroundImage: `url(${thumbnail?.url})` }}>
+                <div className={styles.banner} style={{ backgroundImage: `url(${thumbnailUrl})` }}>
                     <div className={styles.bannerOverlay}>
                         <h1>{name}</h1>
                         <p>Price: ${price}</p>
