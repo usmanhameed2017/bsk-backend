@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FaRegClipboard, FaClipboardCheck } from "react-icons/fa";
 
-function CopyInput({ label, value, shortValue }) 
+function CopyInput({ label, value }) 
 {
     const [copied, setCopied] = useState(false);
 
@@ -17,7 +17,7 @@ function CopyInput({ label, value, shortValue })
     return (
         <div className="form-group mb-3 position-relative">
             <label> {label} </label>
-            <input type="text" value={shortValue} className="form-control" readOnly />
+            <input type="text" value={value} className="form-control" readOnly />
 
             {/* Icon Container */}
             <div onClick={copyToClipboard}
