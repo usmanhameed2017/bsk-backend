@@ -74,7 +74,7 @@
   margin: 0;
   font-size: 1.5rem;
   font-weight: bold;
-  color: #ff3333;
+  color: #ff6666;
 }
 
 @media (max-width: 768px) {
@@ -92,6 +92,10 @@
 
 .description h3 {
   margin-top: 0;
+}
+
+.description p {
+  color: #ff6666;
 }
 
 /* Stream Info */
