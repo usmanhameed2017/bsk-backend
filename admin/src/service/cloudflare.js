@@ -13,11 +13,11 @@ class CloudflareService
         return { uploadURL, uid };
     };
 
-    // Upload to cloudflare
-    uploadVideo = async (fileURL, uploadURL, onProgress = null) => {
+    // Upload small sized video to cloudflare
+    uploadVideo = async (file, uploadURL, onProgress = null) => {
         // Form data instance
         const formData = new FormData();
-        formData.append("file", fileURL);
+        formData.append("file", file);
 
         // Upload to cloudflare
         const uploadResponse = await axios.post(uploadURL, formData, { 
@@ -32,6 +32,26 @@ class CloudflareService
         });
         return { status:uploadResponse.status }; 
     };
+
+    // Upload image to cloudflare
+    uploadImage = async (file, uploadURL, onProgress = null) => {
+        // Form data instance
+        const formData = new FormData();
+        formData.append("file", file);
+
+        // Upload to cloudflare
+        const uploadResponse = await axios.post(uploadURL, formData, { 
+            headers:{ "Content-Type": "multipart/form-data" },
+            onUploadProgress:(progressEvent) => {
+                if(onProgress) 
+                {
+                    const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    onProgress(percentCompleted);
+                }
+            }
+        });
+        return { status:uploadResponse.status, id:uploadResponse.data?.result?.id || null,  result:uploadResponse.data?.result || null };
+    };    
 }
 
 // Instance
