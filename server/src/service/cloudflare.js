@@ -58,7 +58,7 @@ class CloudFlareService
             const headers = { Authorization:`Bearer ${CLOUDFLARE_TOKEN}` };
 
             // Delete video
-            await axios.delete(baseUrl, { headers:headers });
+            if(videoId) await axios.delete(baseUrl, { headers:headers });
             return true;        
         } 
         catch(error) 
@@ -104,7 +104,7 @@ class CloudFlareService
             const headers = { Authorization:`Bearer ${CLOUDFLARE_TOKEN}` };
 
             // Delete live input
-            await axios.delete(baseUrl, { headers:headers });
+            if(liveInputId) await axios.delete(baseUrl, { headers:headers });
             return true;        
         } 
         catch(error) 
@@ -144,6 +144,30 @@ class CloudFlareService
         }
     }
 
+    // Delete image from cloudflare
+    async deleteImage(imageId)
+    {
+        try 
+        {
+            // Validate env configuration
+            if(!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_TOKEN) throw new ApiError(500, "Cloudflare credentials not configured");
+
+            // Base url
+            const baseUrl = `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/images/v1/${imageId}`;      
+
+            // Header configuration
+            const headers = { Authorization:`Bearer ${CLOUDFLARE_TOKEN}` };
+
+            // Delete image
+            if(imageId) await axios.delete(baseUrl, { headers:headers });
+            return true;        
+        } 
+        catch(error) 
+        {
+            console.log("Failed to delete image from cloudflare:", error.message);
+            return false;
+        }
+    }
 }
 
 // Instance
