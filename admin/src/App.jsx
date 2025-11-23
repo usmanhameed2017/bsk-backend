@@ -16,6 +16,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Videos = lazy(() => import("./pages/Videos"));
 const ViewVideo = lazy(() => import("./pages/ViewVideo"));
 const Events = lazy(() => import("./pages/Events"));
+const ViewEvent = lazy(() => import("./pages/ViewEvent"));
 const LiveStream = lazy(() => import("./pages/LiveStream"));
 const Watch = lazy(() => import("./pages/Watch"));
 const Users = lazy(() => import("./pages/Users"));
@@ -50,6 +51,7 @@ function App()
                     <Route path="videos" element={ <Videos /> } />
                     <Route path="videos/view" element={ <ViewVideo /> } />
                     <Route path="events" element={ <Events /> } />
+                    <Route path="events/view" element={ <ViewEvent /> } />
                     <Route path="live" element={ <LiveStream /> } />
                     <Route path="watch" element={ <Watch /> } />
                     <Route path="users" element={ <Users /> } />
