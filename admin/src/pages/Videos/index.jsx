@@ -92,11 +92,14 @@ function Videos()
             {
                 // Validate file
                 const file = payload.url;
-                if (!file) return showError("No file selected");
+                if(!file) return showError("No file selected");
+
+                // Set metadata payload
+                const metadataPayload = { fileName:file.name, fileSize:file.size };
 
                 // Get url
                 setUploadingStatus("preparing");
-                const { uploadURL, uid } = await cloudflare.getVideoDirectUploadURL(file);
+                const { uploadURL, uid } = (await api.post({ url: "/cloudflare/getUploadURL/video", payload:metadataPayload, enableSuccessMessage:false })).data;                
 
                 // Start new upload
                 const upload = new tus.Upload(file, {
@@ -115,19 +118,10 @@ function Videos()
                     onError: () => setUploadingStatus("none"),                    
                     onSuccess: async () => {
                         setUploadingStatus("completed");
-
-                        // Set video url
-                        const url = `https://customer-{{customerCode}}.cloudflarestream.com/${uid}/manifest/video.m3u8`;
-
-                        // Prepare video object
-                        const video = { 
-                            uid,
-                            url:url,
-                            thumbnailUrl:`https://customer-{{customerCode}}.cloudflarestream.com//${uid}/thumbnails/thumbnail.jpg?time=200s&height=270`
-                        };
+                        payload.video = { uid:uid };
                         
                         delete payload._id;
-                        await api.post({ url: "/video", payload: { ...payload, video } });
+                        await api.post({ url: "/video", payload });
                         setUploadingStatus("none");
                         action.resetForm();
                         setReload(prev => !prev);
