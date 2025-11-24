@@ -185,6 +185,7 @@ function Subscriptions()
                     setLimit={setLimit}
                     search={search}
                     setSearch={setSearch}
+                    currentPage={currentPage}
                     setCurrentPage={setCurrentPage} />                         
                 </Col>
             </Row>
