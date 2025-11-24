@@ -85,13 +85,11 @@ function Events()
                 {
                     // Get direct upload url for images
                     setUploadingStatus("preparing");
-                    const { id, uploadURL } = (await api.get({ url:"/cloudflare/image/generate-upload-url" })).data;
+                    const { id, uploadURL } = (await api.get({ url:"/cloudflare/getUploadURL/image" })).data;
 
                     // Upload to cloudflare
                     setUploadingStatus("uploading");
-                    await cloudflare.uploadImage(payload.image, uploadURL, (percent) => {
-                        setProgress(percent);
-                    });
+                    await cloudflare.uploadImage(payload.image, uploadURL, (percent) => setProgress(percent));
                     payload.thumbnail = { id:id };
                 }
 
