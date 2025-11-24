@@ -3,8 +3,7 @@ import styles from "./style.module.css";
 import { Row, Col } from 'react-bootstrap';
 import Animation from "../Animation";
 import { useAuth } from "../../context/auth";
-import { Activity } from "react";
-import Loader from "../Loader";
+import DataTableLoader from "../Loader/DataTableLoader";
 
 function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurrentPage, search, setSearch, limit, setLimit })  
 {
@@ -24,7 +23,7 @@ function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurre
                 fontSize: "16px",
                 fontWeight: "700",
                 color: "#ffffff",
-                backgroundColor: "#ff3333" // Optional (Can make it a little more dark)
+                backgroundColor: "#ff3333"
             },
         },        
         cells: {
@@ -56,7 +55,7 @@ function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurre
                         <div className={styles.dataTableContainer}>
                         {loading ? (
                             <div style={{ display:"flex", alignItems:"center", justifyContent:"center", minHeight:"80vh" }}>
-                                <Loader/>
+                                <DataTableLoader />
                             </div>
                         )
                         :
