@@ -3,13 +3,13 @@ config:
   phases:
     # Ramp-up phase
     - duration: 30       # 30 seconds
-      arrivalRate: 50    # 50 requests/sec
+      arrivalRate: 100    # 100 requests/sec
     # Spike phase
     - duration: 60       # 60 seconds
-      arrivalRate: 200   # 200 requests/sec
+      arrivalRate: 400   # 400 requests/sec
     # Cooldown phase
     - duration: 30       # 30 seconds
-      arrivalRate: 20    # taper down
+      arrivalRate: 50    # taper down
   defaults:
     headers:
       Content-Type: "application/json"
