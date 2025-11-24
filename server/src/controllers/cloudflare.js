@@ -4,8 +4,8 @@ const { cloudflare } = require("../service/cloudflare");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 
-// Generate direct tus resumable link
-const generateVideoDirectUploadURL = async (request, response) => {
+// Get tus resumable upload url
+const getVideoUploadURL = async (request, response) => {
     try 
     {
         const fileName = request.body.fileName || "video.mp4";   
@@ -27,8 +27,8 @@ const generateVideoDirectUploadURL = async (request, response) => {
     }
 };
 
-// Generate live stream key for RTMPS
-const generateLiveStreamKey = async (request, response) => {
+// Get live stream key for RTMPS
+const getLiveStreamKey = async (request, response) => {
     try 
     {
         const { title = "Live Stream" } = request.body;
@@ -69,8 +69,8 @@ const generateLiveStreamKey = async (request, response) => {
     }
 };
 
-// Generate direct upload url for image
-const generateImageDirectUploadURL = async (request, response) => {
+// Get upload url for image
+const getImageUploadURL = async (request, response) => {
     try 
     {
         // Generate link
@@ -92,4 +92,4 @@ const generateImageDirectUploadURL = async (request, response) => {
 };
 
 
-module.exports = { generateVideoDirectUploadURL, generateLiveStreamKey, generateImageDirectUploadURL };
+module.exports = { getVideoUploadURL, getLiveStreamKey, getImageUploadURL };
