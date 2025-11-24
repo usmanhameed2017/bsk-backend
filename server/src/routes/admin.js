@@ -1,17 +1,19 @@
 const { createAdmin, fetchAllAdmins, fetchSingleAdmin, updateAdmin, deleteAdmin } = require("../controllers/admin");
-const { adminAuthentication, authorization } = require("../middlewares/auth");
+const { authentication, authorization } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 
 // Router instance
 const adminRouter = require("express").Router();
 
+// Create admin / Fetch all admins
 adminRouter.route("/")
-.get(pagination, fetchAllAdmins) // Fetch all admins
-.post(createAdmin)               // Create admin
+.post(authentication("admin"), authorization("admin"), createAdmin)
+.get(authentication("admin"), authorization("admin"), pagination, fetchAllAdmins);             
 
+// Fetch single admin / Edit admin / Delete admin
 adminRouter.route("/:id")
-.get(fetchSingleAdmin) // Fetch single admin
-.patch(updateAdmin)    // Update admin
-.delete(deleteAdmin)   // Delete admin
+.get(authentication("admin"), authorization("admin"), fetchSingleAdmin)
+.patch(authentication("admin"), authorization("admin"),updateAdmin) 
+.delete(authentication("admin"), authorization("admin"), deleteAdmin);
 
 module.exports = adminRouter;
