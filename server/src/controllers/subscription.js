@@ -21,7 +21,7 @@ const createSubscription = async (request, response) => {
         if(!subscription) throw new ApiError(400, "Failed to create subscription plan");
 
         // Delete old cache
-        await deleteCache(`users*`);
+        await deleteCache(`subscription*`);
 
         // Response
         return response.status(201).json(new ApiResponse(201, subscription, "Subscription plan has been created"));
