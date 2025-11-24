@@ -1,5 +1,5 @@
 import styles from "./style.module.css";
-import { FaTachometerAlt, FaUsers, FaSignOutAlt, FaUserAlt, FaVideo, 
+import { FaTachometerAlt, FaUsers, FaSignOutAlt, FaUserAlt, FaVideo, FaUserShield,
 FaFolderOpen, FaTheaterMasks, FaMoneyCheck, FaPaypal, FaCalendarAlt } from "react-icons/fa";
 import { CgRecord } from "react-icons/cg";
 import { NavLink } from "react-router-dom";
@@ -72,6 +72,11 @@ function Sidebar()
                 <NavLink to="/dashboard/users" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
                     <FaUsers size={25} /> <span> Users </span>
                 </NavLink>
+
+                {/* Admins */}
+                <NavLink to="/dashboard/admins" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
+                    <FaUserShield size={25} /> <span> Admins </span>
+                </NavLink>                
 
                 {/* Logout */}
                 <NavLink className={styles.navItem} onClick={logout}>
