@@ -91,7 +91,7 @@ function Videos()
             if(formType === "create") 
             {
                 // Validate file
-                const file = payload.url;
+                const file = payload.video;
                 if(!file) return showError("No file selected");
 
                 // Set metadata payload
@@ -399,7 +399,7 @@ function Videos()
                     {/* Video URL */}
                     <div className="form-group mb-2 d-none">
                         <label htmlFor="url"> Upload Video </label>
-                        <Input ref={fileInputRef} type="file" name="url" className="form-control" required={formType === "create"} />
+                        <Input ref={fileInputRef} type="file" name="video" className="form-control" accept="video/* video*" required={formType === "create"} />
                     </div>
 
                     {/* Upload Video Button */}
