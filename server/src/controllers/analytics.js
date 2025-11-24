@@ -1,4 +1,5 @@
 const Category = require("../models/category");
+const Event = require("../models/event");
 const Genre = require("../models/genre");
 const Payment = require("../models/payment");
 const User = require("../models/user");
@@ -10,9 +11,12 @@ const ApiResponse = require("../utils/ApiResponse");
 const fetchAnalytics = async (request, response) => {
     try 
     {
-        const [activeUsers, videosUploaded, mostLikedVideo, mostViewedVideo, totalRevenue, 
-        totalCategories, totalGenres, activeSubscriptions, newSignups, monthlyRevenueData] = await Promise.all([
-            // Active users
+        const [totalUsers, verifiedUsers, videosUploaded, mostLikedVideo, mostViewedVideo, totalRevenue, totalCategories, totalGenres, 
+        totalEvents, upcomingEvents, activeSubscriptions, totalPurchases, newSignups, monthlyRevenueData] = await Promise.all([
+            // Total users
+            User.find({}).countDocuments(),
+
+            // Verified users
             User.find({ $or:[{ "isVerified.email":true }, { "isVerified.phone":true }] }).countDocuments(),
 
             // Total videos uploaded and most liked video
@@ -37,9 +41,18 @@ const fetchAnalytics = async (request, response) => {
 
             // Total genres
             Genre.find({}).countDocuments(),
+
+            // Total Events
+            Event.find({}).countDocuments(),
+
+            // Upcoming Events
+            Event.find({ startDate:{ $gt:new Date() } }).countDocuments(),            
             
             // Total active subscriptions
             User.find({ "subscription.isActive":true, "subscription.status":"active" }).countDocuments(),
+
+            // Total purchases
+            Payment.find({}).countDocuments(),            
 
             // New signups
             User.find({
@@ -79,15 +92,19 @@ const fetchAnalytics = async (request, response) => {
 
         // Prepare payload
         const payload = {
-            activeUsers: activeUsers || 0,
+            totalUsers: totalUsers || 0,
+            verifiedUsers: verifiedUsers || 0,
             videosUploaded: videosUploaded || 0,
             mostLikedVideo: mostLikedVideo ? { title:mostLikedVideo.title, likesCount:mostLikedVideo.likesCount } : null,
             mostViewedVideo: mostViewedVideo ? { title:mostViewedVideo.title, viewsCount:mostViewedVideo.viewsCount } : null,
             totalRevenue: totalRevenue?.[0]?.totalRevenue || 0,
             totalCategories: totalCategories || 0,
             totalGenres: totalGenres || 0,
+            totalEvents: totalEvents || 0,
+            upcomingEvents: upcomingEvents || 0,
             activeSubscriptions: activeSubscriptions || 0,
             newSignups:newSignups || 0,
+            totalPurchases:totalPurchases || 0,
             monthlyRevenue: monthlyRevenue
         };
 
