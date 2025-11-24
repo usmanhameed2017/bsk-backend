@@ -2,8 +2,11 @@ import DataTable, { createTheme } from "react-data-table-component";
 import styles from "./style.module.css";
 import { Row, Col } from 'react-bootstrap';
 import Animation from "../Animation";
+import { useAuth } from "../../context/auth";
+import { Activity } from "react";
+import Loader from "../Loader";
 
-function ReactDataTable({ title, columns, docs, totalDocs, setCurrentPage, search, setSearch, limit, setLimit })  
+function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurrentPage, search, setSearch, limit, setLimit })  
 {
     // Data table theme
     createTheme("bsk-tv", {
@@ -33,6 +36,9 @@ function ReactDataTable({ title, columns, docs, totalDocs, setCurrentPage, searc
         }
     };
 
+    // Get loader from auth context
+    const { loading } = useAuth();
+
     return (
         <>
             <Animation type="3d">
@@ -48,6 +54,13 @@ function ReactDataTable({ title, columns, docs, totalDocs, setCurrentPage, searc
                 <Row className="mt-3">
                     <Col>
                         <div className={styles.dataTableContainer}>
+                        {loading ? (
+                            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", minHeight:"80vh" }}>
+                                <Loader/>
+                            </div>
+                        )
+                        :
+                        (
                             <DataTable
                             title={ <div className={styles.tableTitle}> {title}</div> }
                             theme="bsk-tv"
@@ -59,13 +72,14 @@ function ReactDataTable({ title, columns, docs, totalDocs, setCurrentPage, searc
                             paginationPerPage={limit}
                             paginationRowsPerPageOptions={[10, 25, 50, 100]}
                             paginationTotalRows={totalDocs}
-                            paginationDefaultPage={1}
+                            paginationDefaultPage={currentPage}
                             onChangePage={ (page) => setCurrentPage(page) }
                             onChangeRowsPerPage={ (rows) => setLimit(rows) }
                             // progressPending={loading === true} 
                             highlightOnHover
                             striped 
-                            persistTableHead />                            
+                            persistTableHead />  
+                        )}                          
                         </div>
                     </Col>
                 </Row>  
