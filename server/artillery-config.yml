@@ -1,0 +1,21 @@
+config:
+  target: "http://164.92.135.21:8000"
+  phases:
+    # Ramp-up phase
+    - duration: 30       # 30 seconds
+      arrivalRate: 50    # 50 requests/sec
+    # Spike phase
+    - duration: 60       # 60 seconds
+      arrivalRate: 200   # 200 requests/sec
+    # Cooldown phase
+    - duration: 30       # 30 seconds
+      arrivalRate: 20    # taper down
+  defaults:
+    headers:
+      Content-Type: "application/json"
+
+scenarios:
+  - name: "Check Status Endpoint"
+    flow:
+      - get:
+          url: "/api/v1/status"
