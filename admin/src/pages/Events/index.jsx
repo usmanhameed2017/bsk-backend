@@ -14,6 +14,7 @@ import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { cloudflare } from "../../service/cloudflare";
 import UploadProgress from "../../components/UploadProgress";
 import { useNavigate } from "react-router-dom";
+import { useAnalytics } from "../../context/analytics";
 
 function Events() 
 {    
@@ -33,8 +34,11 @@ function Events()
     const [uploadingStatus, setUploadingStatus] = useState("none");
     const [progress, setProgress] = useState(0);
 
+    // Context
+    const { setReloadAnalytics } = useAnalytics();    
+
     // Navigator
-    const navigate = useNavigate();
+    const navigate = useNavigate();    
 
     // Create reference
     const fileInputRef = useRef(null); 
@@ -103,6 +107,7 @@ function Events()
                 await api.put({ url:`/event/${payload?._id}`, payload });
             }
             setReload(prev => prev + 1);
+            setReloadAnalytics(prev => !prev);
             setShowModal(false);
         }
         catch(error)
@@ -118,6 +123,7 @@ function Events()
             {
                 await api.delete({ url: `/event/${id}` });
                 setReload(prev => prev + 1);
+                setReloadAnalytics(prev => !prev);
             } 
             catch (error) 
             {
