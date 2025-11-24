@@ -1,5 +1,8 @@
 import styles from "./style.module.css";
-import { FaUsers, FaVideo, FaDollarSign, FaChartLine, FaRegEye, FaThumbsUp, FaFolderOpen, FaTheaterMasks, FaMoneyCheck } from "react-icons/fa";
+import { FaUsers, FaUserCheck, FaVideo, FaDollarSign, FaChartLine, FaRegEye, 
+FaThumbsUp, FaFolderOpen, FaTheaterMasks, FaCalendarCheck, FaMoneyCheckAlt,
+FaMoneyCheck, FaClock } from "react-icons/fa";
+import { PiUsers } from "react-icons/pi";
 import Animation from "../../components/Animation";
 import { useAnalytics } from "../../context/analytics";
 import Chart from "../../components/Chart";
@@ -8,21 +11,30 @@ function Dashboard()
 {
     // Get analytics
     const { analytics } = useAnalytics();
-    const { activeUsers, videosUploaded, mostLikedVideo, mostViewedVideo, totalCategories, totalGenres, 
-    totalRevenue, activeSubscriptions, newSignups } = analytics;
+    const { totalUsers, verifiedUsers, videosUploaded, mostLikedVideo, mostViewedVideo, totalCategories, totalGenres, 
+    totalEvents, upcomingEvents, totalRevenue, activeSubscriptions, newSignups, totalPurchases } = analytics;
     return (
         <Animation type="page">
             <div className={styles.dashboardContainer}>
                 {/* First Row */}
                 <div className={styles.row}>
-                    {/* Active users */}
+                    {/* Total users */}
                     <div className={styles.widget}>
                         <FaUsers className={styles.icon} />
                         <div>
-                            <h3> { activeUsers } </h3>
-                            <p>Active Users</p>
+                            <h3> { totalUsers } </h3>
+                            <p>Total Users</p>
                         </div>
                     </div>
+
+                    {/* Verified users */}
+                    <div className={styles.widget}>
+                        <FaUserCheck  className={styles.icon} />
+                        <div>
+                            <h3> { verifiedUsers } </h3>
+                            <p>Verified Users</p>
+                        </div>
+                    </div>                    
 
                     {/* Videos uploaded */}
                     <div className={styles.widget}>
@@ -93,13 +105,31 @@ function Dashboard()
                             <p> Total Genres </p>
                         </div>
                     </div>
+
+                    {/* Total Events */}
+                    <div className={styles.widget}>
+                        <FaCalendarCheck className={styles.icon} />
+                        <div>
+                            <h3> { totalEvents } </h3>
+                            <p> Total Events </p>
+                        </div>
+                    </div>  
+
+                    {/* Total Upcoming Events */}
+                    <div className={styles.widget}>
+                        <FaClock className={styles.icon} />
+                        <div>
+                            <h3> { upcomingEvents } </h3>
+                            <p> Upcoming Events </p>
+                        </div>
+                    </div>                                       
                 </div>
 
                 {/* 4th Row */}
                 <div className={styles.row}>
                     {/* New signups */}
                     <div className={styles.widget}>
-                        <FaUsers className={styles.icon} />
+                        <PiUsers className={styles.icon} />
                         <div>
                             <h3> { newSignups } </h3>
                             <p> New signups this month </p>
@@ -114,6 +144,15 @@ function Dashboard()
                             <p> Active Subscriptions </p>
                         </div>
                     </div>
+
+                    {/* Total Purchases */}
+                    <div className={styles.widget}>
+                        <FaMoneyCheckAlt className={styles.icon} />
+                        <div>
+                            <h3> { totalPurchases } </h3>
+                            <p> Total Purchases </p>
+                        </div>
+                    </div>                    
                 </div>
 
                 {/* 5th Row */}
