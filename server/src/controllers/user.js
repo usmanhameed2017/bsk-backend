@@ -147,4 +147,30 @@ const deleteUser = async (request, response) => {
     }
 };
 
-module.exports = { createUser, fetchAllUser, fetchSingleUser, deleteUser };
+// Reset email
+const resetEmail = async (request, response) => {
+    try 
+    {
+        const { uid } = request.params;
+        const { email } = request.body;
+        if(!uid) throw new ApiError(400, "Firebase ID is missing"); 
+        if(!email) throw new ApiError(400, "Email is required");    
+
+        // Find user
+        const user = await User.findOneAndUpdate({ uid:uid }, { email:email }, { new:true }).select("uid email").lean();
+        if(!user) throw new ApiError(404, "User not found");
+
+        // Delete old cache
+        await deleteCacheByPattern("users*");
+        await deleteCacheByPattern(`user:${user._id}*`);
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, user, "Email has been reset"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createUser, fetchAllUser, fetchSingleUser, deleteUser, resetEmail };

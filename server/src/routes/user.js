@@ -1,4 +1,4 @@
-const { createUser, fetchAllUser, fetchSingleUser, deleteUser } = require("../controllers/user");
+const { createUser, fetchAllUser, fetchSingleUser, deleteUser, resetEmail } = require("../controllers/user");
 const { authentication } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 
@@ -14,5 +14,8 @@ userRouter.route("/")
 userRouter.route("/:id")
 .get(authentication("admin"), fetchSingleUser) 
 .delete(authentication("admin"), deleteUser);
+
+// Reset email
+userRouter.route("/:uid/reset/email").patch(resetEmail);
 
 module.exports = userRouter;
