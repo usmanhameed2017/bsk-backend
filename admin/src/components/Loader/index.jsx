@@ -2,12 +2,15 @@ import PulseLoader from "react-spinners/PulseLoader";
 
 function Loader({ size = "small", text }) 
 {
+    // Specify color
+    const color = "#ff3333";
+
     // Big
     if(size.trim().toLowerCase() === "big")
     {
         return (
             <h3 className='text-center'> 
-                <PulseLoader color="#ff3333" size={20} speedMultiplier={1.2} /> &nbsp; { text }
+                <PulseLoader color={color} size={20} speedMultiplier={1.2} /> &nbsp; { text }
             </h3>
         );
     }
@@ -16,8 +19,8 @@ function Loader({ size = "small", text })
     if(size.trim().toLowerCase() === "medium")
     {
         return (
-            <h4 className='text-center' style={{ color:"#ff3333" }}> 
-                <PulseLoader color="#ff3333" size={20} speedMultiplier={1.2} /> &nbsp; { text } 
+            <h4 className='text-center' style={{ color:color }}> 
+                <PulseLoader color={color} size={20} speedMultiplier={1.2} /> &nbsp; { text } 
             </h4>
         );
     }
@@ -27,7 +30,7 @@ function Loader({ size = "small", text })
     {
         return (
             <h6 className='text-center'> 
-                <PulseLoader color="#ff3333" size={20} speedMultiplier={1.2} /> &nbsp; { text }
+                <PulseLoader color={color} size={20} speedMultiplier={1.2} /> &nbsp; { text }
             </h6>
         );
     } 
