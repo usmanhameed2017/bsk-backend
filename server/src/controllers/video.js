@@ -8,37 +8,37 @@ const { isValidObjectId, Types } = require("mongoose");
 
 // Create video
 const createVideo = async (request, response) => {
-    // Sanitize required fields
+    // Get fields
     const { title, video } = request.body;
+
+    // Validate video
+    if(!video || !video?.uid) throw new ApiError(400, "Video is required");
+    const videoId = video.uid;
+
+    // Validate title
     if(!title)
     {
-        await cloudflare.deleteVideo(video.uid);
+        await cloudflare.deleteVideo(videoId);
         throw new ApiError(400, "Video title is required");
-    }
-
-    if(!video?.url)
-    {
-        await cloudflare.deleteVideo(video.uid);
-        throw new ApiError(400, "Video url is required");
     }
 
     try 
     {
-        // Set video and thumbnail url
-        request.body.video.url = video.url?.replace("{{customerCode}}", process.env.CUSTOMER_CODE);
-        request.body.video.thumbnailUrl = video.thumbnailUrl?.replace("{{customerCode}}", process.env.CUSTOMER_CODE);
+        // Set video and thumbnail URLS
+        request.body.video.url = `https://customer-${process.env.CUSTOMER_CODE}.cloudflarestream.com/${videoId}/manifest/video.m3u8`;
+        request.body.video.thumbnailUrl = `https://customer-${process.env.CUSTOMER_CODE}.cloudflarestream.com/${videoId}/thumbnails/thumbnail.jpg?time=200s&height=270`;
 
         // Uploaded by logged-in admin
         request.body.uploadedBy = request.user?._id || null;
 
-        // Insert to db
+        // Insert into db
         const result = await Video.create(request.body);
 
         // Creation check with minimal data
         const payload = await Video.findById(result._id).select("-viewedBy -likedBy -dislikedBy -isPublished -isFeatured");
         if(!payload)
         {
-            await cloudflare.deleteVideo(video.uid);
+            await cloudflare.deleteVideo(videoId);
             throw new ApiError(400, "Failed to create video");
         }
 
@@ -50,7 +50,7 @@ const createVideo = async (request, response) => {
     } 
     catch(error) 
     {
-        await cloudflare.deleteVideo(video.uid);
+        await cloudflare.deleteVideo(videoId);
         throw error;
     }
 };
