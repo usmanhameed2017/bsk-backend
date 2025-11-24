@@ -20,6 +20,7 @@ const ViewEvent = lazy(() => import("./pages/ViewEvent"));
 const LiveStream = lazy(() => import("./pages/LiveStream"));
 const Watch = lazy(() => import("./pages/Watch"));
 const Users = lazy(() => import("./pages/Users"));
+const Admins = lazy(() => import("./pages/Admins"));
 const Subscriptions = lazy(() => import("./pages/Subscriptions"));
 const Payments = lazy(() => import("./pages/Payments"));
 const Categories = lazy(() => import("./pages/Categories"));
@@ -55,6 +56,7 @@ function App()
                     <Route path="live" element={ <LiveStream /> } />
                     <Route path="watch" element={ <Watch /> } />
                     <Route path="users" element={ <Users /> } />
+                    <Route path="admins" element={ <Admins /> } />
                     <Route path="subscriptions" element={ <Subscriptions /> } />
                     <Route path="payments" element={ <Payments /> } />
                     <Route path="categories" element={ <Categories /> } />
