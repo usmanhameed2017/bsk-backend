@@ -1,6 +1,6 @@
 const { emptyArray } = require("../constants");
 const Subscription = require("../models/subscription");
-const { setCache, deleteCache, getCache, deleteCacheByPattern } = require("../redis/cache");
+const { setCache, getCache, deleteCacheByPattern } = require("../redis/cache");
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 
@@ -21,7 +21,7 @@ const createSubscription = async (request, response) => {
         if(!subscription) throw new ApiError(400, "Failed to create subscription plan");
 
         // Delete old cache
-        await deleteCache(`subscription*`);
+        await deleteCacheByPattern(`subscription*`);
 
         // Response
         return response.status(201).json(new ApiResponse(201, subscription, "Subscription plan has been created"));
