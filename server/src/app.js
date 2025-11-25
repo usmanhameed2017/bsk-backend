@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const path = require("path");
 const { corsOptions } = require("./config");
@@ -12,6 +13,7 @@ const app = express();
 
 // ************* MIDDLEWARES ************* //
 app.use(cors(corsOptions));
+app.use(helmet());
 app.use(cookieParser(cookieParserSecret));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(express.json({ limit: "100kb" }));
