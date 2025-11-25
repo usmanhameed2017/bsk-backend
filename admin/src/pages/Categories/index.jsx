@@ -30,9 +30,15 @@ function Categories()
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
     const [reload, setReload] = useState(false);
+    const [tableLoader, setTableLoader] = useState(false);
 
     // Context
-    const { setReloadCategory } = useMetadata();
+    const { setReloadCategory } = useMetadata();    
+
+    // Enable table loader on mount only
+    useEffect(() => {
+        setTableLoader(true);
+    },[]);    
 
     // Debounce technique
     useEffect(() => {
@@ -50,7 +56,8 @@ function Categories()
         .catch(error => {
             setCategories({ docs:[] });
             console.log(error.message);
-        });
+        })
+        .finally(() => setTableLoader(false));
     },[currentPage, limit, debouncedSearch, reload]);    
 
     // Launch modal for add
@@ -172,7 +179,8 @@ function Categories()
                     search={search}
                     setSearch={setSearch}
                     currentPage={currentPage}
-                    setCurrentPage={setCurrentPage} />                         
+                    setCurrentPage={setCurrentPage}
+                    loader={tableLoader} />                         
                 </Col>
             </Row>
 
@@ -192,6 +200,13 @@ function Categories()
                         <ButtonSecondary type="submit" disabled={savingChanges === true}> Save Changes </ButtonSecondary>
                         <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
                     </div>
+
+                    {/* Loader */}
+                    {savingChanges && (
+                        <div className="form-group mt-3 d-flex align-items-center">
+                            <Loader size='small' />
+                        </div>
+                    )}                     
                 </FormBS>
             </ModalBS>               
         </>
