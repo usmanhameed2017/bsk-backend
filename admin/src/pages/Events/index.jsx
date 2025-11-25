@@ -15,6 +15,7 @@ import { cloudflare } from "../../service/cloudflare";
 import UploadProgress from "../../components/UploadProgress";
 import { useNavigate } from "react-router-dom";
 import { useAnalytics } from "../../context/analytics";
+import Loader from "../../components/Loader";
 
 function Events() 
 {    
@@ -33,6 +34,7 @@ function Events()
     const [reload, setReload] = useState(0);
     const [uploadingStatus, setUploadingStatus] = useState("none");
     const [progress, setProgress] = useState(0);
+    const [tableLoader, setTableLoader] = useState(false);
 
     // Context
     const { setReloadAnalytics } = useAnalytics();    
@@ -42,6 +44,11 @@ function Events()
 
     // Create reference
     const fileInputRef = useRef(null); 
+
+    // Enable table loader on mount only
+    useEffect(() => {
+        setTableLoader(true);
+    },[]);    
 
     // Debounce technique
     useEffect(() => {
@@ -59,7 +66,8 @@ function Events()
         .catch(error => {
             setEvents({ docs:[] });
             console.log(error.message);
-        });
+        })
+        .finally(() => setTableLoader(false));
     },[currentPage, limit, debouncedSearch, reload]);    
 
     // Launch modal for add
@@ -151,7 +159,6 @@ function Events()
                 )
             }));
 
-            console.log("Go live", updatedStatus)
             await api.patch({ url:`event/${_id}/go-live`, payload:{ isLive:updatedStatus } });
             setReload(prev => !prev);
         } 
@@ -260,7 +267,8 @@ function Events()
                     search={search}
                     setSearch={setSearch}
                     currentPage={currentPage}
-                    setCurrentPage={setCurrentPage} />                         
+                    setCurrentPage={setCurrentPage}
+                    loader={tableLoader} />                         
                 </Col>
             </Row>
 
@@ -323,6 +331,13 @@ function Events()
                         <ButtonSecondary type="submit" disabled={uploadingStatus !== "none" || savingChanges === true}> Save Changes </ButtonSecondary>
                         <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
                     </div>
+
+                    {/* Loader */}
+                    {savingChanges && formType === "edit" && (
+                        <div className="form-group mt-3 d-flex align-items-center">
+                            <Loader size='small' />
+                        </div>
+                    )}                     
                 </FormBS>
             </ModalBS>               
         </>
