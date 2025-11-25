@@ -13,6 +13,7 @@ import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { useMetadata } from "../../context/metadata";
 import { useAnalytics } from "../../context/analytics";
+import Loader from "../../components/Loader";
 
 function Categories() 
 {    
