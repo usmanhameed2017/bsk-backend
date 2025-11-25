@@ -36,6 +36,13 @@ function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurre
 
     return (
         <>
+        {loader ? (
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", minHeight:"80vh" }}>
+                <DataTableLoader />
+            </div>
+        )
+        :
+        (
             <Animation type="3d">
                 {/* Search Field */}
                 <Row>
@@ -49,13 +56,6 @@ function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurre
                 <Row className="mt-3">
                     <Col>
                         <div className={styles.dataTableContainer}>
-                        {loader ? (
-                            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", minHeight:"80vh" }}>
-                                <DataTableLoader />
-                            </div>
-                        )
-                        :
-                        (
                             <DataTable
                             title={ <div className={styles.tableTitle}> {title}</div> }
                             theme="bsk-tv"
@@ -73,13 +73,12 @@ function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurre
                             // progressPending={loading === true} 
                             highlightOnHover
                             striped 
-                            persistTableHead />  
-                        )}                          
+                            persistTableHead />                          
                         </div>
                     </Col>
                 </Row>  
             </Animation>
-          
+        )}
         </>
     );
 }
