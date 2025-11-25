@@ -518,10 +518,10 @@ const verifyStripePaymentForEvent = async (request, response) => {
             if(!eventAccess) throw new ApiError(400, "Failed to save subscription in event access");
 
             // Delete old cache
-            // Delete old cache
             await deleteCacheByPattern(`payments*`);
             await deleteCacheByPattern(`users*`);
             await deleteCacheByPattern(`user:${userId}*`);
+            await deleteCacheByPattern(`user:${user.uid}*`);
 
             // Response for mobile
             // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
@@ -690,10 +690,10 @@ const verifyPaypalPaymentForEvent = async (request, response) => {
             if(!eventAccess) throw new ApiError(400, "Failed to save subscription in event access");
 
             // Delete old cache
-            // Delete old cache
             await deleteCacheByPattern(`payments*`);
             await deleteCacheByPattern(`users*`);
             await deleteCacheByPattern(`user:${userId}*`);
+            await deleteCacheByPattern(`user:${user.uid}*`);
 
             // Response for mobile
             // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));

@@ -131,12 +131,13 @@ const deleteUser = async (request, response) => {
     try 
     {
         // Delete in db
-        const user = await User.findByIdAndDelete(id).select("email contact profiles");
+        const user = await User.findByIdAndDelete(id).select("uid email contact profiles");
         if(!user) throw new ApiError(404, "User not found");
 
         // Delete old cache
         await deleteCacheByPattern("users*");
         await deleteCacheByPattern(`user:${id}*`);
+        await deleteCacheByPattern(`user:${user.uid}*`);
 
         // Response
         return response.status(200).json(new ApiResponse(200, user, "User deleted"));
@@ -163,6 +164,7 @@ const resetEmail = async (request, response) => {
         // Delete old cache
         await deleteCacheByPattern("users*");
         await deleteCacheByPattern(`user:${user._id}*`);
+        await deleteCacheByPattern(`user:${uid}*`);
 
         // Response
         return response.status(200).json(new ApiResponse(200, user, "Email has been reset"));
