@@ -44,9 +44,9 @@ function Sidebar()
                 </NavLink>
 
                 {/* Live Stream */}
-                <NavLink to="/dashboard/live" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
+                {/* <NavLink to="/dashboard/live" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
                     <CgRecord size={25} /> <span> Live Stream </span>
-                </NavLink>                
+                </NavLink>                 */}
 
                 {/* Categories */}
                 <NavLink to="/dashboard/categories" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}>
