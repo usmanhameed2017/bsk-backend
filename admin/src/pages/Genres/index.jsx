@@ -13,6 +13,7 @@ import Input from "../../components/InputFields";
 import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { useMetadata } from "../../context/metadata";
 import { useAnalytics } from "../../context/analytics";
+import Loader from "../../components/Loader";
 
 function Genres() 
 {    
@@ -31,6 +32,12 @@ function Genres()
     const [editFormValues, setEditFormValues] = useState(null);
     const [formType, setFormType] = useState("");
     const [reload, setReload] = useState(false);
+    const [tableLoader, setTableLoader] = useState(false);
+
+    // Enable table loader on mount only
+    useEffect(() => {
+        setTableLoader(true);
+    },[]);
 
     // Debounce technique
     useEffect(() => {
@@ -48,7 +55,8 @@ function Genres()
         .catch(error => {
             setGenres({ docs:[] });
             console.log(error.message);
-        });
+        })
+        .finally(() => setTableLoader(false));
     },[currentPage, limit, debouncedSearch, reload]);    
 
     // Launch modal for add
@@ -170,7 +178,8 @@ function Genres()
                     search={search}
                     setSearch={setSearch}
                     currentPage={currentPage}
-                    setCurrentPage={setCurrentPage} />                         
+                    setCurrentPage={setCurrentPage} 
+                    loader={tableLoader} />                         
                 </Col>
             </Row>
 
@@ -190,6 +199,13 @@ function Genres()
                         <ButtonSecondary type="submit" disabled={savingChanges === true}> Save Changes </ButtonSecondary>
                         <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
                     </div>
+
+                    {/* Loader */}
+                    {savingChanges && (
+                        <div className="form-group mt-3 d-flex align-items-center">
+                            <Loader size='small' />
+                        </div>
+                    )}                      
                 </FormBS>
             </ModalBS>               
         </>
