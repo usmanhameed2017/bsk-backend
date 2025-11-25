@@ -200,6 +200,8 @@ const verifyStripePayment = async (request, response) => {
 
             // Delete old cache
             await deleteCacheByPattern(`payments*`);
+            await deleteCacheByPattern(`users*`);
+            await deleteCacheByPattern(`user:${userId}*`);
 
             // Response for mobile
             // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
@@ -355,7 +357,10 @@ const capturePayPalOrder = async (request, response) => {
             if(!user) throw new ApiError(400, "Failed to save subscription in DB");
 
             // Delete old cache
-            await deleteCacheByPattern(`payments*`);            
+            // Delete old cache
+            await deleteCacheByPattern(`payments*`);
+            await deleteCacheByPattern(`users*`);
+            await deleteCacheByPattern(`user:${userId}*`);          
 
             // Response for mobile
             // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
