@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const limitRequest = require("./middlewares/rateLimit");
 const cookieParser = require("cookie-parser");
 const path = require("path");
 const { corsOptions } = require("./config");
@@ -37,7 +38,6 @@ const analyticsRouter = require("./routes/analytics");
 const mailRouter = require("./routes/mail");
 const liveInputRouter = require("./routes/liveInput");
 const eventRouter = require("./routes/event");
-const limitRequest = require("./middlewares/rateLimit");
 
 // Registered routes
 app.use("/api/v1/auth", authRouter);
