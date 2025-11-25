@@ -14,11 +14,11 @@ import ButtonSecondary from "../../components/Button/ButtonSecondary";
 import { ageRatings } from "../../constants";
 import { showError } from "../../utils/toasterMessage";
 import UploadProgress from "../../components/UploadProgress";
-import { cloudflare } from "../../service/cloudflare";
 import { useMetadata } from "../../context/metadata";
 import * as tus from "tus-js-client";
 import { useNavigate } from "react-router-dom";
 import { useAnalytics } from "../../context/analytics";
+import Loader from "../../components/Loader";
 
 function Videos() 
 {    
@@ -38,6 +38,7 @@ function Videos()
     const [reload, setReload] = useState(false);
     const [uploadingStatus, setUploadingStatus] = useState("none");
     const [progress, setProgress] = useState(0);
+    const [tableLoader, setTableLoader] = useState(false);
 
     // Navigator
     const navigate = useNavigate();
@@ -47,6 +48,11 @@ function Videos()
 
     // Create reference
     const fileInputRef = useRef(null); 
+
+    // Enable table loader on mount only
+    useEffect(() => {
+        setTableLoader(true);
+    },[]);
 
     // Debounce technique
     useEffect(() => {
@@ -64,7 +70,8 @@ function Videos()
         .catch(error => {
             setVideos({ docs:[] });
             console.log(error.message);
-        });
+        })
+        .finally(() => setTableLoader(false));
     },[currentPage, limit, debouncedSearch, reload]);    
 
     // Launch modal for add
@@ -318,7 +325,8 @@ function Videos()
                     search={search}
                     setSearch={setSearch}
                     currentPage={currentPage}
-                    setCurrentPage={setCurrentPage} />                         
+                    setCurrentPage={setCurrentPage}
+                    loader={tableLoader} />                         
                 </Col>
             </Row>
 
@@ -427,6 +435,13 @@ function Videos()
                         <ButtonSecondary type="submit" disabled={uploadingStatus !== "none" || savingChanges === true}> Save Changes </ButtonSecondary>
                         <ButtonSecondary type="button" onClick={ handleCloseModal }> Cancel </ButtonSecondary>
                     </div>
+
+                    {/* Loader */}
+                    {savingChanges && formType === "edit" && (
+                        <div className="form-group mt-3 d-flex align-items-center">
+                            <Loader size='small' />
+                        </div>
+                    )}                     
                 </FormBS>
             </ModalBS>
         </>
