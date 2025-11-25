@@ -2,10 +2,9 @@ import DataTable, { createTheme } from "react-data-table-component";
 import styles from "./style.module.css";
 import { Row, Col } from 'react-bootstrap';
 import Animation from "../Animation";
-import { useAuth } from "../../context/auth";
 import DataTableLoader from "../Loader/DataTableLoader";
 
-function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurrentPage, search, setSearch, limit, setLimit })  
+function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurrentPage, search, setSearch, limit, setLimit, loader })  
 {
     // Data table theme
     createTheme("bsk-tv", {
@@ -35,9 +34,6 @@ function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurre
         }
     };
 
-    // Get loader from auth context
-    const { loading } = useAuth();
-
     return (
         <>
             <Animation type="3d">
@@ -53,7 +49,7 @@ function ReactDataTable({ title, columns, docs, totalDocs, currentPage, setCurre
                 <Row className="mt-3">
                     <Col>
                         <div className={styles.dataTableContainer}>
-                        {loading ? (
+                        {loader ? (
                             <div style={{ display:"flex", alignItems:"center", justifyContent:"center", minHeight:"80vh" }}>
                                 <DataTableLoader />
                             </div>
