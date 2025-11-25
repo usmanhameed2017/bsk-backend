@@ -11,6 +11,12 @@ function Payments()
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [limit, setLimit] = useState(10);
+    const [tableLoader, setTableLoader] = useState(false);
+
+    // Enable table loader on mount only
+    useEffect(() => {
+        setTableLoader(true);
+    },[]);    
 
     // Debounce technique
     useEffect(() => {
@@ -28,7 +34,8 @@ function Payments()
         .catch(error => {
             setPayments({ docs:[] });
             console.log(error.message);
-        });
+        })
+        .finally(() => setTableLoader(false));
     },[currentPage, limit, debouncedSearch]);     
       
     // Columns
@@ -57,7 +64,8 @@ function Payments()
                     search={search}
                     setSearch={setSearch}
                     currentPage={currentPage}
-                    setCurrentPage={setCurrentPage} />                         
+                    setCurrentPage={setCurrentPage}
+                    loader={tableLoader} />                         
                 </Col>
             </Row>             
         </>
