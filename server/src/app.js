@@ -16,6 +16,7 @@ app.use(cookieParser(cookieParserSecret));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(express.json({ limit: "100kb" }));
 app.use("/public", express.static(path.resolve("public")));
+app.use(limitRequest({ minutes:1, maxRequests:40 }));
 app.use(compression());
 
 // ************* ROUTES ************* //
@@ -34,6 +35,7 @@ const analyticsRouter = require("./routes/analytics");
 const mailRouter = require("./routes/mail");
 const liveInputRouter = require("./routes/liveInput");
 const eventRouter = require("./routes/event");
+const limitRequest = require("./middlewares/rateLimit");
 
 // Registered routes
 app.use("/api/v1/auth", authRouter);
