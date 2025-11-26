@@ -38,6 +38,7 @@ const createProfile = async (request, response) => {
         // Delete old cache
         await deleteCacheByPattern(`users*`);
         await deleteCacheByPattern(`user:${user._id}*`);
+        await deleteCacheByPattern(`user:${uid}*`);
 
         // Response
         return response.status(201).json(new ApiResponse(201, payload, "Profile created"));
