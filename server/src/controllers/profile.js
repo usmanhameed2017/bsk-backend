@@ -16,6 +16,7 @@ const createProfile = async (request, response) => {
         if(!uid) throw new ApiError(400, "Firebase account ID is required");
         if(!name) throw new ApiError(400, "Profile name is required");
         if(!passcode) throw new ApiError(400, "Passcode is required");
+        if(passcode.length < 8) throw new ApiError(400, "Passcode must be at least 8 characters long");
 
         // Find user associated with the firebase ID
         const user = await User.findOne({ uid:uid }).select("_id profiles");
@@ -666,6 +667,49 @@ const fetchRecommendedVideos = async (request, response) => {
     }
 };
 
+// Reset passcode
+const resetPasscode = async (request, response) => {
+    try 
+    {
+        // Get IDs & Fields
+        const { profileId, uid } = request.params;
+        const { newPasscode, confirmPasscode } = request.body;
+
+        // Validate
+        if(!profileId) throw new ApiError(400, "Profile ID is missing");
+        if(!uid) throw new ApiError(400, "Firebase ID is missing");
+        if(!isValidObjectId(profileId)) throw new ApiError(400, "Profile ID is not a valid MongoDB ID");
+
+        // Find and validate
+        const [user, profile] = await Promise.all([
+            User.findOne({ uid:uid }),
+            Profile.findById(profileId)
+        ]);
+        if(!user) throw new ApiError(404, "User not found! Invalid Firebase ID");
+        if(!profile) throw new ApiError(404, "Profile not found! Invalid Profile ID");
+
+        // Check if profile is associated with the same user
+        const isAssociated = user.profiles?.some(id => String(id) === String(profileId));
+        if(!isAssociated) throw new ApiError(400, "Profile is not associated with this user");
+
+        // Validate fields
+        if(!newPasscode || !confirmPasscode) throw new ApiError(400, "New passcode and confirm passcode are required");
+        if(newPasscode.length < 8) throw new ApiError(400, "Passcode must be at least 8 characters long");
+        if(newPasscode !== confirmPasscode) throw new ApiError(400, "New passcode and confirm passcode must be identical");
+
+        // Save passcode
+        profile.passcode = newPasscode;
+        await profile.save();
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, null, "Passcode has been reset successfully"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
 module.exports = { 
     createProfile, 
     fetchProfilePersonalizedData,
@@ -679,5 +723,6 @@ module.exports = {
     removeFromWatchList,
     removeFromWatchHistory,
     fetchLikedVideos,
-    fetchRecommendedVideos
+    fetchRecommendedVideos,
+    resetPasscode
 };

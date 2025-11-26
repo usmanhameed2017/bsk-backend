@@ -1,6 +1,7 @@
 const { createProfile, updateProfile, deleteProfile, addToWatchList, addToWatchHistory, 
 removeFromWatchList, removeFromWatchHistory, fetchProfilePersonalizedData,fetchWatchHistory, 
-fetchWatchList, fetchLikedVideos, savePreferences, fetchRecommendedVideos } = require("../controllers/profile");
+fetchWatchList, fetchLikedVideos, savePreferences, fetchRecommendedVideos, 
+resetPasscode} = require("../controllers/profile");
 const { authentication } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 const { verifySubscription } = require("../middlewares/subscription");
@@ -39,5 +40,8 @@ profileRouter.route("/likedVideos/fetch").get(authentication("user"), verifySubs
 
 // Profile recommended videos
 profileRouter.route("/recommended/fetch").get(authentication("user"), verifySubscription, pagination, fetchRecommendedVideos);
+
+// Reset passcode
+profileRouter.route("/:profileId/user/:uid/reset/passcode").patch(resetPasscode);
 
 module.exports = profileRouter;
