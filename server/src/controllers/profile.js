@@ -16,7 +16,6 @@ const createProfile = async (request, response) => {
         if(!uid) throw new ApiError(400, "Firebase account ID is required");
         if(!name) throw new ApiError(400, "Profile name is required");
         if(!passcode) throw new ApiError(400, "Passcode is required");
-        if(passcode.length < 8) throw new ApiError(400, "Passcode must be at least 8 characters long");
 
         // Find user associated with the firebase ID
         const user = await User.findOne({ uid:uid }).select("_id profiles");
@@ -694,7 +693,6 @@ const resetPasscode = async (request, response) => {
 
         // Validate fields
         if(!newPasscode || !confirmPasscode) throw new ApiError(400, "New passcode and confirm passcode are required");
-        if(newPasscode.length < 8) throw new ApiError(400, "Passcode must be at least 8 characters long");
         if(newPasscode !== confirmPasscode) throw new ApiError(400, "New passcode and confirm passcode must be identical");
 
         // Save passcode
