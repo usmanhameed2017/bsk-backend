@@ -17,14 +17,15 @@ const createCategory = async (request, response) => {
         const payload = { name, createdBy:request.user._id };
 
         // Create in DB
-        const category = await (await Category.create(payload)).populate("createdBy", "username");
-        if(!category) throw new ApiError(400, "Failed to create category");
+        const category = await Category.create(payload);
+        const createCategory = await Category.findById(category._id).populate("createdBy", "username");
+        if(!createCategory) throw new ApiError(400, "Failed to create category");
 
         // Delete old cache
         await deleteCacheByPattern("categories*");
 
         // Response
-        return response.status(201).json(new ApiResponse(201, category, "Category has been created"));
+        return response.status(201).json(new ApiResponse(201, createCategory, "Category has been created"));
     } 
     catch(error) 
     {
