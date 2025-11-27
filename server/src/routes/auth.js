@@ -47,6 +47,6 @@ authRouter.route("/admin/isAuthenticated").get(limitRequest({}), isAuthenticated
 authRouter.route("/user/forgot/password").post(forgotPassword);
 
 // Forgot password
-authRouter.route("/user/verify/otp/resetCode").post(verifyOtpForUserPasswordReset);
+authRouter.route("/user/verify/otp/resetPassword").post(verifyOtpForUserPasswordReset);
 
 module.exports = authRouter;
