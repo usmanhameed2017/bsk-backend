@@ -25,7 +25,7 @@ const createCategory = async (request, response) => {
         await deleteCacheByPattern("categories*");
 
         // Response
-        return response.status(201).json(new ApiResponse(201, createCategory, "Category has been created"));
+        return response.status(201).json(new ApiResponse(201, { ...createCategory, createdBy:createCategory?.createdBy?.username }, "Category has been created"));
     } 
     catch(error) 
     {
