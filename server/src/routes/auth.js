@@ -1,5 +1,6 @@
 const { signupWithEmail, signupWithPhone, userLogin, profileLogin, profileLogout, adminLogin, adminLogout, 
-fetchAccountDetails, forgotPassword,isAuthenticatedProfile, isAuthenticatedAdmin, verifyEmail, verifyPhone } = require("../controllers/auth");
+fetchAccountDetails, forgotPassword,isAuthenticatedProfile, isAuthenticatedAdmin, verifyEmail, verifyPhone, 
+verifyOtpForUserPasswordReset } = require("../controllers/auth");
 const { authentication } = require("../middlewares/auth");
 const limitRequest = require("../middlewares/rateLimit");
 
@@ -43,6 +44,9 @@ authRouter.route("/profile/isAuthenticated").get(limitRequest({}), isAuthenticat
 authRouter.route("/admin/isAuthenticated").get(limitRequest({}), isAuthenticatedAdmin);
 
 // Forgot password
-authRouter.route("/forgot/password").post(forgotPassword);
+authRouter.route("/user/forgot/password").post(forgotPassword);
+
+// Forgot password
+authRouter.route("/user/verify/otp/resetCode").post(verifyOtpForUserPasswordReset);
 
 module.exports = authRouter;
