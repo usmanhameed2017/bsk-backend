@@ -1,4 +1,4 @@
-const { createUser, fetchAllUser, fetchSingleUser, deleteUser, resetEmail } = require("../controllers/user");
+const { createUser, fetchAllUser, fetchSingleUser, deleteUser, resetEmail, fetchMyEvents } = require("../controllers/user");
 const { authentication } = require("../middlewares/auth");
 const { pagination } = require("../middlewares/pagination");
 
@@ -17,5 +17,8 @@ userRouter.route("/:id")
 
 // Reset email
 userRouter.route("/:uid/reset/email").patch(resetEmail);
+
+// Fetch my subscribed events
+userRouter.route("/:uid/myevents").get(fetchMyEvents);
 
 module.exports = userRouter;

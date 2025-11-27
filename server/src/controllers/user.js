@@ -4,6 +4,7 @@ const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
 const { deleteCacheByPattern, getCache, setCache } = require("../redis/cache");
 const { emptyArray } = require("../constants");
+const EventAccess = require("../models/eventAccess");
 
 // Create user
 const createUser = async (request, response) => {
@@ -175,4 +176,43 @@ const resetEmail = async (request, response) => {
     }
 };
 
-module.exports = { createUser, fetchAllUser, fetchSingleUser, deleteUser, resetEmail };
+const fetchMyEvents = async (request, response) => {
+    try 
+    {
+        const { uid } = request.params;
+        if(!uid) throw new ApiError(400, "Firebase ID is missing");
+
+        // Find user
+        const user = await User.findOne({ uid:uid }).select("uid").lean();
+        if(!user) throw new ApiError(404, "User not found! Invalid Firebase ID");
+
+        // Fetch events
+        const myEvents = await EventAccess.aggregate([
+            { $match:{ userId:user._id } },
+            {
+                $lookup:{
+                    from:"events",
+                    localField:"eventId",
+                    foreignField:"_id",
+                    as:"events",
+                    pipeline:[
+                        { $project:{ _id:0, name:1, description:1, price:1, isLive:1, thumbnail:1, startDate:1, streamUrl:"$stream.streamUrl" } }
+                    ]
+                }
+            },
+            { $unwind:"$events" },
+            {
+                $replaceRoot: { newRoot: "$events" }
+            },           
+        ]);
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, myEvents, "Events has been fetched"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
+module.exports = { createUser, fetchAllUser, fetchSingleUser, deleteUser, resetEmail, fetchMyEvents };
