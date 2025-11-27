@@ -18,7 +18,7 @@ const createCategory = async (request, response) => {
 
         // Create in DB
         const category = await Category.create(payload);
-        const createCategory = await Category.findById(category._id).populate("createdBy", "username");
+        const createCategory = await Category.findById(category._id).populate("createdBy", "username").lean();
         if(!createCategory) throw new ApiError(400, "Failed to create category");
 
         // Delete old cache
