@@ -366,7 +366,7 @@ const forgotPassword = async (request, response) => {
         if(!email) throw new ApiError(400, "Email is required");
 
         // Get user
-        const user = await User.findOne({ email }).select("name").lean();
+        const user = await User.findOne({ email }).select("uid").lean();
         if(!user) throw new ApiError(404, "User not found associated with this email address");
 
         // Generate verification code & expiry time
@@ -391,7 +391,7 @@ const forgotPassword = async (request, response) => {
         if(!result) throw new ApiError(400, "Unable to send email"); 
 
         // Prepare payload
-        const payload = { _id:user?._id, email:email };
+        const payload = { _id:user._id, uid:user.uid, email:email };
 
         // Response
         return response.status(200).json(new ApiResponse(200, payload, `We have sent you a reset code at your email ${email}`));
@@ -402,6 +402,32 @@ const forgotPassword = async (request, response) => {
     }
 };
 
+// Verify otp for user password reset
+const verifyOtpForUserPasswordReset = async (request, response) => {
+    try 
+    {
+        // Get fields
+        const { uid, code } = request.body;
+        if(!uid) throw new ApiError(400, "Firebase ID is missing");
+        if(!code) throw new ApiError(400, "Reset code is required");
+
+        // Find and validate
+        const otp = await Otp.findOne({ code:code }).populate("user");
+        if(!otp) throw new ApiError(400, "Invalid or expired verification code");
+        if(otp.user?.uid !== uid) throw new ApiError(400, "Firebase ID mismatch");
+
+        // Delete otp
+        await Otp.deleteOne({ _id:otp._id });
+
+        // Response
+        return response.status(200).json(new ApiResponse(200, { uid:uid }, "OTP verified"));
+    } 
+    catch(error) 
+    {
+        throw error;
+    }
+};
+
 module.exports = { signupWithEmail, signupWithPhone, verifyEmail, verifyPhone, 
 userLogin, fetchAccountDetails, profileLogin, profileLogout, adminLogin, adminLogout,
-isAuthenticatedProfile, isAuthenticatedAdmin, forgotPassword };
+isAuthenticatedProfile, isAuthenticatedAdmin, forgotPassword, verifyOtpForUserPasswordReset };
