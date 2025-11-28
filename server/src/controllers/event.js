@@ -385,6 +385,7 @@ const payForEventWithStripe = async (request, response) => {
         if(!isValidObjectId(eventId)) throw new ApiError(400, "Event ID is not a valid MongoDB ID");
         const deviceType = request.get("x-app-type");
         if(!deviceType) throw new ApiError(400, "Device type is missing");
+        if(deviceType.toLowerCase() !== "web" && deviceType.toLowerCase() !== "mobile") throw new ApiError(400, "Unrecognized device type");
 
         // Find event and user
         const [event, user] = await Promise.all([
@@ -567,6 +568,7 @@ const payForEventWithPaypal = async (request, response) => {
         if(!isValidObjectId(eventId)) throw new ApiError(400, "Event ID is not a valid MongoDB ID");
         const deviceType = request.get("x-app-type");
         if(!deviceType) throw new ApiError(400, "Device type is missing");
+        if(deviceType.toLowerCase() !== "web" && deviceType.toLowerCase() !== "mobile") throw new ApiError(400, "Unrecognized device type");
 
         // Find event and user
         const [event, user] = await Promise.all([

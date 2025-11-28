@@ -77,6 +77,7 @@ const createStripeCheckoutSession = async (request, response) => {
         if(!isValidObjectId(subscriptionId)) throw new ApiError(400, "Subscription ID is not a valid MongoDB ID");
         const deviceType = request.get("x-app-type");
         if(!deviceType) throw new ApiError(400, "Device type is missing");
+        if(deviceType.toLowerCase() !== "web" && deviceType.toLowerCase() !== "mobile") throw new ApiError(400, "Unrecognized device type");
 
         // Validate user and subscription data through server
         const [user, subscription] = await Promise.all([
@@ -247,7 +248,8 @@ const createPayPalOrder = async (request, response) => {
         if(!subscriptionId) throw new ApiError(400, "Subscription ID is required");
         if(!isValidObjectId(subscriptionId)) throw new ApiError(400, "Subscription ID is not a valid MongoDB ID");
         const deviceType = request.get("x-app-type");
-        if(!deviceType) throw new ApiError(400, "Device type is missing");        
+        if(!deviceType) throw new ApiError(400, "Device type is missing"); 
+        if(deviceType.toLowerCase() !== "web" && deviceType.toLowerCase() !== "mobile") throw new ApiError(400, "Unrecognized device type");       
 
         // Validate user and subscription data through server
         const [user, subscription] = await Promise.all([
