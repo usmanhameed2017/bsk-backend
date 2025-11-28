@@ -383,6 +383,8 @@ const payForEventWithStripe = async (request, response) => {
         if(!uid) throw new ApiError(400, "Firebase ID is required");
         if(!eventId) throw new ApiError(404, "Event ID is required");
         if(!isValidObjectId(eventId)) throw new ApiError(400, "Event ID is not a valid MongoDB ID");
+        const deviceType = request.get("x-app-type");
+        if(!deviceType) throw new ApiError(400, "Device type is missing");
 
         // Find event and user
         const [event, user] = await Promise.all([
@@ -408,9 +410,6 @@ const payForEventWithStripe = async (request, response) => {
 
         // Extract event info
         const { name, description, price } = event;
-
-        // Detect device type
-        const { deviceType } = deviceDetector(request);
 
         // Stripe instance
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -524,13 +523,14 @@ const verifyStripePaymentForEvent = async (request, response) => {
             await deleteCacheByPattern(`user:${user.uid}*`);
 
             // Response for mobile
-            // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
-
-            // Response
-            return response.status(200).json(new ApiResponse(200, null, `Payment verified & subscription activated for ${name} event`));
-
+            if(deviceType.toLowerCase() === "mobile")
+            {
+                return response.status(200)
+                .json(new ApiResponse(200, null, `Payment verified & subscription activated for ${name} event`));
+            }
+            
             // Response for desktop/web
-            // return response.status(303).redirect(process.env.WEB_ORIGIN);
+            return response.status(303).redirect(process.env.WEB_ORIGIN);
         } 
         else 
         {
@@ -565,6 +565,8 @@ const payForEventWithPaypal = async (request, response) => {
         if(!uid) throw new ApiError(400, "Firebase ID is required");
         if(!eventId) throw new ApiError(404, "Event ID is required");
         if(!isValidObjectId(eventId)) throw new ApiError(400, "Event ID is not a valid MongoDB ID");
+        const deviceType = request.get("x-app-type");
+        if(!deviceType) throw new ApiError(400, "Device type is missing");
 
         // Find event and user
         const [event, user] = await Promise.all([
@@ -589,10 +591,7 @@ const payForEventWithPaypal = async (request, response) => {
         }
 
         // Extract event info
-        const { name, description, price } = event;
-
-        // Detect device type
-        const { deviceType } = deviceDetector(request);     
+        const { name, description, price } = event;   
 
         // Create order request
         const orderRequest = new paypal.orders.OrdersCreateRequest();
@@ -694,15 +693,16 @@ const verifyPaypalPaymentForEvent = async (request, response) => {
             await deleteCacheByPattern(`users*`);
             await deleteCacheByPattern(`user:${userId}*`);
             await deleteCacheByPattern(`user:${user.uid}*`);
-
+            
             // Response for mobile
-            // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
-
-            // Response
-            return response.status(200).json(new ApiResponse(200, null, `Payment captured & your ${name} Event subscription has been activated successfully`));
-
+            if(deviceType.toLowerCase() === "mobile")
+            {
+                return response.status(200)
+                .json(new ApiResponse(200, null, `Payment verified & subscription activated for ${name} event`));
+            }
+            
             // Response for desktop/web
-            // return response.status(303).redirect(process.env.WEB_ORIGIN);            
+            return response.status(303).redirect(process.env.WEB_ORIGIN);           
         } 
         else 
         {

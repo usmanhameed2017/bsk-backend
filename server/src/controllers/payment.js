@@ -75,6 +75,8 @@ const createStripeCheckoutSession = async (request, response) => {
         if(!uid) throw new ApiError(400, "Firebase ID is required");
         if(!subscriptionId) throw new ApiError(400, "Subscription ID is required");
         if(!isValidObjectId(subscriptionId)) throw new ApiError(400, "Subscription ID is not a valid MongoDB ID");
+        const deviceType = request.get("x-app-type");
+        if(!deviceType) throw new ApiError(400, "Device type is missing");
 
         // Validate user and subscription data through server
         const [user, subscription] = await Promise.all([
@@ -86,9 +88,6 @@ const createStripeCheckoutSession = async (request, response) => {
 
         // Extract subscription info
         const { name, description, monthCount, price } = subscription;
-
-        // Detect device type
-        const { deviceType } = deviceDetector(request);
 
         // Stripe instance
         const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -113,7 +112,7 @@ const createStripeCheckoutSession = async (request, response) => {
                 },
                 quantity: 1,
             }],
-            metadata: { userId:String(user._id), plan:name, description, monthCount, amount:price, deviceType:deviceType },
+            metadata: { userId:String(user._id), plan:name, description, monthCount, amount:price, deviceType },
             success_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.BACKEND_URL}/api/v1/payment/stripe/cancel`
         });
@@ -205,13 +204,14 @@ const verifyStripePayment = async (request, response) => {
             await deleteCacheByPattern(`user:${user.uid}*`);
 
             // Response for mobile
-            // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment verified & subscription activated"));
-
-            // Response
-            return response.status(200).json(new ApiResponse(200, null, `Payment verified & your ${plan} subscription has been activated successfully`));
-
+            if(deviceType.toLowerCase() === "mobile")
+            {
+                return response.status(200)
+                .json(new ApiResponse(200, null, `Payment verified & your ${plan} subscription has been activated successfully`));
+            }
+            
             // Response for desktop/web
-            // return response.status(303).redirect(process.env.WEB_ORIGIN);
+            return response.status(303).redirect(process.env.WEB_ORIGIN);
         } 
         else 
         {
@@ -246,6 +246,8 @@ const createPayPalOrder = async (request, response) => {
         if(!uid) throw new ApiError(400, "Firebase ID is required");
         if(!subscriptionId) throw new ApiError(400, "Subscription ID is required");
         if(!isValidObjectId(subscriptionId)) throw new ApiError(400, "Subscription ID is not a valid MongoDB ID");
+        const deviceType = request.get("x-app-type");
+        if(!deviceType) throw new ApiError(400, "Device type is missing");        
 
         // Validate user and subscription data through server
         const [user, subscription] = await Promise.all([
@@ -256,10 +258,7 @@ const createPayPalOrder = async (request, response) => {
         if(!subscription) throw new ApiError(404, `Subscription not found! Invalid subscription ID`);
 
         // Extract subscription info
-        const { name, description, monthCount, price } = subscription;
-
-        // Detect device type
-        const { deviceType } = deviceDetector(request);      
+        const { name, description, monthCount, price } = subscription;   
 
         // Create order request
         const orderRequest = new paypal.orders.OrdersCreateRequest();
@@ -364,13 +363,14 @@ const capturePayPalOrder = async (request, response) => {
             await deleteCacheByPattern(`user:${user.uid}*`);         
 
             // Response for mobile
-            // if(deviceType === "mobile") return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
-
-            // Response
-            return response.status(200).json(new ApiResponse(200, null, "Payment captured & subscription activated"));
+            if(deviceType.toLowerCase() === "mobile")
+            {
+                return response.status(200)
+                .json(new ApiResponse(200, null, `Payment verified & your ${plan} subscription has been activated successfully`));
+            }
 
             // Response for desktop/web
-            // return response.status(303).redirect(process.env.WEB_ORIGIN);            
+            return response.status(303).redirect(process.env.WEB_ORIGIN);            
         } 
         else 
         {
