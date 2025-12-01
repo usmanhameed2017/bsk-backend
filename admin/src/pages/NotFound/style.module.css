@@ -1,0 +1,11 @@
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.container h2 {
+    font-weight: 700;
+    color: #ff3333;
+}
