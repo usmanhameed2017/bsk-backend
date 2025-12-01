@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from "react";
+import { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -24,6 +24,7 @@ const Subscriptions = lazy(() => import("./pages/Subscriptions"));
 const Payments = lazy(() => import("./pages/Payments"));
 const Categories = lazy(() => import("./pages/Categories"));
 const Genres = lazy(() => import("./pages/Genres"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 function App() 
 {
@@ -60,7 +61,8 @@ function App()
                     <Route path="categories" element={ <Categories /> } />
                     <Route path="genres" element={ <Genres /> } />
                   </Route>
-                </Route>           
+                </Route>
+                <Route path="*" element={ <NotFound /> } />           
               </Routes>
             </Suspense>
           </AnalyticsProvider>
