@@ -70,7 +70,7 @@ const fetchVideos = async (request, response) => {
         const { page, limit, search } = request.paginate;
 
         // Build cache key
-        const cacheKey = `videos:page=${page}:limit=${limit}:search=${search || "none"}`; 
+        const cacheKey = `videos:page=${page}:limit=${limit}:search=${search || "none"}:category=${category}`;
         const cachedData = await getCache(cacheKey);
         if(cachedData)
         {
