@@ -1,4 +1,5 @@
 const { emptyArray } = require("../constants");
+const Category = require("../models/category");
 const Video = require("../models/video");
 const { getCache, setCache, deleteCacheByPattern } = require("../redis/cache");
 const { cloudflare } = require("../service/cloudflare");
@@ -78,15 +79,31 @@ const fetchVideos = async (request, response) => {
             return response.status(200).json(new ApiResponse(200, cachedData, "Videos have been fetched"));
         } 
 
-        // Search filter
-        let searchFilter;
-        if(category === "All")
+        // Category
+        let categoryId = null;
+        if(category !== "All")
         {
-            searchFilter = search ? { title:{ $regex:search, $options:"i" } } : {};
+            const findCategory = await Category.findOne({ name: category });
+            if(!findCategory)
+            {
+                return response.status(200).json(new ApiResponse(200, emptyArray, `No videos found in ${category}.`));
+            }
+            categoryId = findCategory._id;
         }
-        else
+
+        // Search filter
+        let searchFilter = {};
+
+        // Add search if provided
+        if(search)
         {
-            searchFilter = search ? { title:{ $regex:search, $options:"i" }, category } : { category };
+            searchFilter.title = { $regex: search, $options: "i" };
+        }
+
+        // Add category filter if not All
+        if(category !== "All")
+        {
+            searchFilter.category = categoryId;
         }
 
         // Get role
@@ -148,7 +165,12 @@ const fetchVideos = async (request, response) => {
         const videos = await Video.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(videos.docs.length <= 0) return response.status(200).json(new ApiResponse(200, emptyArray, `No videos found in the ${category === 'all' ? 'library' : category}.`));
+        if(videos.docs.length <= 0) 
+        {
+            return response.status(200).json(
+                new ApiResponse(200, emptyArray, `No videos found in the ${category === 'all' ? 'library' : category}.`)
+            );
+        }
 
         // Set cache
         await setCache(cacheKey, videos);
@@ -161,6 +183,7 @@ const fetchVideos = async (request, response) => {
         throw error;
     }
 };
+
 
 // Add video to published
 const addVideoToPublished = async (request, response) => {
