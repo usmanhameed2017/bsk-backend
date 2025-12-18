@@ -1,6 +1,6 @@
 const ApiError = require("../utils/ApiError");
 const ApiResponse = require("../utils/ApiResponse");
-const { isValidObjectId } = require("mongoose");
+const { isValidObjectId, Types } = require("mongoose");
 const { isProduction, emptyArray } = require("../constants");
 const Event = require("../models/event");
 const { cloudflare } = require("../service/cloudflare");
@@ -72,12 +72,95 @@ const createEvent = async (request, response) => {
 };
 
 // Fetch events
+// const fetchAllEvents = async (request, response) => {
+//     try 
+//     {
+//         const { role = null, userId = null } = request.query;
+//         if(!role) throw new ApiError(400, "The user's role is required to process this request");
+//         if(role !== "user" && role !== "admin") throw new ApiError(400, "Invalid user role! Allowed roles: user, admin");
+
+//         // Pagination options
+//         const { page, limit, search } = request.paginate;
+
+//         // Search filter
+//         const searchFilter = search ? { name:{ $regex:search, $options:"i" } } : {};
+        
+//         // Set projection
+//         let projection = { members:0, __v:0, updatedAt:0, thumbnail:0, EventAccess:0 };
+//         if(role !== "admin")
+//         {
+//             projection.stream = 0;
+//             projection.thumbnail = 0;
+//         }
+
+//         // Aggregation
+//         const aggregation = Event.aggregate([
+//             { $match:searchFilter },
+//             {
+//                 $lookup:{
+//                     from:"admins",
+//                     localField:"createdBy",
+//                     foreignField:"_id",
+//                     as:"createdBy",
+//                     pipeline:[
+//                         { $project:{ username:1 } }
+//                     ]
+//                 }
+//             },
+//             { $unwind:"$createdBy" },
+//             {
+//                 $lookup:{
+//                     from:"eventaccesses",
+//                     localField:"_id",
+//                     foreignField:"eventId",
+//                     as:"EventAccess"
+//                 }
+//             },
+//             {
+//                 $addFields:{
+//                     createdBy:"$createdBy.username",
+//                     viewersWatching: { $size:"$members" },
+//                     soldOuts:{ $size:"$EventAccess" },
+//                     revenueGeneratedByThisEvent: { $multiply: [{ $size: "$EventAccess" }, "$price"] },
+//                     thumbnailUrl:"$thumbnail.url",
+//                     streamUrl:"$stream.streamUrl"
+//                 }
+//             },
+//             { $sort:{ createdAt:-1 } },
+//             { $project:projection }
+//         ]);
+
+//         // Execute query
+//         const events = await Event.aggregatePaginate(aggregation, { page, limit });
+
+//         // If not found
+//         if(!events.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No events found"));
+
+//         // Response
+//         return response.status(200).json(new ApiResponse(200, events, "Events have been fetched"));
+//     } 
+//     catch(error) 
+//     {
+//         throw error;
+//     }
+// };
+
+
+// Fetch events
 const fetchAllEvents = async (request, response) => {
     try 
     {
-        const { role = null } = request.query;
+        const { role = null, userId = null } = request.query;
         if(!role) throw new ApiError(400, "The user's role is required to process this request");
         if(role !== "user" && role !== "admin") throw new ApiError(400, "Invalid user role! Allowed roles: user, admin");
+
+        // Validate userId (if provided)
+        let safeUserId = null;
+        if(userId)
+        {
+            if(!isValidObjectId(userId))throw new ApiError(400, "Invalid user ID");
+            safeUserId = new Types.ObjectId(String(userId));
+        }
 
         // Pagination options
         const { page, limit, search } = request.paginate;
@@ -86,7 +169,17 @@ const fetchAllEvents = async (request, response) => {
         const searchFilter = search ? { name:{ $regex:search, $options:"i" } } : {};
         
         // Set projection
-        let projection = { members:0, __v:0, updatedAt:0, thumbnail:0, EventAccess:0 };
+        let projection = {
+            members:0,
+            __v:0,
+            updatedAt:0,
+            thumbnail:0,
+            EventAccess:0,
+            userPurchase:0,
+            userSubscription:0,
+            isGlobalSubscriber:0
+        };
+
         if(role !== "admin")
         {
             projection.stream = 0;
@@ -96,6 +189,8 @@ const fetchAllEvents = async (request, response) => {
         // Aggregation
         const aggregation = Event.aggregate([
             { $match:searchFilter },
+
+            // Event creator
             {
                 $lookup:{
                     from:"admins",
@@ -108,6 +203,8 @@ const fetchAllEvents = async (request, response) => {
                 }
             },
             { $unwind:"$createdBy" },
+
+            // All purchases for event
             {
                 $lookup:{
                     from:"eventaccesses",
@@ -116,16 +213,97 @@ const fetchAllEvents = async (request, response) => {
                     as:"EventAccess"
                 }
             },
+
+            // Current user purchase check
+            {
+                $lookup:{
+                    from:"eventaccesses",
+                    let:{ eventId:"$_id" },
+                    pipeline:[
+                        {
+                            $match:{
+                                $expr:{
+                                    $and:[
+                                        { $eq:["$eventId", "$$eventId"] },
+                                        { $eq:["$userId", safeUserId] }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    as:"userPurchase"
+                }
+            },
+
+            // User subscription lookup
+            {
+                $lookup:{
+                    from:"users",
+                    let:{ userId:safeUserId },
+                    pipeline:[
+                        {
+                            $match:{
+                                $expr:{ $eq:["$_id", "$$userId"] }
+                            }
+                        },
+                        {
+                            $project:{
+                                "subscription.type":1,
+                                _id:0
+                            }
+                        }
+                    ],
+                    as:"userSubscription"
+                }
+            },
+
+            // Check global subscription
+            {
+                $addFields:{
+                    isGlobalSubscriber:{
+                        $cond:{
+                            if:{
+                                $eq:[
+                                    { $arrayElemAt:["$userSubscription.subscription.type", 0] },
+                                    "global"
+                                ]
+                            },
+                            then:true,
+                            else:false
+                        }
+                    }
+                }
+            },
+
+            // Final computed fields
             {
                 $addFields:{
                     createdBy:"$createdBy.username",
-                    viewersWatching: { $size:"$members" },
+                    viewersWatching:{ $size:"$members" },
                     soldOuts:{ $size:"$EventAccess" },
-                    revenueGeneratedByThisEvent: { $multiply: [{ $size: "$EventAccess" }, "$price"] },
+                    revenueGeneratedByThisEvent:{
+                        $multiply:[{ $size:"$EventAccess" }, "$price"]
+                    },
                     thumbnailUrl:"$thumbnail.url",
-                    streamUrl:"$stream.streamUrl"
+                    streamUrl:"$stream.streamUrl",
+
+                    // Purchase flag
+                    hasPurchased:{
+                        $cond:{
+                            if:"$isGlobalSubscriber",
+                            then:true,
+                            else:{
+                                $cond:{
+                                    if:{ $gt:[{ $size:"$userPurchase" }, 0] },
+                                    then:true,
+                                    else:false
+                                }
+                            }
+                        }
+                    }
                 }
             },
+
             { $sort:{ createdAt:-1 } },
             { $project:projection }
         ]);
@@ -134,7 +312,7 @@ const fetchAllEvents = async (request, response) => {
         const events = await Event.aggregatePaginate(aggregation, { page, limit });
 
         // If not found
-        if(!events.docs.length) return response.status(200).json(new ApiResponse(200, emptyArray, "No events found"));
+        if(!events.docs.length) return response.status(200).json(new ApiResponse(200, [], "No events found"));
 
         // Response
         return response.status(200).json(new ApiResponse(200, events, "Events have been fetched"));
