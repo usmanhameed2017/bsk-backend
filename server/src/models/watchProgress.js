@@ -3,7 +3,7 @@ const { Schema, model } = require("mongoose");
 // Schema
 const watchProgressSchema = new Schema({
     // References
-    userId:{ type:Schema.Types.ObjectId, ref:"User" },
+    profileId:{ type:Schema.Types.ObjectId, ref:"Profile" },
     videoId:{ type:Schema.Types.ObjectId, ref:"Video" },
 
     // Progress
@@ -13,7 +13,7 @@ const watchProgressSchema = new Schema({
 }, { timestamps:true });
 
 // Compound index
-watchProgressSchema.index({ userId:1, videoId:1 }, { unique:true });
+watchProgressSchema.index({ profileId:1, videoId:1 }, { unique:true });
 
 // Model
 const WatchProgress = model("WatchProgress", watchProgressSchema);
