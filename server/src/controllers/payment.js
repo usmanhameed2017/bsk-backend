@@ -212,7 +212,7 @@ const verifyStripePayment = async (request, response) => {
             }
             
             // Response for desktop/web
-            return response.status(303).redirect(process.env.WEB_ORIGIN);
+            return response.status(303).redirect(`${process.env.WEB_ORIGIN}/signup/create-profile`);
         } 
         else 
         {
@@ -372,7 +372,7 @@ const capturePayPalOrder = async (request, response) => {
             }
 
             // Response for desktop/web
-            return response.status(303).redirect(process.env.WEB_ORIGIN);            
+            return response.status(303).redirect(`${process.env.WEB_ORIGIN}/signup/create-profile`);            
         } 
         else 
         {

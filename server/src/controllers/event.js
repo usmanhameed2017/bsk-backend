@@ -10,7 +10,6 @@ const EventAccess = require("../models/eventAccess");
 const Payment = require("../models/payment");
 const Stripe = require("stripe");
 const paypal = require('@paypal/checkout-server-sdk');
-const { deviceDetector } = require("../utils/deviceDetector");
 const { deleteCacheByPattern } = require("../redis/cache");
 
 // Create event
@@ -531,7 +530,7 @@ const verifyStripePaymentForEvent = async (request, response) => {
             }
             
             // Response for desktop/web
-            return response.status(303).redirect(process.env.WEB_ORIGIN);
+            return response.status(303).redirect(`${process.env.WEB_ORIGIN}/my-events`);
         } 
         else 
         {
@@ -704,7 +703,7 @@ const verifyPaypalPaymentForEvent = async (request, response) => {
             }
             
             // Response for desktop/web
-            return response.status(303).redirect(process.env.WEB_ORIGIN);           
+            return response.status(303).redirect(`${process.env.WEB_ORIGIN}/my-events`);           
         } 
         else 
         {
